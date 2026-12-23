@@ -1,0 +1,20 @@
+<!-- Ty Caden · LANCEUR du hub : à coller UNE SEULE FOIS dans le bloc de code de la page /hub, à la place de tout l'ancien code.
+     Le vrai hub est sur GitHub (fichier hub.html) : les mises à jour se font là-bas, plus jamais ici. -->
+<div id="tc-hub-boot" style="position:fixed;inset:0;z-index:2147483000;background:#E5DCCE;display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;color:#714B4B;font-size:18px;text-align:center;padding:24px">Bonjour !</div>
+<script>
+(function(){
+  var URL_HUB = "https://ctrlaltresto-prog.github.io/tycaden-hub/hub.html";
+  var boot = document.getElementById("tc-hub-boot");
+  fetch(URL_HUB + "?v=" + Math.floor(Date.now() / 600000), {cache: "no-cache"})
+    .then(function(r){ if (!r.ok) throw 0; return r.text(); })
+    .then(function(html){
+      boot.removeAttribute("style"); boot.innerHTML = html;
+      Array.prototype.forEach.call(boot.querySelectorAll("script"), function(o){
+        var s = document.createElement("script"); s.text = o.text; o.parentNode.replaceChild(s, o);
+      });
+    })
+    .catch(function(){
+      boot.innerHTML = "Le menu ne s'affiche pas pour le moment.<br>Demandez la carte au comptoir, on vous la donne avec plaisir.";
+    });
+})();
+</script>
