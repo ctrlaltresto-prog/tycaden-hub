@@ -1,0 +1,879 @@
+<!-- ===== LA BORNE D'ARCADE DU TY CADEN (page /arcade) : bloc à coller dans Squarespace ===== -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&amp;family=Cinzel:wght@700&amp;display=swap" rel="stylesheet">
+<style>
+  /* ---------- Coque plein écran ---------- */
+  html.tca-on, html.tca-on body{overflow:hidden !important;height:100% !important;overscroll-behavior:none}
+  html.tca-on header, html.tca-on footer, html.tca-on #header, html.tca-on #footer-sections,
+  html.tca-on .header-announcement-bar-wrapper{display:none !important}
+  #tc-app{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;background:#1c0a0e;
+    font-family:system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
+  #tc-app *{box-sizing:border-box}
+  #tc-app .barre{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px;
+    background:#121c17;border-bottom:3px solid #B8860B;min-height:56px}
+  #tc-app .barre .titre{flex:1;text-align:center;font-family:"Press Start 2P",monospace;font-size:11px;line-height:1.5;color:#F2C14E;letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #tc-app .barre .titre small{display:block;font-family:"Cinzel",Georgia,serif;font-size:12px;color:#F5F0E6;letter-spacing:2px}
+  #tc-app .retour,#tc-app .puce{flex:0 0 auto;min-width:44px;height:40px;border:none;border-radius:10px;cursor:pointer;background:transparent;color:#F5F0E6;
+    font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 8px;text-decoration:none}
+  #tc-app .retour{font-size:26px;line-height:1}
+  #tc-app .retour.cache{visibility:hidden}
+  #tc-app .puce{background:#2F4F3F;border:1px solid #B8860B;max-width:46vw;padding:0 8px 0 4px}
+  #tc-app .puce span.nom{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #tc-app .vue{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+    padding-bottom:calc(env(safe-area-inset-bottom) + 16px);background:radial-gradient(ellipse at top,#3a1219 0,#1c0a0e 70%)}
+  #tc-app.sans-barre .vue{padding-top:env(safe-area-inset-top)}
+  #tc-borne .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .tca-avatar{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;flex:0 0 auto;border:2px solid #F2C14E;overflow:hidden}
+  .tca-avatar svg{width:78%;height:78%}
+
+  /* ---------- Borne ---------- */
+  #tc-borne{--bx:#6B1F2A;--vert:#2F4F3F;--creme:#F5F0E6;--or:#B8860B;--jaune:#F2C14E;--nuit:#121c17;
+    max-width:480px;margin:0 auto;padding:14px 10px 24px;color:var(--creme);text-align:center}
+  #tc-borne .pixel{font-family:"Press Start 2P",monospace;letter-spacing:1px}
+  #tc-borne .meuble{background:linear-gradient(90deg,#4f1520 0,#6B1F2A 8%,#6B1F2A 92%,#4f1520 100%);border-radius:22px 22px 14px 14px;
+    padding:14px 12px 18px;box-shadow:0 10px 0 #3a0f17,0 14px 24px rgba(0,0,0,.35);position:relative;overflow:hidden}
+  #tc-borne .meuble::before,#tc-borne .meuble::after{content:"";position:absolute;top:0;bottom:0;width:7px;
+    background:repeating-linear-gradient(180deg,var(--jaune) 0 14px,var(--or) 14px 28px);opacity:.9}
+  #tc-borne .meuble::before{left:0} #tc-borne .meuble::after{right:0}
+  #tc-borne .fronton{background:var(--nuit);border:3px solid var(--or);border-radius:12px;padding:16px 8px 12px;margin-bottom:12px;
+    box-shadow:inset 0 0 18px rgba(242,193,78,.35),0 0 14px rgba(242,193,78,.35)}
+  #tc-borne .fronton h2{margin:0;font-size:17px;line-height:1.7;color:var(--jaune);text-shadow:0 0 8px rgba(242,193,78,.8),3px 3px 0 var(--bx)}
+  #tc-borne .fronton .du{font-family:"Cinzel",Georgia,serif;font-size:20px;color:var(--creme);margin-top:6px;letter-spacing:2px}
+  #tc-borne .ampoules{display:flex;justify-content:space-between;margin:10px 6px 0}
+  #tc-borne .ampoules i{width:8px;height:8px;border-radius:50%;background:var(--jaune);box-shadow:0 0 6px var(--jaune);animation:tcb-amp 1.2s infinite}
+  #tc-borne .ampoules i:nth-child(even){animation-delay:.6s}
+  @keyframes tcb-amp{50%{opacity:.25;box-shadow:none}}
+  #tc-borne .ecran{background:radial-gradient(ellipse at center,#1f3329 0,#121c17 75%);border:6px solid #222;border-radius:16px;padding:16px 10px;
+    position:relative;box-shadow:inset 0 0 30px rgba(0,0,0,.7)}
+  #tc-borne .ecran::after{content:"";position:absolute;inset:0;border-radius:10px;pointer-events:none;
+    background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 2px,transparent 2px 4px)}
+  #tc-borne .clignote{font-size:11px;color:var(--jaune);margin:2px 0 14px;animation:tcb-cli 1s steps(2) infinite}
+  @keyframes tcb-cli{50%{opacity:0}}
+  #tc-borne .credits{font-size:8px;line-height:1.8;color:#9fb7a8;margin:14px 0 0}
+  #tc-borne .carte{display:flex;gap:12px;align-items:center;text-align:left;background:rgba(245,240,230,.06);border:2px solid var(--or);
+    border-radius:12px;padding:12px;margin-bottom:12px;position:relative;z-index:1}
+  #tc-borne .carte .icone{flex:0 0 64px;height:64px;border-radius:10px;background:#0c130f;display:flex;align-items:center;justify-content:center;border:2px solid #2c3f35}
+  #tc-borne .carte .icone svg{width:52px;height:52px}
+  #tc-borne .carte h3{font-family:"Press Start 2P",monospace;font-size:11px;line-height:1.6;color:var(--jaune);margin:0 0 6px}
+  #tc-borne .carte p{margin:0 0 6px;font-size:14px;line-height:1.35;color:var(--creme)}
+  #tc-borne .carte .record{font-size:12px;color:#c9d6cd}
+  #tc-borne .carte .record b{color:var(--jaune)}
+  #tc-borne .jouer{display:inline-block;margin-top:4px;padding:10px 14px;font-family:"Press Start 2P",monospace;font-size:10px;color:var(--nuit);
+    background:var(--jaune);border-radius:8px;text-decoration:none;box-shadow:0 4px 0 #a37b1d}
+  #tc-borne .jouer:active{transform:translateY(3px);box-shadow:0 1px 0 #a37b1d}
+  #tc-borne .carte.bientot{border-style:dashed;border-color:#5f6f66;opacity:.75}
+  #tc-borne .carte.bientot h3{color:#9fb7a8}
+  #tc-borne .cadenas{display:inline-block;margin-top:4px;padding:8px 10px;font-family:"Press Start 2P",monospace;font-size:9px;color:#9fb7a8;border:2px dashed #5f6f66;border-radius:8px}
+  #tc-borne .verrou{background:var(--nuit);border:3px dashed #5f6f66;border-radius:16px;padding:22px 14px;color:#c9d6cd}
+  #tc-borne .verrou .gros{font-family:"Press Start 2P",monospace;font-size:12px;line-height:1.7;color:var(--jaune);margin:0 0 10px}
+  #tc-borne .verrou p{margin:0;font-size:14px;line-height:1.45}
+  #tc-borne .verrou .silhouettes{display:flex;justify-content:center;gap:10px;margin:14px 0 0;filter:grayscale(1) blur(1.5px);opacity:.45}
+  #tc-borne .panneau{margin-top:16px;background:linear-gradient(180deg,#2a2a2a,#151515);border-radius:14px;padding:18px 12px 16px;border-top:4px solid #3a3a3a;text-align:center}
+  #tc-borne .commandes{display:flex;justify-content:center;align-items:center;gap:34px;margin-bottom:16px}
+  #tc-borne .manette{position:relative;width:80px;height:80px;flex:0 0 80px}
+  #tc-borne .manette .socle{position:absolute;left:10px;right:10px;bottom:4px;height:22px;border-radius:50%;background:#000;box-shadow:inset 0 2px 4px #444}
+  #tc-borne .manette .tige{position:absolute;left:36px;top:22px;width:8px;height:34px;background:linear-gradient(90deg,#999,#eee,#999);border-radius:4px}
+  #tc-borne .manette .boule{position:absolute;left:24px;top:0;width:32px;height:32px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e8566b,#a8283a 60%,#6B1F2A);box-shadow:0 3px 6px rgba(0,0,0,.5)}
+  #tc-borne .manette .boule-anim{position:absolute;left:0;top:0;width:80px;height:56px;transform-origin:40px 56px;animation:tcb-man 2.4s ease-in-out infinite}
+  @keyframes tcb-man{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
+  #tc-borne .gros-bouton{flex:0 0 96px;width:96px;height:96px;border-radius:50%;display:flex;align-items:center;justify-content:center;text-decoration:none;
+    font-family:"Press Start 2P",monospace;font-size:10px;line-height:1.5;color:#fff;text-align:center;background:radial-gradient(circle at 35% 30%,#ff6b7f,#c22a40 55%,#7a1626);
+    box-shadow:0 7px 0 #4d0d18,0 0 0 5px #111,0 0 18px rgba(255,80,100,.55);animation:tcb-pulse 1.6s infinite}
+  #tc-borne .gros-bouton:active{transform:translateY(6px);box-shadow:0 1px 0 #4d0d18,0 0 0 5px #111}
+  @keyframes tcb-pulse{50%{box-shadow:0 7px 0 #4d0d18,0 0 0 5px #111,0 0 30px rgba(255,80,100,.95)}}
+  #tc-borne .avis-texte{font-size:15px;line-height:1.45;color:var(--creme);max-width:340px;margin:0 auto}
+  #tc-borne .avis-texte b{color:var(--jaune)}
+  #tc-borne .avis-texte small{display:block;color:#a8a8a8;font-size:12px;margin-top:4px}
+  #tc-borne .heros{margin-top:16px;background:var(--nuit);border:3px solid var(--or);border-radius:12px;padding:14px 12px}
+  #tc-borne .heros h3{font-size:11px;line-height:1.6;color:var(--jaune);margin:0 0 4px}
+  #tc-borne .heros .jeu{font-size:12px;color:#9fb7a8;margin:0 0 10px}
+  #tc-borne .heros ol{list-style:none;margin:0;padding:0}
+  #tc-borne .heros li{display:flex;align-items:center;gap:10px;font-family:"Press Start 2P",monospace;font-size:10px;padding:8px 4px;border-bottom:1px dashed #2c3f35;color:var(--creme);text-align:left}
+  #tc-borne .heros li .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #tc-borne .heros li .s{color:var(--jaune)}
+  #tc-borne .heros .vide{font-size:13px;color:#c9d6cd;margin:6px 0 0}
+
+  /* Carte de joueur */
+  #tc-borne .carte-joueur{background:var(--nuit);border:3px solid var(--jaune);border-radius:12px;padding:14px 12px;margin-bottom:12px;text-align:left;box-shadow:0 0 12px rgba(242,193,78,.25)}
+  #tc-borne .carte-joueur h3{font-family:"Press Start 2P",monospace;font-size:11px;line-height:1.6;color:var(--jaune);margin:0 0 8px;text-align:center}
+  #tc-borne .carte-joueur p{font-size:15px;line-height:1.4;margin:0 0 10px;color:var(--creme)}
+  #tc-borne label.champ{display:block;font-size:13px;font-weight:700;color:#c9d6cd;margin:10px 0 4px}
+  #tc-borne input[type=text],#tc-borne input[type=email]{width:100%;padding:12px;font-size:16px;border:2px solid var(--or);border-radius:8px;background:#fff;color:#222;font-family:system-ui,-apple-system,sans-serif}
+  #tc-borne input.code{font-family:"Press Start 2P",monospace;font-size:22px;letter-spacing:10px;text-align:center}
+  #tc-borne .aide-champ{font-size:12px;color:#9fb7a8;margin-top:4px}
+  #tc-borne .case{display:flex;gap:10px;align-items:flex-start;margin:10px 0 0;font-size:14px;line-height:1.35;color:var(--creme)}
+  #tc-borne .case input{width:22px;height:22px;flex:0 0 22px;margin-top:1px;accent-color:var(--jaune)}
+  #tc-borne .case.news{background:rgba(242,193,78,.12);border:1px dashed var(--jaune);border-radius:8px;padding:10px}
+  #tc-borne .grille-avatars{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:6px}
+  #tc-borne .grille-avatars button{background:none;border:none;padding:3px;border-radius:50%;cursor:pointer;display:flex;justify-content:center;opacity:.55;transition:transform .15s,opacity .15s}
+  #tc-borne .grille-avatars button .tca-avatar{border-color:transparent}
+  #tc-borne .grille-avatars button[aria-pressed="true"]{opacity:1;transform:scale(1.08)}
+  #tc-borne .grille-avatars button[aria-pressed="true"] .tca-avatar{border-color:var(--jaune);box-shadow:0 0 0 3px rgba(242,193,78,.35)}
+  #tc-borne .btn{display:block;width:100%;margin-top:12px;padding:13px;border:none;border-radius:8px;cursor:pointer;font-family:"Press Start 2P",monospace;font-size:11px;color:var(--nuit);background:var(--jaune);box-shadow:0 4px 0 #a37b1d}
+  #tc-borne .btn.sombre{background:#2F4F3F;color:var(--creme);box-shadow:0 4px 0 #1c3026}
+  #tc-borne .btn:disabled{opacity:.6;cursor:default}
+  #tc-borne .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a37b1d}
+  #tc-borne .lien{background:none;border:none;color:#c9d6cd;text-decoration:underline;font-size:13px;cursor:pointer;padding:6px 0;margin-top:6px}
+  #tc-borne .msg-compte{display:none;margin:10px 0 0;font-size:14px;font-weight:700;color:#ff9aa8}
+  #tc-borne .joueur-ok{display:flex;align-items:center;gap:12px}
+  #tc-borne .joueur-ok .nom{flex:1;font-family:"Press Start 2P",monospace;font-size:10px;line-height:1.7;color:#9fb7a8;min-width:0}
+  #tc-borne .joueur-ok .nom b{display:block;color:var(--jaune);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #tc-borne .rang-boutons{display:flex;gap:8px}
+  #tc-borne .rang-boutons .btn{margin-top:12px}
+  #tc-borne .carte-joueur.alerte{animation:tcb-alerte .5s 3}
+  @keyframes tcb-alerte{50%{border-color:#ff6b7f;box-shadow:0 0 20px rgba(255,80,100,.8)}}
+
+  /* Profil */
+  #tc-borne .profil{background:var(--nuit);border:3px solid var(--jaune);border-radius:12px;padding:16px 12px;text-align:left}
+  #tc-borne .profil .tete{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+  #tc-borne .profil .tete .pseudo{font-family:"Press Start 2P",monospace;font-size:13px;line-height:1.6;color:var(--jaune);word-break:break-word}
+  #tc-borne .profil .tete .depuis{font-size:13px;color:#9fb7a8;margin-top:4px}
+  #tc-borne .profil h4{font-family:"Press Start 2P",monospace;font-size:10px;color:var(--jaune);margin:18px 0 8px;letter-spacing:1px}
+  #tc-borne .stats{width:100%;border-collapse:collapse;font-size:14px}
+  #tc-borne .stats td{padding:7px 4px;border-bottom:1px dashed #2c3f35}
+  #tc-borne .stats td:last-child{text-align:right;font-family:"Press Start 2P",monospace;font-size:10px;color:var(--jaune)}
+  #tc-borne .succes{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  #tc-borne .succes div{border:2px solid #2c3f35;border-radius:10px;padding:9px 8px;font-size:12px;line-height:1.35;color:#7d8f85;background:rgba(0,0,0,.2)}
+  #tc-borne .succes div b{display:block;font-size:13px;color:#9fb7a8;margin-bottom:2px}
+  #tc-borne .succes div.ok{border-color:var(--jaune);color:#e9dcc6;background:rgba(242,193,78,.10)}
+  #tc-borne .succes div.ok b{color:var(--jaune)}
+  #tc-borne .succes div.ok b::before{content:"★ "}
+  #tc-borne .succes div:not(.ok) b::before{content:"🔒 "}
+  #tc-borne .succes .sous-titre{grid-column:1 / -1;margin:10px 0 0;font-weight:700;color:var(--jaune)}
+  #tc-borne .compteur{font-size:13px;color:#c9d6cd;margin:0 0 8px}
+
+  #tc-borne .onglets{display:flex;gap:6px;margin:0 0 12px}
+  #tc-borne .onglets button{flex:1;padding:10px 4px;border:2px solid #5f6f66;border-radius:8px;background:transparent;color:#9fb7a8;font-family:"Press Start 2P",monospace;font-size:8px;line-height:1.5;cursor:pointer}
+  #tc-borne .onglets button.on{border-color:var(--jaune);color:var(--nuit);background:var(--jaune)}
+  #tc-borne input[type=password],#tc-borne select{width:100%;padding:12px;font-size:16px;border:2px solid var(--or);border-radius:8px;background:#fff;color:#222;font-family:system-ui,-apple-system,sans-serif}
+  #tc-borne label.voir{display:flex;align-items:center;gap:6px;font-size:13px;color:#c9d6cd;margin-top:6px}
+  #tc-borne label.voir input{width:18px;height:18px;accent-color:var(--jaune)}
+  #tc-borne p.question{font-weight:700;color:var(--jaune);font-size:16px}
+  #tc-borne .avis-vue{background:var(--nuit);border:3px solid var(--jaune);border-radius:12px;padding:18px 14px;text-align:left}
+  #tc-borne .avis-vue .gros{font-family:"Press Start 2P",monospace;font-size:13px;line-height:1.7;color:var(--jaune);margin:0 0 10px;text-align:center}
+  #tc-borne .avis-vue p{font-size:15px;line-height:1.45;margin:0 0 10px}
+  #tc-borne .avis-vue .petit{font-size:12px;color:#9fb7a8;text-align:center;margin-top:12px}
+  #tc-borne .etoiles{display:flex;justify-content:center;gap:6px;margin:14px 0 6px}
+  #tc-borne .etoiles button{background:none;border:none;cursor:pointer;font-size:46px;line-height:1;color:#3d5247;padding:4px;transition:transform .12s,color .12s}
+  #tc-borne .etoiles button.on{color:var(--jaune);text-shadow:0 0 10px rgba(242,193,78,.6);transform:scale(1.1)}
+  #tc-borne textarea{width:100%;padding:12px;font-size:16px;border:2px solid var(--or);border-radius:8px;background:#fff;color:#222;font-family:system-ui,-apple-system,sans-serif;resize:vertical}
+  #tc-borne a.btn{text-align:center;text-decoration:none}
+  #tc-borne .installer{margin-top:16px;background:#121c17;border:2px dashed #F2C14E;border-radius:12px;padding:14px;text-align:left;color:#F5F0E6;font-size:14px;line-height:1.45}
+  #tc-borne .installer p{margin:0 0 6px}
+  #tc-borne .installer b{color:#F2C14E}
+  #tc-borne .pied{font-size:12px;line-height:1.5;color:#c9b9a0;margin-top:14px}
+  #tc-borne details{text-align:left;margin-top:10px;font-size:13px;line-height:1.45;color:#d9cdb8}
+  #tc-borne summary{cursor:pointer;font-weight:700;color:#F2C14E}
+</style>
+
+<div id="tc-app">
+  <div class="barre" id="tca-barre">
+    <a class="retour cache" id="tca-retour" href="#" aria-label="Retour à la borne">‹</a>
+    <div class="titre" id="tca-titre">TY CADEN<small>borne d'arcade</small></div>
+    <a class="puce" id="tca-puce" href="#compte"><span id="tca-puce-av"></span><span class="nom" id="tca-puce-nom">Connexion</span></a>
+  </div>
+  <div class="vue" id="tca-vue">
+<div id="tc-borne">
+  <div class="meuble">
+    <div class="fronton">
+      <h2 class="pixel">LA BORNE<br>D'ARCADE</h2>
+      <div class="du">du Ty Caden</div>
+      <div class="ampoules"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+
+    <!-- Carte de joueur : connexion, création de compte, joueur connecté -->
+    <div class="carte-joueur" id="compte">
+      <h3 id="tcb-c-titre">🎮 CARTE DE JOUEUR</h3>
+      <div id="tcb-c-deco">
+        <div class="onglets"><button type="button" id="tcb-o-creer" class="on">CRÉER MA CARTE</button><button type="button" id="tcb-o-co">J'AI DÉJÀ UNE CARTE</button></div>
+        <div id="tcb-v-creer">
+          <label class="champ" for="tcb-email">Ton e-mail</label>
+          <input id="tcb-email" type="email" autocomplete="username" inputmode="email" placeholder="toi@exemple.fr">
+          <label class="champ" for="tcb-pseudo">Ton pseudo</label>
+          <input id="tcb-pseudo" type="text" maxlength="16" autocomplete="nickname" placeholder="ex. CroqueMouette">
+          <p class="aide-champ">C'est lui qui s'affiche au classement (3 à 16 caractères).</p>
+          <label class="champ">Ton avatar</label>
+          <div class="grille-avatars" id="tcb-avatars-nouveau"></div>
+          <div class="duo">
+            <div><label class="champ" for="tcb-prenom">Prénom</label><input id="tcb-prenom" type="text" autocomplete="given-name" maxlength="30"></div>
+            <div><label class="champ" for="tcb-nom">Nom</label><input id="tcb-nom" type="text" autocomplete="family-name" maxlength="40"></div>
+          </div>
+          <label class="champ" for="tcb-mdp">Mot de passe (6 caractères minimum)</label>
+          <input id="tcb-mdp" type="password" autocomplete="new-password" maxlength="64">
+          <label class="voir"><input type="checkbox" data-voir="tcb-mdp"> Afficher</label>
+          <label class="champ" for="tcb-question">Question secrète</label>
+          <select id="tcb-question"></select>
+          <label class="champ" for="tcb-reponse">Ta réponse</label>
+          <input id="tcb-reponse" type="text" maxlength="60" autocomplete="off">
+          <p class="aide-champ">Pour retrouver ta carte si tu oublies ton mot de passe.</p>
+          <label class="case news"><input id="tcb-news" type="checkbox">
+            <span><b>Oui, je veux la newsletter du Ty Caden</b> : menus de la semaine, soirées jeux, événements. Désinscription en un clic.</span></label>
+          <label class="case"><input id="tcb-accord" type="checkbox">
+            <span>J'accepte le règlement de la borne (en bas de page).</span></label>
+          <button class="btn" id="tcb-creer" type="button">CRÉER MA CARTE ▶</button>
+        </div>
+        <div id="tcb-v-co" style="display:none">
+          <label class="champ" for="tcb-co-email">Ton e-mail</label>
+          <input id="tcb-co-email" type="email" autocomplete="username" inputmode="email" placeholder="toi@exemple.fr">
+          <label class="champ" for="tcb-co-mdp">Ton mot de passe</label>
+          <input id="tcb-co-mdp" type="password" autocomplete="current-password" maxlength="64">
+          <label class="voir"><input type="checkbox" data-voir="tcb-co-mdp"> Afficher</label>
+          <button class="btn" id="tcb-co-ok" type="button">SE CONNECTER ▶</button>
+          <button class="lien" id="tcb-oubli" type="button">Mot de passe oublié&nbsp;?</button>
+        </div>
+        <div id="tcb-v-def" style="display:none">
+          <p>Ta carte a été créée avant les mots de passe. Choisis-en un pour la sécuriser, c'est la dernière fois qu'on te le demande.</p>
+          <label class="champ" for="tcb-def-mdp">Mot de passe (6 caractères minimum)</label>
+          <input id="tcb-def-mdp" type="password" autocomplete="new-password" maxlength="64">
+          <label class="voir"><input type="checkbox" data-voir="tcb-def-mdp"> Afficher</label>
+          <label class="champ" for="tcb-def-question">Question secrète</label>
+          <select id="tcb-def-question"></select>
+          <label class="champ" for="tcb-def-reponse">Ta réponse</label>
+          <input id="tcb-def-reponse" type="text" maxlength="60" autocomplete="off">
+          <p class="aide-champ">Pour retrouver ta carte si tu oublies ton mot de passe.</p>
+          <button class="btn" id="tcb-def-ok" type="button">VALIDER ▶</button>
+        </div>
+        <div id="tcb-v-oubli" style="display:none">
+          <p>Pas de panique. Entre ton e-mail&nbsp;: on va te poser ta question secrète.</p>
+          <label class="champ" for="tcb-ou-email">Ton e-mail</label>
+          <input id="tcb-ou-email" type="email" autocomplete="username" inputmode="email">
+          <button class="btn" id="tcb-ou-ok" type="button">CONTINUER ▶</button>
+          <button class="lien" type="button" data-carte="co">Retour à la connexion</button>
+        </div>
+        <div id="tcb-v-question" style="display:none">
+          <p>Ta question secrète&nbsp;:</p>
+          <p class="question" id="tcb-q-texte"></p>
+          <label class="champ" for="tcb-q-reponse">Ta réponse</label>
+          <input id="tcb-q-reponse" type="text" maxlength="60" autocomplete="off">
+          <button class="btn" id="tcb-q-ok" type="button">VÉRIFIER ▶</button>
+          <button class="lien" type="button" data-carte="co">Retour à la connexion</button>
+        </div>
+        <div id="tcb-v-reinit" style="display:none">
+          <p>Bonne réponse&nbsp;! On t'a envoyé un code à 6 chiffres sur <b id="tcb-r-adresse"></b>. Regarde aussi dans tes spams.</p>
+          <label class="champ" for="tcb-r-code">Le code reçu par mail</label>
+          <input id="tcb-r-code" class="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="······">
+          <label class="champ" for="tcb-r-mdp">Ton nouveau mot de passe</label>
+          <input id="tcb-r-mdp" type="password" autocomplete="new-password" maxlength="64">
+          <label class="voir"><input type="checkbox" data-voir="tcb-r-mdp"> Afficher</label>
+          <button class="btn" id="tcb-r-ok" type="button">CHANGER MON MOT DE PASSE</button>
+          <button class="lien" type="button" data-carte="question">Je n'ai rien reçu&nbsp;: renvoyer un code</button>
+        </div>
+      </div>
+      <div id="tcb-c-pseudo" style="display:none">
+        <p>Dernière étape&nbsp;: choisis ton pseudo et ton avatar.</p>
+        <label class="champ" for="tcb-pseudo2">Ton pseudo</label>
+        <input id="tcb-pseudo2" type="text" maxlength="16" autocomplete="nickname">
+        <label class="champ">Ton avatar</label>
+        <div class="grille-avatars" id="tcb-avatars-2"></div>
+        <button class="btn" id="tcb-pseudo-ok" type="button">C'EST PARTI ▶</button>
+      </div>
+      <div id="tcb-c-ok" style="display:none">
+        <div class="joueur-ok"><span id="tcb-c-av"></span><div class="nom">JOUEUR 1<b id="tcb-c-nom"></b></div></div>
+        <div class="rang-boutons"><button class="btn" id="tcb-voir-profil" type="button">MON PROFIL</button></div>
+      </div>
+      <p class="msg-compte" id="tcb-c-msg"></p>
+    </div>
+
+    <!-- Jeux : cachés tant que la carte n'est pas créée -->
+    <div class="verrou" id="tcb-verrou">
+      <p class="gros">🔒 JEUX VERROUILLÉS</p>
+      <p>Crée ta carte de joueur pour débloquer les jeux. C'est gratuit.</p>
+      <div class="silhouettes" aria-hidden="true" id="tcb-silhouettes"></div>
+    </div>
+    <div class="ecran" id="tcb-ecran" style="display:none">
+      <p class="clignote pixel">▶ CHOISIS TON JEU ◀</p>
+      <div id="tcb-jeux"></div>
+      <p class="credits pixel">CRÉDITS : ∞<br>C'EST LA MAISON QUI OFFRE</p>
+    </div>
+
+    <!-- Profil du joueur -->
+    <div class="profil" id="tcb-profil" style="display:none">
+      <div class="tete"><span id="tcb-p-av"></span><div><div class="pseudo" id="tcb-p-pseudo"></div><div class="depuis" id="tcb-p-prenom"></div></div></div>
+      <button class="btn sombre" id="tcb-p-modifier" type="button">MODIFIER PSEUDO / AVATAR</button>
+      <div id="tcb-p-edition" style="display:none">
+        <label class="champ" for="tcb-p-champ">Nouveau pseudo</label>
+        <input id="tcb-p-champ" type="text" maxlength="16">
+        <label class="champ">Nouvel avatar</label>
+        <div class="grille-avatars" id="tcb-avatars-p"></div>
+        <button class="btn" id="tcb-p-enregistrer" type="button">ENREGISTRER</button>
+      </div>
+      <h4>MES STATS</h4>
+      <div id="tcb-p-stats"></div>
+      <h4>MES SUCCÈS</h4>
+      <p class="compteur" id="tcb-p-compteur"></p>
+      <div class="succes" id="tcb-p-succes"></div>
+      <div id="tcb-c-news" style="display:none">
+        <h4>NEWSLETTER</h4>
+        <p style="font-size:14px;line-height:1.4;margin:0">Envie de recevoir les menus de la semaine et les soirées jeux&nbsp;?</p>
+        <button class="btn" id="tcb-news-oui" type="button">JE M'INSCRIS</button>
+      </div>
+      <button class="lien" id="tcb-deco" type="button">Se déconnecter de ce téléphone</button>
+      <p class="msg-compte" id="tcb-p-msg"></p>
+    </div>
+
+    <!-- Avis -->
+    <div class="avis-vue" id="tcb-avis-vue" style="display:none">
+      <div id="tcb-a-note">
+        <p class="gros">TON REPAS CHEZ NOUS&nbsp;?</p>
+        <p>Touche les étoiles pour noter ton passage.</p>
+        <div class="etoiles" id="tcb-etoiles"></div>
+        <p class="petit">Sans rapport avec les jeux ni les scores.</p>
+      </div>
+      <div id="tcb-a-public" style="display:none">
+        <p class="gros">MERCI&nbsp;!</p>
+        <p>Ça nous fait vraiment plaisir. Un petit mot sur <b id="tcb-a-site">Google</b>, ça aide énormément un resto de campagne comme le nôtre.</p>
+        <a class="btn" id="tcb-a-lien" href="#" target="_blank" rel="noopener">ÉCRIRE MON AVIS ▶</a>
+        <button class="lien" type="button" onclick="location.hash=''">Retour à la borne</button>
+      </div>
+      <div id="tcb-a-prive" style="display:none">
+        <p class="gros">DÉSOLÉ&nbsp;!</p>
+        <p>On aurait voulu que ce soit parfait. Dis-nous ce qui n'a pas été&nbsp;: le chef lit tous les messages.</p>
+        <label class="champ" for="tcb-a-texte">Ton message</label>
+        <textarea id="tcb-a-texte" rows="5" maxlength="1500" placeholder="Ce qui n'a pas été, ce qu'on pourrait faire mieux…"></textarea>
+        <label class="case"><input id="tcb-a-rappel" type="checkbox"><span>Je veux que le chef me recontacte</span></label>
+        <div id="tcb-a-contact-bloc" style="display:none">
+          <label class="champ" for="tcb-a-contact">Ton téléphone ou ton e-mail</label>
+          <input id="tcb-a-contact" type="text" maxlength="120" autocomplete="email">
+        </div>
+        <button class="btn" id="tcb-a-envoyer" type="button">ENVOYER AU CHEF</button>
+        <button class="lien" id="tcb-a-changer" type="button">Changer ma note</button>
+        <p class="msg-compte" id="tcb-a-msg"></p>
+      </div>
+      <div id="tcb-a-merci" style="display:none">
+        <p class="gros">MESSAGE REÇU</p>
+        <p id="tcb-a-merci-texte">Merci.</p>
+        <button class="btn sombre" type="button" onclick="location.hash=''">RETOUR À LA BORNE</button>
+      </div>
+    </div>
+
+    <div class="panneau" id="tcb-panneau">
+      <div class="commandes">
+        <div class="manette" aria-hidden="true"><div class="socle"></div><div class="boule-anim"><div class="tige"></div><div class="boule"></div></div></div>
+        <a class="gros-bouton" id="tcb-avis" href="#avis">AVIS<br>!</a>
+      </div>
+      <div class="avis-texte"><b>Le gros bouton rouge.</b> Il ne lance pas de missile&nbsp;: il sert à nous donner ton avis sur Ty Caden.
+        Bon ou moins bon, dis-le franchement&nbsp;!
+        <small>Sans rapport avec les jeux ni les scores.</small></div>
+    </div>
+
+    <div class="heros" id="tcb-heros-bloc">
+      <h3 class="pixel">🏆 TABLEAU DES HÉROS</h3>
+      <p class="jeu" id="tcb-heros-jeu">Burger contre mouettes</p>
+      <ol id="tcb-heros"></ol>
+      <p class="vide" id="tcb-heros-vide">Chargement…</p>
+    </div>
+  </div>
+
+  <div class="installer" id="tca-installer" style="display:none">
+    <p><b>Installe la borne sur ton téléphone</b> pour la retrouver en un clic, comme une appli&nbsp;:</p>
+    <p id="tca-installer-texte"></p>
+    <button class="lien" type="button" id="tca-installer-fermer">Plus tard</button>
+  </div>
+  <p class="pied">Jeux gratuits, sans obligation d'achat. Le n°1 de chaque mois passe en story sur nos réseaux.</p>
+  <details id="reglement">
+    <summary>Règlement de la borne d'arcade</summary>
+    <p><strong>Organisateur.</strong> SARL TY CADEN, 5 place du Puits Nay, 56220 Caden. SIRET 104 778 329 00011, RCS Vannes.</p>
+    <p><strong>Participation.</strong> Jeux d'adresse gratuits et sans obligation d'achat, réservés aux titulaires d'une carte de joueur (pseudo, prénom, nom et adresse e-mail). On peut jouer autant de fois qu'on veut&nbsp;; pour chaque joueur, seul le meilleur score du mois civil (heure de Paris) est retenu au classement de chaque jeu.</p>
+    <p><strong>Récompense.</strong> Le joueur classé n°1 à la fin de chaque mois voit son pseudo, son avatar et son score publiés dans une story Instagram et/ou Facebook de Ty Caden. Aucun lot n'est attribué.</p>
+    <p><strong>Pseudos.</strong> Les pseudos injurieux, discriminants ou qui usurpent l'identité d'une autre personne sont interdits. Ty Caden peut les modifier ou désactiver la carte concernée.</p>
+    <p><strong>Équité.</strong> Ty Caden peut retirer du classement tout score obtenu de façon anormale (triche, modification du jeu, envois automatisés) et désactiver la carte concernée.</p>
+    <p><strong>Données personnelles.</strong> Prénom, nom et e-mail servent à gérer la carte de joueur, les scores, les succès et à contacter le gagnant. Le mot de passe et la réponse secrète sont enregistrés sous forme chiffrée&nbsp;: personne, même Ty Caden, ne peut les lire. Ils ne servent à la newsletter que si tu l'as demandé en cochant la case prévue. Seuls le pseudo, l'avatar et les scores sont affichés publiquement. Les données ne sont ni vendues ni cédées. Conservation&nbsp;: 3 ans maximum après le dernier contact. Pour exercer tes droits (accès, rectification, suppression du compte)&nbsp;: ty.caden@icloud.com.</p>
+    <p><strong>Avis.</strong> Le bouton rouge sert à noter ton passage. Les messages envoyés au chef depuis la borne sont lus uniquement par l'équipe de Ty Caden. Ton téléphone ou ton e-mail n'y est demandé que si tu veux être recontacté, et ne sert qu'à ça. Donner son avis n'a aucun lien avec les jeux, les scores ou le classement.</p>
+    <p><strong>Modification.</strong> Ty Caden peut modifier ou arrêter la borne et ses jeux à tout moment.</p>
+  </details>
+</div>
+  </div>
+</div>
+
+<script>
+(function(){
+  // ===================== COMMUN BORNE + JEUX (avatars, compte, succès) =====================
+  var API = "https://hook.eu1.make.com/3uzhxyubf8h9i25ztfyfje1x6ty4syao";
+  var CLE = "tycaden_compte", CLE_STATS = "tycaden_stats";
+
+  var AVATARS = {
+    burger:{nom:"Burger", fond:"#2F4F3F", svg:'<rect x="8" y="33" width="36" height="9" rx="4" fill="#D9973B"/><rect x="6" y="27" width="40" height="7" rx="3" fill="#5a2e1a"/><path d="M6 26 L10 23 L14 26 L18 23 L22 26 L26 23 L30 26 L34 23 L38 26 L42 23 L46 26 Z" fill="#6fa83a"/><path d="M7 24 Q26 2 45 24 Z" fill="#E3A447"/><circle cx="20" cy="17" r="3" fill="#fff"/><circle cx="32" cy="17" r="3" fill="#fff"/><circle cx="21" cy="17" r="1.5" fill="#222"/><circle cx="33" cy="17" r="1.5" fill="#222"/>'},
+    mouette:{nom:"Mouette", fond:"#3d6f8e", svg:'<path d="M22 28 L4 16 L16 34 Z" fill="#c9d2d8"/><path d="M30 28 L48 16 L36 34 Z" fill="#c9d2d8"/><ellipse cx="26" cy="32" rx="9" ry="11" fill="#fff"/><circle cx="26" cy="18" r="7" fill="#fff"/><path d="M31 17 L40 19 L31 21 Z" fill="#F29B30"/><circle cx="27" cy="16" r="1.4" fill="#222"/><path d="M23 12 L30 14" stroke="#222" stroke-width="1.5"/>'},
+    kouign:{nom:"Kouign-amann", fond:"#6B1F2A", svg:'<circle cx="26" cy="27" r="17" fill="#C98A2B"/><path d="M26 27 m0 -12 a12 12 0 1 1 -11 7 a8 8 0 1 1 7 -4 a4 4 0 1 1 4 2" fill="none" stroke="#7a4a12" stroke-width="2.4" stroke-linecap="round"/>'},
+    frites:{nom:"Frites", fond:"#B8860B", svg:'<rect x="16" y="9" width="4" height="18" rx="1" fill="#F7D35E"/><rect x="22" y="6" width="4" height="20" rx="1" fill="#F2C14E"/><rect x="28" y="8" width="4" height="19" rx="1" fill="#F7D35E"/><rect x="33" y="11" width="4" height="16" rx="1" fill="#F2C14E"/><path d="M12 22 H40 L36 45 H16 Z" fill="#c22a40"/><path d="M19 30 Q26 35 33 30" stroke="#fff" stroke-width="2" fill="none"/>'},
+    cafe:{nom:"Café", fond:"#5a2e1a", svg:'<path d="M20 10 q-3 4 0 8 M26 9 q-3 4 0 8 M32 10 q-3 4 0 8" stroke="#F5F0E6" stroke-width="1.8" fill="none" stroke-linecap="round"/><rect x="12" y="21" width="24" height="18" rx="5" fill="#F5F0E6"/><path d="M36 25 a5 5 0 0 1 0 10" stroke="#F5F0E6" stroke-width="3" fill="none"/><ellipse cx="25" cy="42" rx="16" ry="3.5" fill="#d9cdb8"/>'},
+    toque:{nom:"Toque", fond:"#2a2a2a", svg:'<circle cx="18" cy="22" r="8" fill="#fff"/><circle cx="26" cy="17" r="10" fill="#fff"/><circle cx="34" cy="22" r="8" fill="#fff"/><rect x="16" y="24" width="20" height="16" rx="2" fill="#fff"/><path d="M19 29 V38 M26 29 V38 M33 29 V38" stroke="#d6d6d6" stroke-width="1.5"/>'},
+    phare:{nom:"Phare", fond:"#1f3a5a", svg:'<path d="M20 44 L22 18 H30 L32 44 Z" fill="#fff"/><path d="M21.2 29 H30.8 L31.3 35 H20.7 Z M20.4 39 H31.6 L32 44 H20 Z" fill="#c22a40"/><rect x="21" y="12" width="10" height="6" fill="#F2C14E"/><path d="M20 12 L26 6 L32 12 Z" fill="#c22a40"/><path d="M31 15 L46 11 M31 15 L46 19" stroke="#F2C14E" stroke-width="1.5"/>'},
+    crabe:{nom:"Crabe", fond:"#2F6F6A", svg:'<ellipse cx="26" cy="31" rx="13" ry="9" fill="#d9442f"/><circle cx="10" cy="20" r="5" fill="#d9442f"/><circle cx="42" cy="20" r="5" fill="#d9442f"/><path d="M14 26 L11 23 M38 26 L41 23 M14 36 L7 40 M38 36 L45 40 M17 39 L13 45 M35 39 L39 45" stroke="#d9442f" stroke-width="3" stroke-linecap="round"/><circle cx="22" cy="21" r="3" fill="#fff"/><circle cx="30" cy="21" r="3" fill="#fff"/><circle cx="22" cy="21" r="1.4" fill="#222"/><circle cx="30" cy="21" r="1.4" fill="#222"/>'},
+    manette:{nom:"Manette", fond:"#4a2a6a", svg:'<rect x="6" y="17" width="40" height="20" rx="10" fill="#e6e6e6"/><path d="M14 27 h8 M18 23 v8" stroke="#333" stroke-width="3" stroke-linecap="round"/><circle cx="33" cy="25" r="2.6" fill="#c22a40"/><circle cx="38" cy="29" r="2.6" fill="#F2C14E"/>'},
+    epee:{nom:"Épée", fond:"#3a2a4a", svg:'<path d="M35 7 L45 7 L45 17 L24 38 L14 28 Z" fill="#e8eef2" stroke="#9aa5ad" stroke-width="1.5"/><path d="M38 10 L42 14 L24 32" stroke="#9aa5ad" stroke-width="1.5" fill="none"/><path d="M10 30 L22 42" stroke="#F2C14E" stroke-width="5" stroke-linecap="round"/><path d="M14 40 L8 46" stroke="#6B1F2A" stroke-width="5" stroke-linecap="round"/><circle cx="7" cy="47" r="3" fill="#F2C14E"/>'},
+    etoile:{nom:"Étoile", fond:"#121c17", svg:'<path d="M26 7 L31.5 19.5 L45 20.8 L34.8 29.8 L37.8 43 L26 36 L14.2 43 L17.2 29.8 L7 20.8 L20.5 19.5 Z" fill="#F2C14E" stroke="#B8860B" stroke-width="1.5"/>'}
+  };
+  function avatarHTML(id, taille){
+    var a = AVATARS[id] || AVATARS.burger, t = taille || 40;
+    return '<span class="tca-avatar" style="width:' + t + 'px;height:' + t + 'px;background:' + a.fond + '"><svg viewBox="0 0 52 52" aria-hidden="true">' + a.svg + '</svg></span>';
+  }
+
+  // Succès : calculés à partir des stats renvoyées par Make
+  var SUCCES = [
+    {id:"b1", jeu:"burger", nom:"Première bouchée", texte:"Jouer une partie", ok:function(s){ return s.parties >= 1; }},
+    {id:"b2", jeu:"burger", nom:"Habitué", texte:"Jouer 10 parties", ok:function(s){ return s.parties >= 10; }},
+    {id:"b3", jeu:"burger", nom:"Pilier de comptoir", texte:"Jouer 50 parties", ok:function(s){ return s.parties >= 50; }},
+    {id:"b4", jeu:"burger", nom:"Mille frites", texte:"Faire 1 000 points en une partie", ok:function(s){ return s.meilleur >= 1000; }},
+    {id:"b5", jeu:"burger", nom:"Chef de rang", texte:"Faire 3 000 points en une partie", ok:function(s){ return s.meilleur >= 3000; }},
+    {id:"b6", jeu:"burger", nom:"Étoilé", texte:"Faire 6 000 points en une partie", ok:function(s){ return s.meilleur >= 6000; }},
+    {id:"b7", jeu:"burger", nom:"Service suivant", texte:"Atteindre le niveau 2", ok:function(s){ return s.niveau_max >= 2; }},
+    {id:"b8", jeu:"burger", nom:"Coup de feu", texte:"Atteindre le niveau 4", ok:function(s){ return s.niveau_max >= 4; }},
+    {id:"b9", jeu:"burger", nom:"Chasseur de mouettes", texte:"Croquer 2 mouettes avec un seul kouign-amann", ok:function(s){ return s.combo_max >= 2; }},
+    {id:"b10", jeu:"burger", nom:"Grand chelem", texte:"Croquer les 3 mouettes avec un seul kouign-amann", ok:function(s){ return s.combo_max >= 3; }},
+    {id:"b11", jeu:"burger", nom:"Fidèle", texte:"Jouer 5 jours différents", ok:function(s){ return s.jours >= 5; }},
+    {id:"b12", jeu:"burger", nom:"Marathon", texte:"Cumuler 20 000 points", ok:function(s){ return s.total >= 20000; }},
+    {id:"d1", jeu:"donjon", nom:"Première descente", texte:"Finir le prologue et descendre par la trappe", ok:function(s){ return (s.exploits & 1) || s.niveau_max >= 1; }},
+    {id:"d2", jeu:"donjon", nom:"Pas sous un tonneau", texte:"Finir le chapitre 1", ok:function(s){ return s.niveau_max >= 1; }},
+    {id:"d3", jeu:"donjon", nom:"Plongeuse", texte:"Finir le chapitre 3, le Bief Englouti", ok:function(s){ return s.niveau_max >= 3; }},
+    {id:"d4", jeu:"donjon", nom:"Contre-expertise", texte:"Battre le Comptable (chapitre 5)", ok:function(s){ return s.niveau_max >= 5; }},
+    {id:"d5", jeu:"donjon", nom:"Fermé le lundi", texte:"Battre Grimmaud et finir l'aventure", ok:function(s){ return s.niveau_max >= 7; }},
+    {id:"d6", jeu:"donjon", nom:"Amie des Crapados", texte:"Rendre leurs 5 sabots aux Crapados", ok:function(s){ return !!(s.exploits & 2); }},
+    {id:"d7", jeu:"donjon", nom:"Courrier reçu", texte:"Lire les 6 lettres de Mathurin", ok:function(s){ return !!(s.exploits & 4); }},
+    {id:"d8", jeu:"donjon", nom:"Cœur plein", texte:"Atteindre 20 PV", ok:function(s){ return !!(s.exploits & 8); }},
+    {id:"d9", jeu:"donjon", nom:"Lame affûtée", texte:"Battre 9 monstres d'affilée sans être touchée", ok:function(s){ return s.combo_max >= 9; }},
+    {id:"d10", jeu:"donjon", nom:"Intouchable", texte:"Battre un boss sans être touchée", ok:function(s){ return !!(s.exploits & 16); }},
+    {id:"d11", jeu:"donjon", nom:"Pilleuse", texte:"Faire 4 000 points en une partie", ok:function(s){ return s.meilleur >= 4000; }},
+    {id:"d12", jeu:"donjon", nom:"Trésor de Marquez", texte:"Faire 7 000 points en une partie", ok:function(s){ return s.meilleur >= 7000; }}
+  ];
+  var NOMS_JEUX = {burger:"Burger contre mouettes", donjon:"Le Donjon de Marquez"};
+
+  function compte(){ try { var c = JSON.parse(localStorage.getItem(CLE) || "null"); return c && c.token ? c : null; } catch(_){ return null; } }
+  function garder(c){ try { localStorage.setItem(CLE, JSON.stringify(c)); } catch(_){} }
+  function oublier(){ try { localStorage.removeItem(CLE); localStorage.removeItem(CLE_STATS); } catch(_){} }
+  function lireStats(){ try { return JSON.parse(localStorage.getItem(CLE_STATS) || "{}") || {}; } catch(_){ return {}; } }
+  function garderStats(s){ try { localStorage.setItem(CLE_STATS, JSON.stringify(s)); } catch(_){} }
+  function appel(d){ return fetch(API, {method:"POST", body:new URLSearchParams(d)}).then(function(r){ return r.text(); }); }
+  function statsDepuis(p){ // p = ["burger","parties","meilleur","niveau_max","combo_max","total","jours","exploits"]
+    return {parties:+p[1]||0, meilleur:+p[2]||0, niveau_max:+p[3]||0, combo_max:+p[4]||0, total:+p[5]||0, jours:+p[6]||0, exploits:+p[7]||0};
+  }
+  function succesObtenus(stats){
+    return SUCCES.filter(function(x){ var s = stats[x.jeu]; return s && x.ok(s); });
+  }
+  // Pseudos refusés : morceaux interdits partout, et mots courts interdits seuls
+  var MORCEAUX_INTERDITS = ["connard","connasse","salope","putain","encul","couille","merde","nazi","hitler"];
+  var MOTS_INTERDITS = ["con","pute","bite","pd","fdp","ntm","nique","cul"];
+  function pseudoValide(p){
+    if (p.length < 3 || p.length > 16) return "Ton pseudo doit faire entre 3 et 16 caractères.";
+    if (!/^[A-Za-z0-9À-ÖØ-öø-ÿ _.-]+$/.test(p)) return "Lettres, chiffres, espace, point, tiret ou _ seulement.";
+    var bas = p.toLowerCase(), colle = bas.replace(/[^a-zà-ÿ]/g, ""), mots = bas.split(/[^a-zà-ÿ0-9]+/);
+    for (var i = 0; i < MORCEAUX_INTERDITS.length; i++) if (colle.indexOf(MORCEAUX_INTERDITS[i]) >= 0) return "Choisis un autre pseudo, celui-ci n'est pas accepté.";
+    for (var k = 0; k < mots.length; k++) if (MOTS_INTERDITS.indexOf(mots[k]) >= 0) return "Choisis un autre pseudo, celui-ci n'est pas accepté.";
+    return "";
+  }
+  // ===================== FIN COMMUN =====================
+
+
+  // =====================================================================
+  //  LISTE DES JEUX DE LA BORNE : pour ajouter un jeu, copie une ligne.
+  //  - id : nom court du jeu (sert au classement et aux stats)
+  //  - url : l'adresse de la page du jeu sur ton site
+  //  - icone : un des avatars (burger, mouette, kouign, frites, cafe, toque, phare, crabe, manette, etoile)
+  //  - bientot : true pour un emplacement « bientôt disponible »
+  //  - sansScore : true pour un jeu sans classement ni record (ex. le quiz)
+  //  - svg : dessin d'icône sur mesure (remplace « icone »)
+  // =====================================================================
+  var ICONE_QUIZ = '<path d="M9 46 Q4 22 26 18 Q48 22 43 46 Z" fill="#7d9a4f" stroke="#111" stroke-width="2"/>' +
+    '<circle cx="19" cy="30" r="6" fill="#fff" stroke="#111" stroke-width="1.6"/><circle cx="33" cy="30" r="6" fill="#fff" stroke="#111" stroke-width="1.6"/>' +
+    '<circle cx="20" cy="31" r="2.4" fill="#111"/><circle cx="32" cy="31" r="2.4" fill="#111"/>' +
+    '<path d="M21 39 Q26 43 31 39" stroke="#111" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+    '<path d="M11 23 Q26 -2 42 21 Q34 17 26 18 Q18 18 11 23 Z" fill="#a8452f" stroke="#111" stroke-width="2"/>' +
+    '<circle cx="20" cy="12" r="2" fill="#F5F0E6"/><circle cx="30" cy="9" r="1.6" fill="#F5F0E6"/><circle cx="34" cy="16" r="1.8" fill="#F5F0E6"/>' +
+    '<text x="44" y="14" font-family="Georgia,serif" font-size="15" font-weight="700" fill="#F2C14E" text-anchor="middle">?</text>';
+  var JEUX = [
+    {id:"burger", titre:"Burger contre mouettes", accroche:"Mange les frites, fuis les mouettes voleuses.", url:"/arcade-burger-mouettes", icone:"burger"},
+    {id:"donjon", titre:"Le Donjon de Marquez", accroche:"Gwenn la plongeuse descend sous le moulin. L'aventure complète : 7 chapitres et un épilogue.", url:"/arcade-donjon-marquez", icone:"epee"},
+    {id:"quiz", titre:"Le Quiz du Comptoir", accroche:"10 questions sur Caden : ses chapelles, son moulin, ses chouans et ses Crapados.", url:"/arcade-quiz-comptoir", svg:ICONE_QUIZ, sansScore:true}
+  ];
+  var AVIS_GOOGLE = "https://search.google.com/local/writereview?placeid=ChIJoeDIN0yTD0gRx85tYvLB4Fk";
+  var AVIS_TRIPADVISOR = "https://www.tripadvisor.fr/UserReviewEdit-g2477803-d34446064-Ty_caden-Caden_Morbihan_Brittany.html";
+  var PART_GOOGLE = 0.75;
+
+  // ---------- Mise en place plein écran ----------
+  var app = document.getElementById("tc-app");
+  document.body.appendChild(app);
+  document.documentElement.classList.add("tca-on");
+  function meta(nom, contenu){ var m = document.querySelector("meta[name='" + nom + "']"); if (!m){ m = document.createElement("meta"); m.setAttribute("name", nom); document.head.appendChild(m); } m.setAttribute("content", contenu); }
+  meta("apple-mobile-web-app-capable", "yes"); meta("mobile-web-app-capable", "yes");
+  meta("apple-mobile-web-app-status-bar-style", "black-translucent"); meta("apple-mobile-web-app-title", "Arcade Ty Caden"); meta("theme-color", "#121c17");
+  var vp = document.querySelector("meta[name='viewport']"); if (vp && vp.content.indexOf("viewport-fit") < 0) vp.content += ", viewport-fit=cover";
+  var ic = document.createElement("link"); ic.rel = "apple-touch-icon"; ic.href = "/s/icone-arcade.png"; document.head.appendChild(ic);
+
+  function $(id){ return document.getElementById(id); }
+  function el(tag, cls, txt){ var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  function msg(id, t, bon){ var m = $(id); m.textContent = t || ""; m.style.color = bon ? "#F2C14E" : ""; m.style.display = t ? "block" : "none"; }
+  function attente(btn, oui, texte){ btn.disabled = oui; if (texte) btn.textContent = texte; }
+
+  // ---------- Choix d'avatar ----------
+  function grilleAvatars(idGrille, choisi){
+    var g = $(idGrille); g.innerHTML = ""; g.dataset.choix = choisi || "burger";
+    Object.keys(AVATARS).forEach(function(k){
+      var b = el("button"); b.type = "button"; b.setAttribute("aria-label", AVATARS[k].nom); b.setAttribute("aria-pressed", k === g.dataset.choix ? "true" : "false");
+      b.innerHTML = avatarHTML(k, 46);
+      b.onclick = function(){ g.dataset.choix = k; Array.prototype.forEach.call(g.children, function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); };
+      g.appendChild(b);
+    });
+  }
+  grilleAvatars("tcb-avatars-nouveau", Object.keys(AVATARS)[Math.floor(Math.random() * Object.keys(AVATARS).length)]);
+  $("tcb-silhouettes").innerHTML = avatarHTML("burger", 44) + avatarHTML("toque", 44) + avatarHTML("etoile", 44);
+
+  // ---------- États de l'écran ----------
+  function pret(){ var c = compte(); return !!(c && c.pseudo); }
+  var vueProfil = false, vueAvis = false;
+  function afficher(){
+    var c = compte();
+    $("tcb-c-deco").style.display = !c ? "block" : "none";
+    $("tcb-c-pseudo").style.display = c && !c.pseudo ? "block" : "none";
+    $("tcb-c-ok").style.display = pret() ? "block" : "none";
+    if (c && !c.pseudo && !$("tcb-avatars-2").children.length) grilleAvatars("tcb-avatars-2", "burger");
+    if (pret()){ $("tcb-c-av").innerHTML = avatarHTML(c.avatar, 52); $("tcb-c-nom").textContent = c.pseudo; }
+    var profil = vueProfil && pret(), avis = vueAvis, special = profil || avis;
+    $("tcb-verrou").style.display = !pret() && !special ? "block" : "none";
+    $("tcb-ecran").style.display = pret() && !special ? "block" : "none";
+    $("compte").style.display = special ? "none" : "block";
+    $("tcb-profil").style.display = profil ? "block" : "none";
+    $("tcb-avis-vue").style.display = avis ? "block" : "none";
+    $("tcb-panneau").style.display = special ? "none" : "block";
+    $("tcb-heros-bloc").style.display = special ? "none" : "block";
+    $("tca-retour").classList.toggle("cache", !special);
+    // puce en haut à droite
+    $("tca-puce-av").innerHTML = pret() ? avatarHTML(c.avatar, 30) : "";
+    $("tca-puce-nom").textContent = pret() ? c.pseudo : (c ? "Pseudo" : "Connexion");
+    $("tca-puce").href = "#profil";
+    $("tca-puce").style.display = pret() ? "" : "none";
+    $("tca-titre").style.visibility = special ? "visible" : "hidden";
+    var barre = special || pret(); $("tca-barre").style.display = barre ? "" : "none"; app.classList.toggle("sans-barre", !barre);
+    $("tcb-c-titre").style.display = c ? "" : "none";
+    var t = $("tca-titre"); t.innerHTML = ""; t.appendChild(document.createTextNode(profil ? "PROFIL" : (avis ? "TON AVIS" : "TY CADEN")));
+    var sm = el("small", null, profil ? "carte de joueur" : (avis ? "sur Ty Caden" : "borne d'arcade")); t.appendChild(sm);
+    if (profil) remplirProfil();
+  }
+
+  function route(){
+    var h = (location.hash || "").replace("#", "");
+    vueProfil = h === "profil";
+    if (h === "avis" && !vueAvis) avisDepart();
+    vueAvis = h === "avis";
+    afficher();
+    $("tca-vue").scrollTop = 0;
+    if (h === "compte") setTimeout(function(){ $("compte").scrollIntoView({behavior:"smooth", block:"start"}); }, 60);
+    if (h === "reglement"){ $("reglement").open = true; setTimeout(function(){ $("reglement").scrollIntoView({behavior:"smooth", block:"start"}); }, 60); }
+  }
+  window.addEventListener("hashchange", route);
+  $("tca-retour").onclick = function(e){ e.preventDefault(); location.hash = ""; };
+
+  // ---------- Carte de joueur : création, connexion, mot de passe oublié ----------
+  var QUESTIONS = ["Le prénom de ton premier animal ?", "Ta ville de naissance ?", "Le nom de ton école primaire ?",
+                   "Ton plat préféré ?", "Le prénom de ton meilleur ami d'enfance ?", "Le métier dont tu rêvais petit ?"];
+  ["tcb-question", "tcb-def-question"].forEach(function(id){
+    var sel = $(id); sel.appendChild(el("option", null, "Choisis une question…")).value = "";
+    QUESTIONS.forEach(function(q){ sel.appendChild(el("option", null, q)).value = q; });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("#tc-borne [data-voir]"), function(c){
+    c.onchange = function(){ $(c.getAttribute("data-voir")).type = c.checked ? "text" : "password"; };
+  });
+  var VUES = ["creer", "co", "def", "oubli", "question", "reinit"], emailEnCours = "";
+  function carte(v){
+    VUES.forEach(function(k){ $("tcb-v-" + k).style.display = k === v ? "block" : "none"; });
+    $("tcb-o-creer").classList.toggle("on", v === "creer"); $("tcb-o-co").classList.toggle("on", v !== "creer");
+    msg("tcb-c-msg", "");
+  }
+  $("tcb-o-creer").onclick = function(){ carte("creer"); };
+  $("tcb-o-co").onclick = function(){ carte("co"); };
+  Array.prototype.forEach.call(document.querySelectorAll("#tc-borne [data-carte]"), function(b){
+    b.onclick = function(){ var v = b.getAttribute("data-carte"); if (v === "question") return demanderQuestion(emailEnCours); carte(v); };
+  });
+  var mailOk = function(e){ return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e); };
+  var ERREUR = "Oups, ça n'a pas marché. Réessaie dans un instant.";
+  // envoie, gère le bouton, et renvoie la réponse texte (ou une erreur réseau)
+  function envoyer(btn, d, texteAttente){
+    var texte = btn.textContent; attente(btn, true, texteAttente || "PATIENCE…"); msg("tcb-c-msg", "");
+    return appel(d).then(function(t){ attente(btn, false, texte); return t; }, function(){ attente(btn, false, texte); msg("tcb-c-msg", ERREUR); throw 0; });
+  }
+  function connecte(email, t, bravo){
+    var p = t.split("|"); if (p[0] !== "OK" || !p[1]) return false;
+    garder({email:email.trim().toLowerCase(), token:p[1], nom:p[2], prenom:p[3], newsletter:p[4] === "true", pseudo:p[5] || "", avatar:p[6] || "burger"});
+    msg("tcb-c-msg", ""); afficher(); chargerProfil();
+    if (pret()) msg("tcb-c-msg", bravo || "Carte activée ! Les jeux sont débloqués.", true);
+    return true;
+  }
+
+  // Création de la carte
+  $("tcb-creer").onclick = function(){
+    var b = this, email = $("tcb-email").value.trim(), ps = $("tcb-pseudo").value.trim(), pr = $("tcb-prenom").value.trim(), no = $("tcb-nom").value.trim();
+    var mdp = $("tcb-mdp").value, q = $("tcb-question").value, r = $("tcb-reponse").value.trim();
+    if (b.disabled) return;
+    if (!mailOk(email)) return msg("tcb-c-msg", "Vérifie ton adresse e-mail.");
+    var err = pseudoValide(ps); if (err) return msg("tcb-c-msg", err);
+    if (!pr || !no) return msg("tcb-c-msg", "Il manque ton prénom ou ton nom.");
+    if (mdp.length < 6) return msg("tcb-c-msg", "Ton mot de passe doit faire au moins 6 caractères.");
+    if (!q || r.length < 2) return msg("tcb-c-msg", "Choisis une question secrète et écris ta réponse.");
+    if (!$("tcb-accord").checked) return msg("tcb-c-msg", "Coche la case du règlement pour créer ta carte.");
+    envoyer(b, {action:"inscription", email:email, pseudo:ps, avatar:$("tcb-avatars-nouveau").dataset.choix, prenom:pr, nom:no,
+                newsletter:$("tcb-news").checked ? "oui" : "non", mdp:mdp, question:q, reponse:r}, "CRÉATION…").then(function(t){
+      if (connecte(email, t, "Bienvenue " + ps + " ! Les jeux sont débloqués.")) return;
+      if (t === "PSEUDO_PRIS") return msg("tcb-c-msg", "Ce pseudo est déjà pris. Choisis-en un autre !");
+      if (t === "DEJA_INSCRIT"){ carte("co"); $("tcb-co-email").value = email; return msg("tcb-c-msg", "Cette adresse a déjà une carte : connecte-toi avec ton mot de passe."); }
+      msg("tcb-c-msg", ERREUR);
+    }).catch(function(){});
+  };
+
+  // Connexion
+  function seConnecter(){
+    var b = $("tcb-co-ok"), email = $("tcb-co-email").value.trim(), mdp = $("tcb-co-mdp").value;
+    if (b.disabled) return;
+    if (!mailOk(email)) return msg("tcb-c-msg", "Vérifie ton adresse e-mail.");
+    if (!mdp) return msg("tcb-c-msg", "Entre ton mot de passe.");
+    envoyer(b, {action:"connexion", email:email, mdp:mdp}, "CONNEXION…").then(function(t){
+      if (connecte(email, t, "Content de te revoir ! Les jeux sont débloqués.")) return;
+      if (t === "INCONNU") return msg("tcb-c-msg", "Aucune carte avec cette adresse. Crée la tienne avec l'onglet « Créer ma carte ».");
+      if (t === "MDP_FAUX") return msg("tcb-c-msg", "Mot de passe incorrect.");
+      if (t === "BLOQUE") return msg("tcb-c-msg", "Trop d'essais ratés. Ta carte est bloquée 15 minutes, réessaie ensuite.");
+      if (t === "SANS_MDP"){ emailEnCours = email; return carte("def"); }
+      msg("tcb-c-msg", ERREUR);
+    }).catch(function(){});
+  }
+  $("tcb-co-ok").onclick = seConnecter;
+  $("tcb-co-mdp").addEventListener("keydown", function(e){ if (e.key === "Enter") seConnecter(); });
+
+  // Premier mot de passe d'une ancienne carte
+  $("tcb-def-ok").onclick = function(){
+    var b = this, mdp = $("tcb-def-mdp").value, q = $("tcb-def-question").value, r = $("tcb-def-reponse").value.trim();
+    if (b.disabled) return;
+    if (mdp.length < 6) return msg("tcb-c-msg", "Ton mot de passe doit faire au moins 6 caractères.");
+    if (!q || r.length < 2) return msg("tcb-c-msg", "Choisis une question secrète et écris ta réponse.");
+    envoyer(b, {action:"definir_mdp", email:emailEnCours, mdp:mdp, question:q, reponse:r}).then(function(t){
+      if (!connecte(emailEnCours, t, "Carte sécurisée ! Les jeux sont débloqués.")) msg("tcb-c-msg", ERREUR);
+    }).catch(function(){});
+  };
+
+  // Mot de passe oublié : 1) e-mail  2) question secrète  3) code reçu par mail + nouveau mot de passe
+  $("tcb-oubli").onclick = function(){ $("tcb-ou-email").value = $("tcb-co-email").value; carte("oubli"); };
+  function demanderQuestion(email){
+    var b = $("tcb-ou-ok");
+    if (!mailOk(email)) { carte("oubli"); return msg("tcb-c-msg", "Vérifie ton adresse e-mail."); }
+    envoyer(b, {action:"question", email:email}).then(function(t){
+      var p = t.split("|");
+      if (p[0] === "QUESTION" && p[1]){ emailEnCours = email; $("tcb-q-texte").textContent = p[1]; $("tcb-q-reponse").value = ""; carte("question"); return; }
+      carte("oubli");
+      if (t === "INCONNU") return msg("tcb-c-msg", "Aucune carte avec cette adresse.");
+      if (t === "SANS_MDP") { carte("co"); $("tcb-co-email").value = email; return msg("tcb-c-msg", "Ta carte n'a pas encore de mot de passe : connecte-toi avec ton e-mail et n'importe quel mot, on te proposera d'en créer un."); }
+      msg("tcb-c-msg", ERREUR);
+    }).catch(function(){});
+  }
+  $("tcb-ou-ok").onclick = function(){ demanderQuestion($("tcb-ou-email").value.trim()); };
+  $("tcb-q-ok").onclick = function(){
+    var b = this, r = $("tcb-q-reponse").value.trim();
+    if (b.disabled) return;
+    if (!r) return msg("tcb-c-msg", "Écris ta réponse.");
+    envoyer(b, {action:"reponse", email:emailEnCours, reponse:r}, "VÉRIFICATION…").then(function(t){
+      if (t === "CODE_ENVOYE"){ $("tcb-r-adresse").textContent = emailEnCours; $("tcb-r-code").value = ""; $("tcb-r-mdp").value = ""; carte("reinit"); return; }
+      if (t === "REPONSE_FAUSSE") return msg("tcb-c-msg", "Ce n'est pas la bonne réponse.");
+      if (t === "BLOQUE") return msg("tcb-c-msg", "Trop d'essais ratés. Ta carte est bloquée 15 minutes, réessaie ensuite.");
+      msg("tcb-c-msg", ERREUR);
+    }).catch(function(){});
+  };
+  $("tcb-r-ok").onclick = function(){
+    var b = this, code = $("tcb-r-code").value.replace(/\D/g, ""), mdp = $("tcb-r-mdp").value;
+    if (b.disabled) return;
+    if (code.length !== 6) return msg("tcb-c-msg", "Le code fait 6 chiffres.");
+    if (mdp.length < 6) return msg("tcb-c-msg", "Ton nouveau mot de passe doit faire au moins 6 caractères.");
+    envoyer(b, {action:"reinit", email:emailEnCours, code:code, mdp:mdp}, "ENREGISTREMENT…").then(function(t){
+      if (connecte(emailEnCours, t, "Mot de passe changé ! Te revoilà connecté.")) return;
+      if (t === "CODE_INVALIDE") return msg("tcb-c-msg", "Code incorrect ou expiré (il dure 15 minutes).");
+      if (t === "BLOQUE") return msg("tcb-c-msg", "Trop d'essais ratés. Ta carte est bloquée 15 minutes, réessaie ensuite.");
+      msg("tcb-c-msg", ERREUR);
+    }).catch(function(){});
+  };
+
+  // ---------- Pseudo / avatar (premier choix ou modification) ----------
+  function envoyerProfil(pseudo, avatar, btn, texte, idMsg, apres){
+    var c = compte(); if (!c) return;
+    var err = pseudoValide(pseudo); if (err) return msg(idMsg, err);
+    attente(btn, true, "ENREGISTREMENT…");
+    appel({action:"profil_maj", email:c.email, token:c.token, pseudo:pseudo, avatar:avatar}).then(function(t){
+      attente(btn, false, texte);
+      if (t === "PSEUDO_PRIS") return msg(idMsg, "Ce pseudo est déjà pris. Choisis-en un autre !");
+      if (t === "COMPTE_INVALIDE"){ oublier(); afficher(); return msg("tcb-c-msg", "Ta session a expiré : reconnecte-toi avec ton e-mail."); }
+      var p = t.split("|"); if (p[0] !== "OK") throw 0;
+      c.pseudo = p[1]; c.avatar = p[2]; garder(c); msg(idMsg, ""); apres && apres();
+    }).catch(function(){ attente(btn, false, texte); msg(idMsg, "Oups, réessaie dans un instant."); });
+  }
+  $("tcb-pseudo-ok").onclick = function(){
+    envoyerProfil($("tcb-pseudo2").value.trim(), $("tcb-avatars-2").dataset.choix, this, "C'EST PARTI ▶", "tcb-c-msg", function(){ afficher(); msg("tcb-c-msg", "C'est tout bon, les jeux sont débloqués !", true); });
+  };
+  $("tcb-p-modifier").onclick = function(){
+    var c = compte(), ed = $("tcb-p-edition"), ouvert = ed.style.display !== "none";
+    ed.style.display = ouvert ? "none" : "block";
+    if (!ouvert){ $("tcb-p-champ").value = c.pseudo; grilleAvatars("tcb-avatars-p", c.avatar); }
+  };
+  $("tcb-p-enregistrer").onclick = function(){
+    envoyerProfil($("tcb-p-champ").value.trim(), $("tcb-avatars-p").dataset.choix, this, "ENREGISTRER", "tcb-p-msg", function(){
+      $("tcb-p-edition").style.display = "none"; afficher(); msg("tcb-p-msg", "Profil mis à jour !", true);
+    });
+  };
+  $("tcb-voir-profil").onclick = function(){ location.hash = "profil"; };
+  $("tcb-deco").onclick = function(){ oublier(); location.hash = ""; carte("co"); afficher(); };
+  $("tcb-news-oui").onclick = function(){
+    var c = compte(), btn = this; if (!c) return;
+    attente(btn, true, "INSCRIPTION…");
+    appel({action:"newsletter", email:c.email, token:c.token}).then(function(t){
+      if (t !== "OK") throw 0;
+      c.newsletter = true; garder(c); $("tcb-c-news").style.display = "none"; msg("tcb-p-msg", "C'est noté, bienvenue dans la newsletter !", true);
+    }).catch(function(){ attente(btn, false, "JE M'INSCRIS"); msg("tcb-p-msg", "Oups, réessaie dans un instant."); });
+  };
+
+  // ---------- Profil : stats et succès ----------
+  function remplirProfil(){
+    var c = compte(); if (!c) return;
+    $("tcb-p-av").innerHTML = avatarHTML(c.avatar, 72);
+    $("tcb-p-pseudo").textContent = c.pseudo;
+    $("tcb-p-prenom").textContent = "Carte de " + (c.prenom || "") ;
+    $("tcb-c-news").style.display = c.newsletter ? "none" : "block";
+    var stats = lireStats(), zone = $("tcb-p-stats"); zone.innerHTML = "";
+    var jeux = Object.keys(stats);
+    if (!jeux.length) zone.appendChild(el("p", "compteur", "Pas encore de partie. Lance un jeu pour remplir tes stats !"));
+    jeux.forEach(function(j){
+      var s = stats[j], t = el("table", "stats");
+      zone.appendChild(el("p", "compteur", NOMS_JEUX[j] || j));
+      [["Parties jouées", s.parties], ["Meilleur score", s.meilleur], ["Niveau max", s.niveau_max], ["Plus gros combo de mouettes", s.combo_max], ["Points cumulés", s.total], ["Jours de jeu", s.jours]].forEach(function(r){
+        var tr = el("tr"); tr.appendChild(el("td", null, r[0])); tr.appendChild(el("td", null, String(r[1] || 0))); t.appendChild(tr);
+      });
+      zone.appendChild(t);
+    });
+    var obtenus = succesObtenus(stats).map(function(x){ return x.id; });
+    $("tcb-p-compteur").textContent = obtenus.length + " / " + SUCCES.length + " succès débloqués";
+    var g = $("tcb-p-succes"); g.innerHTML = "";
+    Object.keys(NOMS_JEUX).forEach(function(jeu){
+      var liste = SUCCES.filter(function(x){ return x.jeu === jeu; }); if (!liste.length) return;
+      var n = liste.filter(function(x){ return obtenus.indexOf(x.id) >= 0; }).length;
+      var t = el("p", "compteur sous-titre", NOMS_JEUX[jeu] + " · " + n + " / " + liste.length); g.appendChild(t);
+      liste.forEach(function(x){
+        var d = el("div", obtenus.indexOf(x.id) >= 0 ? "ok" : ""); d.appendChild(el("b", null, x.nom)); d.appendChild(document.createTextNode(x.texte)); g.appendChild(d);
+      });
+    });
+  }
+  function chargerProfil(){
+    var c = compte(); if (!c) return;
+    appel({action:"profil", email:c.email, token:c.token}).then(function(t){
+      if (t === "COMPTE_INVALIDE"){ oublier(); afficher(); return msg("tcb-c-msg", "Ta session a expiré : reconnecte-toi avec ton e-mail."); }
+      var l = t.split("\n"), tete = l[0].split("|"); if (tete[0] !== "PROFIL") return;
+      c.pseudo = tete[1] || ""; c.avatar = tete[2] || "burger"; c.prenom = tete[3] || c.prenom; c.newsletter = tete[4] === "true"; garder(c);
+      var stats = {};
+      l.slice(1).forEach(function(x){ var p = x.split("|"); if (p.length > 6 && p[0]) stats[p[0]] = statsDepuis(p); });
+      garderStats(stats); afficher();
+    }).catch(function(){});
+  }
+
+  // ---------- Liste des jeux ----------
+  var zone = $("tcb-jeux");
+  JEUX.forEach(function(j, i){
+    var carte = el("div", "carte" + (j.bientot ? " bientot" : ""));
+    var icn = el("div", "icone"); icn.innerHTML = '<svg viewBox="0 0 52 52">' + (j.svg || (AVATARS[j.icone] || AVATARS.etoile).svg) + '</svg>'; carte.appendChild(icn);
+    var corps = el("div");
+    corps.appendChild(el("h3", null, j.titre.toUpperCase()));
+    corps.appendChild(el("p", null, j.accroche));
+    if (j.bientot) corps.appendChild(el("span", "cadenas", "🔒 BIENTÔT"));
+    else {
+      var rec = el("p", "record", j.sansScore ? "Pas de score, pas de classement : juste pour le plaisir." : "Record du mois : …"); rec.id = "tcb-record-" + i; corps.appendChild(rec);
+      var a = el("a", "jouer", "JOUER ▶"); a.href = j.url; corps.appendChild(a);
+    }
+    carte.appendChild(corps); zone.appendChild(carte);
+  });
+
+  // ---------- Bouton avis ----------
+  // ---------- Avis : note, puis page publique (4-5) ou message au chef (1-3) ----------
+  var SEUIL_PUBLIC = 4;
+  var noteAvis = 0;
+  function etapeAvis(n){ ["tcb-a-note", "tcb-a-public", "tcb-a-prive", "tcb-a-merci"].forEach(function(id, i){ $(id).style.display = i === n ? "block" : "none"; }); }
+  function avisDepart(){
+    noteAvis = 0; etapeAvis(0); msg("tcb-a-msg", "");
+    Array.prototype.forEach.call($("tcb-etoiles").children, function(b){ b.classList.remove("on"); });
+    $("tcb-a-texte").value = ""; $("tcb-a-rappel").checked = false; $("tcb-a-contact-bloc").style.display = "none";
+    var c = compte(); $("tcb-a-contact").value = c ? c.email : "";
+  }
+  function noter(d){ // envoi sans attendre la réponse (la page publique s'ouvre en même temps)
+    var c = compte(); d.action = "avis"; d.email = c ? c.email : ""; d.pseudo = c && c.pseudo ? c.pseudo : "";
+    var corps = new URLSearchParams(d);
+    try { if (navigator.sendBeacon && navigator.sendBeacon(API, corps)) return Promise.resolve("OK"); } catch(_){}
+    return fetch(API, {method:"POST", body:corps, keepalive:true}).then(function(r){ return r.text(); });
+  }
+  [1, 2, 3, 4, 5].forEach(function(n){
+    var b = el("button", null, "★"); b.type = "button"; b.setAttribute("aria-label", n + " étoile" + (n > 1 ? "s" : ""));
+    b.onclick = function(){
+      noteAvis = n;
+      Array.prototype.forEach.call($("tcb-etoiles").children, function(x, k){ x.classList.toggle("on", k < n); });
+      if (n >= SEUIL_PUBLIC){
+        var google = !AVIS_TRIPADVISOR || Math.random() < PART_GOOGLE, url = google ? AVIS_GOOGLE : AVIS_TRIPADVISOR;
+        $("tcb-a-lien").href = url; $("tcb-a-site").textContent = google ? "Google" : "Tripadvisor";
+        noter({note:n, destination: google ? "google" : "tripadvisor"});
+        etapeAvis(1);
+        try { window.open(url, "_blank", "noopener"); } catch(_){}
+      } else {
+        etapeAvis(2); setTimeout(function(){ $("tcb-a-texte").focus(); }, 80);
+      }
+    };
+    $("tcb-etoiles").appendChild(b);
+  });
+  $("tcb-a-rappel").onchange = function(){ $("tcb-a-contact-bloc").style.display = this.checked ? "block" : "none"; };
+  $("tcb-a-envoyer").onclick = function(){
+    var btn = this, texte = $("tcb-a-texte").value.trim(), rappel = $("tcb-a-rappel").checked, contact = $("tcb-a-contact").value.trim();
+    if (btn.disabled) return;
+    if (texte.length < 3) return msg("tcb-a-msg", "Écris-nous quelques mots, même courts.");
+    if (rappel && contact.length < 6) return msg("tcb-a-msg", "Laisse ton téléphone ou ton e-mail pour qu'on te recontacte.");
+    attente(btn, true, "ENVOI…"); msg("tcb-a-msg", "");
+    appel({action:"avis", note:noteAvis, destination:"prive", message:texte, rappel: rappel ? "oui" : "non", contact: rappel ? contact : "",
+           email: compte() ? compte().email : "", pseudo: compte() && compte().pseudo ? compte().pseudo : ""}).then(function(t){
+      attente(btn, false, "ENVOYER AU CHEF");
+      if (t !== "OK") throw 0;
+      $("tcb-a-merci-texte").textContent = rappel ? "Merci. Le chef lit ton message et te recontacte rapidement." : "Merci. Le chef lit ton message, promis.";
+      etapeAvis(3);
+    }).catch(function(){ attente(btn, false, "ENVOYER AU CHEF"); msg("tcb-a-msg", "Oups, ça n'a pas marché. Réessaie dans un instant."); });
+  };
+  $("tcb-a-changer").onclick = avisDepart;
+
+  // ---------- Records et tableau des héros ----------
+  var premier = true;
+  JEUX.forEach(function(j, i){
+    if (j.bientot || !j.id || j.sansScore) return;
+    appel({action:"classement", jeu:j.id}).then(function(txt){
+      var l = txt.split("\n"); if (l[0] !== "CLASSEMENT") throw 0;
+      var lignes = l.slice(1).map(function(x){ return x.split("|"); }).filter(function(p){ return p.length > 1 && p[1] !== "" && p[0].trim(); });
+      var rec = $("tcb-record-" + i);
+      if (lignes.length){ rec.innerHTML = ""; rec.appendChild(document.createTextNode("Record du mois : ")); rec.appendChild(el("b", null, lignes[0][0] + " – " + lignes[0][1])); }
+      else rec.textContent = "Record du mois : personne encore. À toi !";
+      if (premier){ premier = false; heros(j, lignes); }
+    }).catch(function(){
+      var rec = $("tcb-record-" + i); if (rec) rec.textContent = "Record du mois : indisponible";
+      if (premier){ premier = false; $("tcb-heros-vide").textContent = "Tableau indisponible pour le moment."; }
+    });
+  });
+  function heros(j, lignes){
+    var mois = ""; try { mois = new Intl.DateTimeFormat("fr-FR", {month:"long", timeZone:"Europe/Paris"}).format(new Date()); } catch(_){}
+    $("tcb-heros-jeu").textContent = j.titre + (mois ? " · " + mois : "");
+    var ol = $("tcb-heros"), medailles = ["🥇", "🥈", "🥉"];
+    lignes.slice(0, 3).forEach(function(p, k){
+      var li = el("li"); li.innerHTML = avatarHTML(p[2], 28);
+      li.appendChild(el("span", "n", medailles[k] + " " + p[0])); li.appendChild(el("span", "s", p[1])); ol.appendChild(li);
+    });
+    $("tcb-heros-vide").style.display = lignes.length ? "none" : "block";
+    $("tcb-heros-vide").textContent = "Pas encore de héros ce mois-ci. La place est libre !";
+  }
+
+  // ---------- Aide à l'installation ----------
+  (function(){
+    var autonome = (window.navigator.standalone === true) || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+    var vu = false; try { vu = localStorage.getItem("tca_installer_vu") === "1"; } catch(_){}
+    var ua = navigator.userAgent || "", ios = /iPhone|iPad|iPod/.test(ua), android = /Android/.test(ua);
+    if (autonome || vu || (!ios && !android)) return;
+    $("tca-installer-texte").textContent = ios ? "Dans Safari, touche le bouton Partager (le carré avec la flèche), puis « Sur l'écran d'accueil »."
+                                               : "Dans Chrome, touche le menu ⋮ en haut à droite, puis « Ajouter à l'écran d'accueil ».";
+    $("tca-installer").style.display = "block";
+    $("tca-installer-fermer").onclick = function(){ $("tca-installer").style.display = "none"; try { localStorage.setItem("tca_installer_vu", "1"); } catch(_){} };
+  })();
+
+  route();
+  chargerProfil();
+})();
+</script>
+<!-- ===== FIN DE LA BORNE ===== -->
