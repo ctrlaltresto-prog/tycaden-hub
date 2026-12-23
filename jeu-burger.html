@@ -1,0 +1,743 @@
+<!-- ===== JEU « BURGER CONTRE MOUETTES » (page /arcade-burger-mouettes) : bloc à coller dans Squarespace ===== -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&amp;family=Cinzel:wght@700&amp;family=Cormorant+Garamond:wght@600;700&amp;display=swap" rel="stylesheet">
+<style>
+  html.tca-on, html.tca-on body{overflow:hidden !important;height:100% !important;overscroll-behavior:none}
+  html.tca-on header, html.tca-on footer, html.tca-on #header, html.tca-on #footer-sections,
+  html.tca-on .header-announcement-bar-wrapper{display:none !important}
+  #tc-app{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;background:#F5F0E6;
+    font-family:system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
+  #tc-app *{box-sizing:border-box}
+  #tc-app .barre{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px;
+    background:#121c17;border-bottom:3px solid #B8860B;min-height:56px}
+  #tc-app .barre .titre{flex:1;text-align:center;font-family:"Press Start 2P",monospace;font-size:10px;line-height:1.5;color:#F2C14E;letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #tc-app .barre .titre small{display:block;font-family:"Cinzel",Georgia,serif;font-size:12px;color:#F5F0E6;letter-spacing:2px}
+  #tc-app .retour,#tc-app .puce{flex:0 0 auto;min-width:44px;height:40px;border-radius:10px;color:#F5F0E6;font-size:13px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;gap:6px;padding:0 8px;text-decoration:none}
+  #tc-app .retour{font-size:26px;line-height:1}
+  #tc-app .puce{background:#2F4F3F;border:1px solid #B8860B;max-width:40vw;padding:0 8px 0 4px}
+  #tc-app .puce span.nom{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #tc-app .vue{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:6px 4px calc(env(safe-area-inset-bottom) + 16px)}
+  .tca-avatar{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;flex:0 0 auto;border:2px solid #F2C14E;overflow:hidden}
+  .tca-avatar svg{width:78%;height:78%}
+</style>
+<div id="tc-app">
+  <div class="barre">
+    <a class="retour" href="/arcade" aria-label="Retour à la borne">‹</a>
+    <div class="titre">BURGER<small>contre mouettes</small></div>
+    <a class="puce" id="tca-puce" href="/arcade#compte"><span id="tca-puce-av"></span><span class="nom" id="tca-puce-nom">Connexion</span></a>
+  </div>
+  <div class="vue" id="tca-vue">
+<div id="tc-jeu">
+  <style>
+    #tc-jeu{--bx:#6B1F2A;--vert:#2F4F3F;--creme:#F5F0E6;--or:#B8860B;
+      font-family:"Cormorant Garamond",Georgia,serif;color:var(--vert);background:var(--creme);
+      max-width:480px;margin:0 auto;padding:10px 4px 28px;box-sizing:border-box;text-align:center;border-radius:14px;
+      -webkit-user-select:none;user-select:none}
+    #tc-jeu *{box-sizing:border-box}
+    #tc-jeu h2{font-family:"Cinzel",serif;color:var(--bx);font-size:26px;line-height:1.15;margin:0 0 4px}
+    #tc-jeu .sous{font-size:18px;margin:0 0 12px;font-weight:600}
+    #tc-jeu .hud{display:flex;justify-content:space-between;align-items:center;font-family:"Cinzel",serif;font-weight:700;
+      font-size:16px;color:var(--bx);margin:0 auto 6px;padding:0 4px}
+    #tc-jeu .ecran{position:relative;margin:0 auto;line-height:0}
+    #tc-jeu canvas{display:block;margin:0 auto;border-radius:10px;touch-action:none;background:#1b2a23}
+    #tc-jeu .voile{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+      background:rgba(27,42,35,.82);border-radius:10px;color:var(--creme);line-height:1.3;padding:16px}
+    #tc-jeu .voile .gros{font-family:"Cinzel",serif;font-size:26px;font-weight:700;color:#F2C14E;margin:0 0 8px}
+    #tc-jeu .voile p{font-size:18px;margin:0 0 14px}
+    #tc-jeu .bouton{display:inline-block;padding:13px 26px;font-family:"Cinzel",serif;font-size:19px;font-weight:700;
+      color:var(--creme);background:var(--bx);border:none;border-radius:10px;cursor:pointer;letter-spacing:1px}
+    #tc-jeu .bouton.vert{background:var(--vert)}
+    #tc-jeu .bouton:disabled{opacity:.55;cursor:default}
+    #tc-jeu .croix{display:grid;grid-template-columns:repeat(3,82px);grid-template-rows:repeat(3,62px);gap:10px 14px;
+      justify-content:center;margin:12px auto 4px;touch-action:none}
+    #tc-jeu .croix button{border:none;border-radius:16px;background:var(--vert);color:var(--creme);font-size:30px;cursor:pointer;touch-action:none;
+      box-shadow:0 5px 0 #1c3026;-webkit-user-select:none;user-select:none}
+    #tc-jeu .croix button.appui,#tc-jeu .croix button:active{background:var(--bx);transform:translateY(4px);box-shadow:0 1px 0 #3a0f17}
+    #tc-jeu .croix .h{grid-column:2;grid-row:1}
+    #tc-jeu .croix .g{grid-column:1;grid-row:2}
+    #tc-jeu .croix .d{grid-column:3;grid-row:2}
+    #tc-jeu .croix .b{grid-column:2;grid-row:3}
+    @media (max-height:700px){#tc-jeu .croix{grid-template-columns:repeat(3,76px);grid-template-rows:repeat(3,54px);gap:8px 12px}}
+    #tc-jeu .aide{font-size:15px;margin:2px 0 0;color:#4a5a50}
+    #tc-jeu .bloc{margin-top:18px;padding:18px 14px;border:3px solid var(--or);border-radius:12px;background:#fff;text-align:left}
+    #tc-jeu .bloc h3{font-family:"Cinzel",serif;color:var(--bx);font-size:20px;margin:0 0 10px;text-align:center}
+    #tc-jeu .final{font-size:19px;text-align:center;margin:0 0 10px}
+    #tc-jeu .final strong{font-family:"Cinzel",serif;font-size:30px;color:var(--bx);display:block}
+    #tc-jeu label.champ{display:block;font-weight:700;font-size:17px;margin:10px 0 4px}
+    #tc-jeu input[type=text],#tc-jeu input[type=email]{width:100%;padding:12px;font-size:16px;border:2px solid var(--vert);
+      border-radius:8px;background:#fff;font-family:system-ui,-apple-system,sans-serif;color:#222;-webkit-user-select:text;user-select:text}
+    #tc-jeu .case{display:flex;gap:10px;align-items:flex-start;margin:12px 0 0;font-size:16px;line-height:1.3}
+    #tc-jeu .case input{width:22px;height:22px;flex:0 0 22px;margin-top:1px;accent-color:var(--bx)}
+    #tc-jeu .actions{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+    #tc-jeu .actions .bouton{width:100%}
+    #tc-jeu .msg{display:none;font-weight:700;font-size:18px;margin:4px 0 0;color:var(--bx);text-align:center}
+    #tc-jeu ol{margin:0;padding:0;list-style:none;counter-reset:rang}
+    #tc-jeu li{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:1px solid #eee3cf;
+      font-size:18px;counter-increment:rang}
+    #tc-jeu li::before{content:counter(rang);font-family:"Cinzel",serif;font-weight:700;color:var(--or);width:28px;flex:0 0 28px}
+    #tc-jeu li .n{flex:1}
+    #tc-jeu li .s{font-family:"Cinzel",serif;font-weight:700;color:var(--bx)}
+    #tc-jeu li.premier{background:#fbf3df;border-radius:8px}
+    #tc-jeu li.moi{outline:2px solid var(--vert);border-radius:8px}
+    #tc-jeu .vide{text-align:center;font-size:17px;margin:6px 0}
+    #tc-jeu .mention{font-size:14px;line-height:1.35;margin-top:14px;color:#4a5a50}
+    #tc-jeu .retour{display:inline-block;margin:0 0 10px;font-family:"Cinzel",serif;font-weight:700;font-size:15px;color:var(--bx);text-decoration:none}
+    #tc-jeu .joueur{font-family:"Cinzel",serif;font-weight:700;font-size:15px;margin:0 0 8px;color:var(--vert)}
+    #tc-jeu li .av{flex:0 0 auto;margin-right:8px;display:flex}
+    #tc-jeu .tca-avatar{border-width:1px}
+    #tc-jeu .succes-nouveau{margin:12px 0 0;padding:12px;border-radius:10px;background:#121c17;color:#F5F0E6;text-align:center;animation:tcj-pop .5s ease-out}
+    #tc-jeu .succes-nouveau .titre{font-family:"Press Start 2P",monospace;font-size:11px;line-height:1.6;color:#F2C14E;margin-bottom:8px}
+    #tc-jeu .succes-nouveau div div{font-size:15px;line-height:1.35;margin:6px 0;font-family:system-ui,-apple-system,sans-serif}
+    #tc-jeu .succes-nouveau b{display:block;color:#F2C14E;font-size:16px}
+    #tc-jeu .succes-nouveau a{display:inline-block;margin-top:6px;color:#F2C14E;font-size:14px;font-family:system-ui,-apple-system,sans-serif}
+    @keyframes tcj-pop{0%{transform:scale(.8);opacity:0}70%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}
+    #tc-jeu details{text-align:left;margin-top:10px;font-size:14px;line-height:1.4}
+    #tc-jeu summary{cursor:pointer;font-weight:700;color:var(--bx)}
+  </style>
+
+
+  <div class="hud"><span>Score <span id="tcj-score">0</span></span><span>Niv. <span id="tcj-niveau">1</span></span><span id="tcj-vies"></span></div>
+  <div class="ecran" id="tcj-ecran">
+    <canvas id="tcj-canvas" aria-label="Jeu Burger contre mouettes"></canvas>
+    <div class="voile" id="tcj-voile">
+      <div class="gros">Prêt&nbsp;?</div>
+      <p>Le kouign-amann doré fait fuir les mouettes&nbsp;: croque-les pendant quelques secondes&nbsp;!</p>
+      <button class="bouton" id="tcj-jouer" type="button">Jouer</button>
+    </div>
+  </div>
+  <div class="croix" aria-label="Commandes">
+    <button class="h" data-dir="haut" type="button" aria-label="Haut">▲</button>
+    <button class="g" data-dir="gauche" type="button" aria-label="Gauche">◀</button>
+    <button class="b" data-dir="bas" type="button" aria-label="Bas">▼</button>
+    <button class="d" data-dir="droite" type="button" aria-label="Droite">▶</button>
+  </div>
+  <p class="aide">Glisse le doigt sur le jeu ou utilise les flèches.</p>
+
+  <div class="bloc" id="tcj-fin" style="display:none">
+    <h3>Partie terminée</h3>
+    <p class="final">Ton score<strong id="tcj-final">0</strong></p>
+    <p class="msg" id="tcj-msg"></p>
+    <div class="succes-nouveau" id="tcj-succes" style="display:none">
+      <div class="titre" id="tcj-succes-titre">Succès débloqué !</div>
+      <div id="tcj-succes-liste"></div>
+      <a href="/arcade#profil">Voir tous mes succès</a>
+    </div>
+    <div class="actions">
+      <button class="bouton" id="tcj-reessayer" type="button" style="display:none">Réessayer l'envoi</button>
+      <button class="bouton vert" id="tcj-rejouer" type="button">Rejouer</button>
+    </div>
+  </div>
+
+  <div class="bloc">
+    <h3 id="tcj-titre-classement">Classement du mois</h3>
+    <ol id="tcj-classement"></ol>
+    <p class="vide" id="tcj-vide">Chargement…</p>
+  </div>
+
+  <p class="mention">Jeu gratuit, sans obligation d'achat. Ton meilleur score du mois s'enregistre tout seul sur ta carte de joueur.</p>
+  <p class="mention"><a href="/arcade" id="tcj-lien-reglement" style="color:var(--bx);font-weight:700">Règlement complet sur la borne d'arcade</a></p>
+
+  <script>
+  (function(){
+  // ===================== COMMUN BORNE + JEUX (avatars, compte, succès) =====================
+  var API = "https://hook.eu1.make.com/3uzhxyubf8h9i25ztfyfje1x6ty4syao";
+  var CLE = "tycaden_compte", CLE_STATS = "tycaden_stats";
+
+  var AVATARS = {
+    burger:{nom:"Burger", fond:"#2F4F3F", svg:'<rect x="8" y="33" width="36" height="9" rx="4" fill="#D9973B"/><rect x="6" y="27" width="40" height="7" rx="3" fill="#5a2e1a"/><path d="M6 26 L10 23 L14 26 L18 23 L22 26 L26 23 L30 26 L34 23 L38 26 L42 23 L46 26 Z" fill="#6fa83a"/><path d="M7 24 Q26 2 45 24 Z" fill="#E3A447"/><circle cx="20" cy="17" r="3" fill="#fff"/><circle cx="32" cy="17" r="3" fill="#fff"/><circle cx="21" cy="17" r="1.5" fill="#222"/><circle cx="33" cy="17" r="1.5" fill="#222"/>'},
+    mouette:{nom:"Mouette", fond:"#3d6f8e", svg:'<path d="M22 28 L4 16 L16 34 Z" fill="#c9d2d8"/><path d="M30 28 L48 16 L36 34 Z" fill="#c9d2d8"/><ellipse cx="26" cy="32" rx="9" ry="11" fill="#fff"/><circle cx="26" cy="18" r="7" fill="#fff"/><path d="M31 17 L40 19 L31 21 Z" fill="#F29B30"/><circle cx="27" cy="16" r="1.4" fill="#222"/><path d="M23 12 L30 14" stroke="#222" stroke-width="1.5"/>'},
+    kouign:{nom:"Kouign-amann", fond:"#6B1F2A", svg:'<circle cx="26" cy="27" r="17" fill="#C98A2B"/><path d="M26 27 m0 -12 a12 12 0 1 1 -11 7 a8 8 0 1 1 7 -4 a4 4 0 1 1 4 2" fill="none" stroke="#7a4a12" stroke-width="2.4" stroke-linecap="round"/>'},
+    frites:{nom:"Frites", fond:"#B8860B", svg:'<rect x="16" y="9" width="4" height="18" rx="1" fill="#F7D35E"/><rect x="22" y="6" width="4" height="20" rx="1" fill="#F2C14E"/><rect x="28" y="8" width="4" height="19" rx="1" fill="#F7D35E"/><rect x="33" y="11" width="4" height="16" rx="1" fill="#F2C14E"/><path d="M12 22 H40 L36 45 H16 Z" fill="#c22a40"/><path d="M19 30 Q26 35 33 30" stroke="#fff" stroke-width="2" fill="none"/>'},
+    cafe:{nom:"Café", fond:"#5a2e1a", svg:'<path d="M20 10 q-3 4 0 8 M26 9 q-3 4 0 8 M32 10 q-3 4 0 8" stroke="#F5F0E6" stroke-width="1.8" fill="none" stroke-linecap="round"/><rect x="12" y="21" width="24" height="18" rx="5" fill="#F5F0E6"/><path d="M36 25 a5 5 0 0 1 0 10" stroke="#F5F0E6" stroke-width="3" fill="none"/><ellipse cx="25" cy="42" rx="16" ry="3.5" fill="#d9cdb8"/>'},
+    toque:{nom:"Toque", fond:"#2a2a2a", svg:'<circle cx="18" cy="22" r="8" fill="#fff"/><circle cx="26" cy="17" r="10" fill="#fff"/><circle cx="34" cy="22" r="8" fill="#fff"/><rect x="16" y="24" width="20" height="16" rx="2" fill="#fff"/><path d="M19 29 V38 M26 29 V38 M33 29 V38" stroke="#d6d6d6" stroke-width="1.5"/>'},
+    phare:{nom:"Phare", fond:"#1f3a5a", svg:'<path d="M20 44 L22 18 H30 L32 44 Z" fill="#fff"/><path d="M21.2 29 H30.8 L31.3 35 H20.7 Z M20.4 39 H31.6 L32 44 H20 Z" fill="#c22a40"/><rect x="21" y="12" width="10" height="6" fill="#F2C14E"/><path d="M20 12 L26 6 L32 12 Z" fill="#c22a40"/><path d="M31 15 L46 11 M31 15 L46 19" stroke="#F2C14E" stroke-width="1.5"/>'},
+    crabe:{nom:"Crabe", fond:"#2F6F6A", svg:'<ellipse cx="26" cy="31" rx="13" ry="9" fill="#d9442f"/><circle cx="10" cy="20" r="5" fill="#d9442f"/><circle cx="42" cy="20" r="5" fill="#d9442f"/><path d="M14 26 L11 23 M38 26 L41 23 M14 36 L7 40 M38 36 L45 40 M17 39 L13 45 M35 39 L39 45" stroke="#d9442f" stroke-width="3" stroke-linecap="round"/><circle cx="22" cy="21" r="3" fill="#fff"/><circle cx="30" cy="21" r="3" fill="#fff"/><circle cx="22" cy="21" r="1.4" fill="#222"/><circle cx="30" cy="21" r="1.4" fill="#222"/>'},
+    manette:{nom:"Manette", fond:"#4a2a6a", svg:'<rect x="6" y="17" width="40" height="20" rx="10" fill="#e6e6e6"/><path d="M14 27 h8 M18 23 v8" stroke="#333" stroke-width="3" stroke-linecap="round"/><circle cx="33" cy="25" r="2.6" fill="#c22a40"/><circle cx="38" cy="29" r="2.6" fill="#F2C14E"/>'},
+    epee:{nom:"Épée", fond:"#3a2a4a", svg:'<path d="M35 7 L45 7 L45 17 L24 38 L14 28 Z" fill="#e8eef2" stroke="#9aa5ad" stroke-width="1.5"/><path d="M38 10 L42 14 L24 32" stroke="#9aa5ad" stroke-width="1.5" fill="none"/><path d="M10 30 L22 42" stroke="#F2C14E" stroke-width="5" stroke-linecap="round"/><path d="M14 40 L8 46" stroke="#6B1F2A" stroke-width="5" stroke-linecap="round"/><circle cx="7" cy="47" r="3" fill="#F2C14E"/>'},
+    etoile:{nom:"Étoile", fond:"#121c17", svg:'<path d="M26 7 L31.5 19.5 L45 20.8 L34.8 29.8 L37.8 43 L26 36 L14.2 43 L17.2 29.8 L7 20.8 L20.5 19.5 Z" fill="#F2C14E" stroke="#B8860B" stroke-width="1.5"/>'}
+  };
+  function avatarHTML(id, taille){
+    var a = AVATARS[id] || AVATARS.burger, t = taille || 40;
+    return '<span class="tca-avatar" style="width:' + t + 'px;height:' + t + 'px;background:' + a.fond + '"><svg viewBox="0 0 52 52" aria-hidden="true">' + a.svg + '</svg></span>';
+  }
+
+  // Succès : calculés à partir des stats renvoyées par Make
+  var SUCCES = [
+    {id:"b1", jeu:"burger", nom:"Première bouchée", texte:"Jouer une partie", ok:function(s){ return s.parties >= 1; }},
+    {id:"b2", jeu:"burger", nom:"Habitué", texte:"Jouer 10 parties", ok:function(s){ return s.parties >= 10; }},
+    {id:"b3", jeu:"burger", nom:"Pilier de comptoir", texte:"Jouer 50 parties", ok:function(s){ return s.parties >= 50; }},
+    {id:"b4", jeu:"burger", nom:"Mille frites", texte:"Faire 1 000 points en une partie", ok:function(s){ return s.meilleur >= 1000; }},
+    {id:"b5", jeu:"burger", nom:"Chef de rang", texte:"Faire 3 000 points en une partie", ok:function(s){ return s.meilleur >= 3000; }},
+    {id:"b6", jeu:"burger", nom:"Étoilé", texte:"Faire 6 000 points en une partie", ok:function(s){ return s.meilleur >= 6000; }},
+    {id:"b7", jeu:"burger", nom:"Service suivant", texte:"Atteindre le niveau 2", ok:function(s){ return s.niveau_max >= 2; }},
+    {id:"b8", jeu:"burger", nom:"Coup de feu", texte:"Atteindre le niveau 4", ok:function(s){ return s.niveau_max >= 4; }},
+    {id:"b9", jeu:"burger", nom:"Chasseur de mouettes", texte:"Croquer 2 mouettes avec un seul kouign-amann", ok:function(s){ return s.combo_max >= 2; }},
+    {id:"b10", jeu:"burger", nom:"Grand chelem", texte:"Croquer les 3 mouettes avec un seul kouign-amann", ok:function(s){ return s.combo_max >= 3; }},
+    {id:"b11", jeu:"burger", nom:"Fidèle", texte:"Jouer 5 jours différents", ok:function(s){ return s.jours >= 5; }},
+    {id:"b12", jeu:"burger", nom:"Marathon", texte:"Cumuler 20 000 points", ok:function(s){ return s.total >= 20000; }},
+    {id:"d1", jeu:"donjon", nom:"Première descente", texte:"Finir le prologue et descendre par la trappe", ok:function(s){ return (s.exploits & 1) || s.niveau_max >= 1; }},
+    {id:"d2", jeu:"donjon", nom:"Pas sous un tonneau", texte:"Finir le chapitre 1", ok:function(s){ return s.niveau_max >= 1; }},
+    {id:"d3", jeu:"donjon", nom:"Plongeuse", texte:"Finir le chapitre 3, le Bief Englouti", ok:function(s){ return s.niveau_max >= 3; }},
+    {id:"d4", jeu:"donjon", nom:"Contre-expertise", texte:"Battre le Comptable (chapitre 5)", ok:function(s){ return s.niveau_max >= 5; }},
+    {id:"d5", jeu:"donjon", nom:"Fermé le lundi", texte:"Battre Grimmaud et finir l'aventure", ok:function(s){ return s.niveau_max >= 7; }},
+    {id:"d6", jeu:"donjon", nom:"Amie des Crapados", texte:"Rendre leurs 5 sabots aux Crapados", ok:function(s){ return !!(s.exploits & 2); }},
+    {id:"d7", jeu:"donjon", nom:"Courrier reçu", texte:"Lire les 6 lettres de Mathurin", ok:function(s){ return !!(s.exploits & 4); }},
+    {id:"d8", jeu:"donjon", nom:"Cœur plein", texte:"Atteindre 20 PV", ok:function(s){ return !!(s.exploits & 8); }},
+    {id:"d9", jeu:"donjon", nom:"Lame affûtée", texte:"Battre 9 monstres d'affilée sans être touchée", ok:function(s){ return s.combo_max >= 9; }},
+    {id:"d10", jeu:"donjon", nom:"Intouchable", texte:"Battre un boss sans être touchée", ok:function(s){ return !!(s.exploits & 16); }},
+    {id:"d11", jeu:"donjon", nom:"Pilleuse", texte:"Faire 4 000 points en une partie", ok:function(s){ return s.meilleur >= 4000; }},
+    {id:"d12", jeu:"donjon", nom:"Trésor de Marquez", texte:"Faire 7 000 points en une partie", ok:function(s){ return s.meilleur >= 7000; }}
+  ];
+  var NOMS_JEUX = {burger:"Burger contre mouettes", donjon:"Le Donjon de Marquez"};
+
+  function compte(){ try { var c = JSON.parse(localStorage.getItem(CLE) || "null"); return c && c.token ? c : null; } catch(_){ return null; } }
+  function garder(c){ try { localStorage.setItem(CLE, JSON.stringify(c)); } catch(_){} }
+  function oublier(){ try { localStorage.removeItem(CLE); localStorage.removeItem(CLE_STATS); } catch(_){} }
+  function lireStats(){ try { return JSON.parse(localStorage.getItem(CLE_STATS) || "{}") || {}; } catch(_){ return {}; } }
+  function garderStats(s){ try { localStorage.setItem(CLE_STATS, JSON.stringify(s)); } catch(_){} }
+  function appel(d){ return fetch(API, {method:"POST", body:new URLSearchParams(d)}).then(function(r){ return r.text(); }); }
+  function statsDepuis(p){ // p = ["burger","parties","meilleur","niveau_max","combo_max","total","jours","exploits"]
+    return {parties:+p[1]||0, meilleur:+p[2]||0, niveau_max:+p[3]||0, combo_max:+p[4]||0, total:+p[5]||0, jours:+p[6]||0, exploits:+p[7]||0};
+  }
+  function succesObtenus(stats){
+    return SUCCES.filter(function(x){ var s = stats[x.jeu]; return s && x.ok(s); });
+  }
+  // Pseudos refusés : morceaux interdits partout, et mots courts interdits seuls
+  var MORCEAUX_INTERDITS = ["connard","connasse","salope","putain","encul","couille","merde","nazi","hitler"];
+  var MOTS_INTERDITS = ["con","pute","bite","pd","fdp","ntm","nique","cul"];
+  function pseudoValide(p){
+    if (p.length < 3 || p.length > 16) return "Ton pseudo doit faire entre 3 et 16 caractères.";
+    if (!/^[A-Za-z0-9À-ÖØ-öø-ÿ _.-]+$/.test(p)) return "Lettres, chiffres, espace, point, tiret ou _ seulement.";
+    var bas = p.toLowerCase(), colle = bas.replace(/[^a-zà-ÿ]/g, ""), mots = bas.split(/[^a-zà-ÿ0-9]+/);
+    for (var i = 0; i < MORCEAUX_INTERDITS.length; i++) if (colle.indexOf(MORCEAUX_INTERDITS[i]) >= 0) return "Choisis un autre pseudo, celui-ci n'est pas accepté.";
+    for (var k = 0; k < mots.length; k++) if (MOTS_INTERDITS.indexOf(mots[k]) >= 0) return "Choisis un autre pseudo, celui-ci n'est pas accepté.";
+    return "";
+  }
+  // ===================== FIN COMMUN =====================
+
+    // Nom court du jeu (classement et stats) et adresse de la borne
+    var JEU = "burger", URL_BORNE = "/arcade";
+    function pret(){ var c = compte(); return !!(c && c.pseudo); }
+
+    // ---------- Labyrinthe (# mur, . frite, o kouign-amann, - porte du nid, G nid, P départ) ----------
+    var MAZE = [
+      "###################",
+      "#o.......#.......o#",
+      "#.###.##.#.##.###.#",
+      "#.................#",
+      "#.##.#.#####.#.##.#",
+      "#....#...#...#....#",
+      "####.###.#.###.####",
+      "#....#.......#....#",
+      "#.##.#.##-##.#.##.#",
+      "#....#.#GGG#.#....#",
+      "#.##.#.#####.#.##.#",
+      "#......#...#......#",
+      "#.##.###.#.###.##.#",
+      "#o.#.....P.....#.o#",
+      "##.#.#.#####.#.#.##",
+      "#....#...#...#....#",
+      "#.######.#.######.#",
+      "#.................#",
+      "###################"
+    ];
+    var W = 19, H = 19;
+    var D = {haut:{x:0,y:-1,n:"haut"}, bas:{x:0,y:1,n:"bas"}, gauche:{x:-1,y:0,n:"gauche"}, droite:{x:1,y:0,n:"droite"}};
+    var LISTE = [D.haut, D.gauche, D.bas, D.droite];
+    var C = {mur:"#6B1F2A", bord:"#B8860B", fond:"#1b2a23", frite:"#F2C14E", porte:"#F5F0E6"};
+    var COINS = [{x:17,y:1},{x:1,y:1},{x:1,y:17}];
+
+    var cv = document.getElementById("tcj-canvas"), ctx = cv.getContext("2d");
+    var voile = document.getElementById("tcj-voile");
+    var T = 20;
+
+    function taille(){
+      var larg = document.getElementById("tc-jeu").clientWidth - 10;
+      if (larg < 100) return;
+      var haut = (window.visualViewport ? window.visualViewport.height : window.innerHeight) - (window.innerHeight <= 700 ? 345 : 375);
+      var dispo = Math.min(larg, Math.max(260, haut), 440);
+      T = Math.max(14, Math.floor(dispo / W));
+      var dpr = window.devicePixelRatio || 1;
+      cv.style.width = (T * W) + "px"; cv.style.height = (T * H) + "px";
+      cv.width = Math.round(T * W * dpr); cv.height = Math.round(T * H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      document.getElementById("tcj-ecran").style.width = (T * W) + "px";
+      dessiner();
+    }
+
+    function cellule(x, y){ return (y < 0 || y >= H || x < 0 || x >= W) ? "#" : MAZE[y].charAt(x); }
+    function libre(x, y, porte){
+      var c = cellule(x, y);
+      if (c === "#") return false;
+      if (c === "-" || c === "G") return !!porte;
+      return true;
+    }
+    function oppose(a, b){ return a && b && a.x === -b.x && a.y === -b.y; }
+
+    // ---------- État du jeu ----------
+    var grille, restantes, joueur, mouettes, score, vies, niveau, etat, envie;
+    var tPartie = 0, tPeur = 0, combo = 0, comboMax = 0, tMode = 0, modeChasse = true, tEtat = 0, tAnim = 0;
+
+    function entite(x, y){ return {fx:x, fy:y, tx:x, ty:y, p:1, dir:null}; }
+    function pos(e){ return {x: e.fx + (e.tx - e.fx) * e.p, y: e.fy + (e.ty - e.fy) * e.p}; }
+
+    function remplir(){
+      grille = []; restantes = 0;
+      for (var y = 0; y < H; y++){
+        var ligne = [];
+        for (var x = 0; x < W; x++){
+          var c = MAZE[y].charAt(x), v = c === "." ? 1 : (c === "o" ? 2 : 0);
+          if (v) restantes++;
+          ligne.push(v);
+        }
+        grille.push(ligne);
+      }
+    }
+
+    function placer(){
+      joueur = entite(9, 13); envie = null;
+      var depart = [{x:9,y:7,etat:"libre",att:0},{x:9,y:9,etat:"nid",att:2},{x:8,y:9,etat:"nid",att:Math.max(3, 7 - niveau)}];
+      mouettes = depart.map(function(d, i){
+        var e = entite(d.x, d.y);
+        return {e:e, type:i, etat:d.etat, att:d.att, t:0, phase:i * 1.7};
+      });
+      tPeur = 0; combo = 0; tMode = 0; modeChasse = false;
+    }
+
+    function nouvellePartie(){
+      score = 0; vies = 3; niveau = 1; tPartie = 0; comboMax = 0;
+      remplir(); placer(); majHud();
+      etat = "pret"; tEtat = 1.2;
+      voile.style.display = "none";
+      document.getElementById("tcj-fin").style.display = "none";
+    }
+
+    function majHud(){
+      document.getElementById("tcj-score").textContent = score;
+      document.getElementById("tcj-niveau").textContent = niveau;
+      document.getElementById("tcj-vies").textContent = vies > 0 ? "🍔".repeat(vies) : "";
+    }
+
+    // ---------- Déplacements ----------
+    function avancer(e, vitesse, dt, choisir){
+      var reste = vitesse * dt, garde = 0;
+      while (reste > 0 && garde++ < 6){
+        if (e.p >= 1){
+          e.fx = e.tx; e.fy = e.ty;
+          var d = choisir(e);
+          if (!d){ e.p = 1; e.dir = null; return; }
+          e.dir = d; e.tx = e.fx + d.x; e.ty = e.fy + d.y; e.p = 0;
+        }
+        var besoin = 1 - e.p;
+        if (reste >= besoin){ e.p = 1; reste -= besoin; } else { e.p += reste; reste = 0; }
+      }
+    }
+
+    function manger(x, y){
+      var v = grille[y][x];
+      if (!v) return;
+      grille[y][x] = 0; restantes--;
+      if (v === 1) score += 10;
+      else {
+        score += 50; combo = 0; tPeur = Math.max(3, 7 - niveau * 0.5);
+        mouettes.forEach(function(m){
+          if (m.etat === "libre"){
+            m.etat = "peur";
+            if (m.e.p < 1 && m.e.dir){ var e = m.e, fx = e.fx, fy = e.fy; e.fx = e.tx; e.fy = e.ty; e.tx = fx; e.ty = fy; e.p = 1 - e.p; e.dir = {x:-e.dir.x, y:-e.dir.y}; }
+          }
+        });
+      }
+      majHud();
+    }
+
+    function choixJoueur(e){
+      manger(e.fx, e.fy);
+      if (envie && libre(e.fx + envie.x, e.fy + envie.y, false)) return envie;
+      if (e.dir && libre(e.fx + e.dir.x, e.fy + e.dir.y, false)) return e.dir;
+      return null;
+    }
+
+    function cible(m){
+      var j = joueur, jd = joueur.dir || D.gauche;
+      if (!modeChasse) return COINS[m.type];
+      if (m.type === 0) return {x:j.tx, y:j.ty};
+      if (m.type === 1) return {x:j.tx + jd.x * 4, y:j.ty + jd.y * 4};
+      var dx = m.e.fx - j.tx, dy = m.e.fy - j.ty;
+      return (dx * dx + dy * dy > 49) ? {x:j.tx, y:j.ty} : COINS[2];
+    }
+
+    function choixMouette(m){
+      return function(e){
+        if (m.etat === "sortie"){
+          if (e.fx < 9) return D.droite;
+          if (e.fx > 9) return D.gauche;
+          if (e.fy > 7) return D.haut;
+          m.etat = tPeur > 0 ? "peur" : "libre";
+        }
+        var options = LISTE.filter(function(d){ return libre(e.fx + d.x, e.fy + d.y, false) && !oppose(d, e.dir); });
+        if (!options.length) options = LISTE.filter(function(d){ return libre(e.fx + d.x, e.fy + d.y, false); });
+        if (!options.length) return null;
+        if (m.etat === "peur" || Math.random() < 0.08) return options[Math.floor(Math.random() * options.length)];
+        var c = cible(m), meilleur = options[0], best = 1e9;
+        options.forEach(function(d){
+          var nx = e.fx + d.x - c.x, ny = e.fy + d.y - c.y, dist = nx * nx + ny * ny;
+          if (dist < best){ best = dist; meilleur = d; }
+        });
+        return meilleur;
+      };
+    }
+
+    // ---------- Boucle ----------
+    function maj(dt){
+      tAnim += dt;
+      if (etat === "pret"){ tEtat -= dt; if (tEtat <= 0) etat = "jeu"; return; }
+      if (etat === "mort"){
+        tEtat -= dt;
+        if (tEtat <= 0){
+          if (vies <= 0) return finPartie();
+          placer(); etat = "pret"; tEtat = 1;
+        }
+        return;
+      }
+      if (etat === "niveau"){
+        tEtat -= dt;
+        if (tEtat <= 0){ niveau++; remplir(); placer(); majHud(); etat = "pret"; tEtat = 1.2; }
+        return;
+      }
+      if (etat !== "jeu") return;
+
+      tPartie += dt;
+      if (tPeur > 0){
+        tPeur -= dt;
+        if (tPeur <= 0){ tPeur = 0; mouettes.forEach(function(m){ if (m.etat === "peur") m.etat = "libre"; }); }
+      } else {
+        tMode += dt;
+        var cycle = tMode % 25;
+        modeChasse = cycle >= 5;
+      }
+
+      avancer(joueur, 5.2, dt, choixJoueur);
+
+      var vitesse = Math.min(5.4, 4.0 + (niveau - 1) * 0.25);
+      mouettes.forEach(function(m){
+        m.t += dt;
+        if (m.etat === "nid"){ if (m.t >= m.att){ m.etat = "sortie"; } return; }
+        if (m.etat === "mangee"){
+          if (m.t >= 2.5){ m.e = entite(9, 9); m.etat = "sortie"; m.t = 0; }
+          return;
+        }
+        var v = m.etat === "peur" ? 2.6 : (m.etat === "sortie" ? 3 : vitesse);
+        avancer(m.e, v, dt, choixMouette(m));
+      });
+
+      var pj = pos(joueur);
+      for (var i = 0; i < mouettes.length; i++){
+        var m = mouettes[i];
+        if (m.etat !== "libre" && m.etat !== "peur") continue;
+        var pm = pos(m.e), dx = pm.x - pj.x, dy = pm.y - pj.y;
+        if (dx * dx + dy * dy < 0.36){
+          if (m.etat === "peur"){
+            combo++; comboMax = Math.max(comboMax, combo); score += 100 * Math.pow(2, combo); majHud();
+            m.etat = "mangee"; m.t = 0;
+          } else {
+            vies--; majHud(); etat = "mort"; tEtat = 1.4; return;
+          }
+        }
+      }
+
+      if (restantes <= 0){ score += 500; majHud(); etat = "niveau"; tEtat = 1.6; }
+    }
+
+    // ---------- Dessin ----------
+    function rond(x, y, w, h, r){
+      ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+    }
+
+    function dessinMurs(){
+      for (var y = 0; y < H; y++) for (var x = 0; x < W; x++){
+        var c = MAZE[y].charAt(x), px = x * T, py = y * T;
+        if (c === "#"){
+          ctx.fillStyle = C.mur; ctx.fillRect(px, py, T, T);
+          ctx.strokeStyle = C.bord; ctx.lineWidth = Math.max(1, T * 0.08); ctx.beginPath();
+          if (cellule(x, y - 1) !== "#"){ ctx.moveTo(px, py + 1); ctx.lineTo(px + T, py + 1); }
+          if (cellule(x, y + 1) !== "#"){ ctx.moveTo(px, py + T - 1); ctx.lineTo(px + T, py + T - 1); }
+          if (cellule(x - 1, y) !== "#"){ ctx.moveTo(px + 1, py); ctx.lineTo(px + 1, py + T); }
+          if (cellule(x + 1, y) !== "#"){ ctx.moveTo(px + T - 1, py); ctx.lineTo(px + T - 1, py + T); }
+          ctx.stroke();
+        } else if (c === "-"){
+          ctx.fillStyle = C.porte; ctx.fillRect(px, py + T * 0.42, T, T * 0.16);
+        }
+      }
+    }
+
+    function dessinFrites(){
+      ctx.lineCap = "round";
+      for (var y = 0; y < H; y++) for (var x = 0; x < W; x++){
+        var v = grille ? grille[y][x] : 0, cx = x * T + T / 2, cy = y * T + T / 2;
+        if (v === 1){
+          ctx.strokeStyle = C.frite; ctx.lineWidth = Math.max(2, T * 0.1); ctx.beginPath();
+          ctx.moveTo(cx - T * 0.09, cy + T * 0.11); ctx.lineTo(cx - T * 0.03, cy - T * 0.12);
+          ctx.moveTo(cx + T * 0.06, cy + T * 0.11); ctx.lineTo(cx + T * 0.1, cy - T * 0.09);
+          ctx.stroke();
+        } else if (v === 2){
+          var r = T * (0.3 + 0.04 * Math.sin(tAnim * 6));
+          ctx.fillStyle = "#C98A2B"; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#7a4a12"; ctx.lineWidth = Math.max(1.5, T * 0.06); ctx.beginPath();
+          for (var a = 0; a < Math.PI * 4; a += 0.3){ var rr = r * 0.85 * a / (Math.PI * 4); ctx.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); }
+          ctx.stroke();
+        }
+      }
+    }
+
+    function dessinBurger(){
+      var p = pos(joueur), cx = p.x * T + T / 2, cy = p.y * T + T / 2, r = T * 0.44;
+      ctx.save(); ctx.translate(cx, cy);
+      if (etat === "mort"){ var s = Math.max(0.05, tEtat / 1.4); ctx.scale(s, s); ctx.rotate((1 - s) * 6); }
+      var bouche = (joueur.dir && etat === "jeu") ? Math.abs(Math.sin(tAnim * 14)) * r * 0.35 : 0;
+      ctx.fillStyle = "#D9973B"; rond(-r * 0.92, r * 0.22, r * 1.84, r * 0.55, r * 0.22); ctx.fill();
+      ctx.fillStyle = "#5a2e1a"; rond(-r, -r * 0.06, r * 2, r * 0.34, r * 0.15); ctx.fill();
+      ctx.fillStyle = "#6fa83a"; ctx.beginPath(); ctx.moveTo(-r, -r * 0.08);
+      for (var i = 0; i <= 6; i++) ctx.lineTo(-r + i * r / 3, -r * 0.08 + (i % 2 ? r * 0.12 : -r * 0.04));
+      ctx.lineTo(r, -r * 0.16); ctx.lineTo(-r, -r * 0.16); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#E3A447"; ctx.beginPath(); ctx.ellipse(0, -r * 0.16 - bouche, r, r * 0.78, 0, Math.PI, Math.PI * 2); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#FFF4D6";
+      [[-0.45,-0.55],[0.05,-0.75],[0.5,-0.5],[-0.1,-0.42]].forEach(function(s){ ctx.beginPath(); ctx.ellipse(s[0] * r, s[1] * r - bouche, r * 0.07, r * 0.04, 0.5, 0, Math.PI * 2); ctx.fill(); });
+      var d = joueur.dir || D.droite, ox = d.x * r * 0.15, oy = d.y * r * 0.08;
+      ctx.fillStyle = "#fff"; [-0.3, 0.3].forEach(function(ex){ ctx.beginPath(); ctx.arc(ex * r + ox, -r * 0.42 - bouche + oy, r * 0.16, 0, Math.PI * 2); ctx.fill(); });
+      ctx.fillStyle = "#222"; [-0.3, 0.3].forEach(function(ex){ ctx.beginPath(); ctx.arc(ex * r + ox * 1.6, -r * 0.42 - bouche + oy * 1.6, r * 0.08, 0, Math.PI * 2); ctx.fill(); });
+      ctx.restore();
+    }
+
+    function dessinMouette(m){
+      if (m.etat === "mangee") return;
+      var p = pos(m.e), cx = p.x * T + T / 2, cy = p.y * T + T / 2, r = T * 0.52;
+      if (m.etat === "nid") cy += Math.sin(tAnim * 4 + m.phase) * T * 0.12;
+      var peur = m.etat === "peur", clignote = peur && tPeur < 1.5 && Math.floor(tAnim * 8) % 2 === 0;
+      var corps = peur ? (clignote ? "#ffffff" : "#9cc3e6") : "#ffffff", aile = peur ? "#6e95bd" : "#9aa5ad";
+      var bat = Math.sin(tAnim * 12 + m.phase);
+      ctx.save(); ctx.translate(cx, cy);
+      ctx.fillStyle = aile;
+      ctx.beginPath(); ctx.moveTo(-r * 0.2, -r * 0.05); ctx.lineTo(-r * 1.05, -r * 0.15 - bat * r * 0.55); ctx.lineTo(-r * 0.45, r * 0.25); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(r * 0.2, -r * 0.05); ctx.lineTo(r * 1.05, -r * 0.15 - bat * r * 0.55); ctx.lineTo(r * 0.45, r * 0.25); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = corps; ctx.beginPath(); ctx.ellipse(0, r * 0.12, r * 0.5, r * 0.62, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, -r * 0.45, r * 0.36, 0, Math.PI * 2); ctx.fill();
+      var sens = (m.e.dir && m.e.dir.x < 0) ? -1 : 1;
+      ctx.fillStyle = "#F29B30"; ctx.beginPath(); ctx.moveTo(sens * r * 0.25, -r * 0.5); ctx.lineTo(sens * r * 0.75, -r * 0.38); ctx.lineTo(sens * r * 0.25, -r * 0.3); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#222"; ctx.beginPath(); ctx.arc(sens * r * 0.1, -r * 0.55, r * 0.07, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#222"; ctx.lineWidth = Math.max(1, T * 0.05); ctx.beginPath();
+      if (peur){ ctx.moveTo(-r * 0.2, -r * 0.18); ctx.quadraticCurveTo(0, -r * 0.28, r * 0.2, -r * 0.18); }
+      else { ctx.moveTo(sens * r * -0.08, -r * 0.72); ctx.lineTo(sens * r * 0.25, -r * 0.62); }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function dessiner(){
+      ctx.fillStyle = C.fond; ctx.fillRect(0, 0, W * T, H * T);
+      dessinMurs();
+      if (!grille) return;
+      dessinFrites();
+      mouettes.forEach(dessinMouette);
+      dessinBurger();
+      if (etat === "pret" || etat === "niveau"){
+        var txt = etat === "niveau" ? "Niveau " + (niveau + 1) + " !" : (niveau > 1 ? "Niveau " + niveau : "Prêt ?");
+        ctx.font = "700 " + Math.round(T * 1.1) + "px Cinzel, Georgia, serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        var lw = ctx.measureText(txt).width + T * 1.2;
+        ctx.fillStyle = "rgba(27,42,35,.9)"; rond(W * T / 2 - lw / 2, 10.8 * T, lw, T * 1.5, T * 0.4); ctx.fill();
+        ctx.strokeStyle = C.bord; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = "#F2C14E"; ctx.fillText(txt, W * T / 2, 11.55 * T);
+      }
+    }
+
+    var dernier = 0, boucle = false;
+    function image(t){
+      if (!boucle) return;
+      var dt = Math.min(0.05, (t - dernier) / 1000 || 0); dernier = t;
+      maj(dt); dessiner();
+      requestAnimationFrame(image);
+    }
+    function lancer(){ if (!boucle){ boucle = true; dernier = performance.now(); requestAnimationFrame(image); } }
+
+    // ---------- Commandes ----------
+    function vouloir(nom){
+      var d = D[nom]; if (!d) return;
+      envie = d;
+      if (joueur && joueur.dir && joueur.p < 1 && oppose(d, joueur.dir)){
+        var e = joueur, fx = e.fx, fy = e.fy; e.fx = e.tx; e.fy = e.ty; e.tx = fx; e.ty = fy; e.p = 1 - e.p; e.dir = d;
+      }
+    }
+    document.addEventListener("keydown", function(ev){
+      if (etat !== "jeu" && etat !== "pret") return;
+      var k = {ArrowUp:"haut", ArrowDown:"bas", ArrowLeft:"gauche", ArrowRight:"droite", z:"haut", s:"bas", q:"gauche", d:"droite", w:"haut", a:"gauche"}[ev.key];
+      if (k){ vouloir(k); ev.preventDefault(); }
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("#tc-jeu .croix button"), function(b){
+      b.addEventListener("pointerdown", function(ev){
+        ev.preventDefault(); vouloir(b.getAttribute("data-dir"));
+        b.classList.add("appui"); setTimeout(function(){ b.classList.remove("appui"); }, 120);
+        try { if (navigator.vibrate) navigator.vibrate(12); } catch(_){}
+      });
+    });
+    var sx = null, sy = null;
+    cv.addEventListener("touchstart", function(ev){ var t = ev.touches[0]; sx = t.clientX; sy = t.clientY; ev.preventDefault(); }, {passive:false});
+    cv.addEventListener("touchmove", function(ev){
+      if (sx === null) return;
+      var t = ev.touches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Math.abs(dx) > 18 || Math.abs(dy) > 18){
+        vouloir(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "droite" : "gauche") : (dy > 0 ? "bas" : "haut"));
+        sx = t.clientX; sy = t.clientY;
+      }
+      ev.preventDefault();
+    }, {passive:false});
+    cv.addEventListener("touchend", function(){ sx = null; });
+
+    document.addEventListener("visibilitychange", function(){
+      if (document.hidden && etat === "jeu"){ etat = "pause"; afficherVoile("Pause", "Reprends quand tu veux.", "Reprendre", function(){ voile.style.display = "none"; etat = "jeu"; }); }
+    });
+
+    function afficherVoile(titre, texte, bouton, action){
+      voile.innerHTML = "<div class='gros'></div><p></p><button class='bouton' type='button'></button>";
+      voile.querySelector(".gros").textContent = titre;
+      voile.querySelector("p").textContent = texte;
+      var b = voile.querySelector("button"); b.textContent = bouton; b.onclick = action;
+      voile.style.display = "flex";
+    }
+
+    function exigerCompte(){
+      var c = compte();
+      voile.innerHTML = c ? "<div class='gros'>Presque prêt</div><p>Choisis ton pseudo et ton avatar sur la borne, puis reviens jouer.</p><a class='bouton' href='" + URL_BORNE + "#compte'>Choisir mon pseudo</a>"
+                          : "<div class='gros'>Carte de joueur</div><p>Pour jouer et entrer au classement, crée ta carte de joueur sur la borne (30 secondes).</p><a class='bouton' href='" + URL_BORNE + "#compte'>Créer ma carte</a>";
+      voile.style.display = "flex";
+    }
+    function afficherJoueur(){
+      var c = compte(), ok = pret();
+      document.getElementById("tca-puce-av").innerHTML = ok ? avatarHTML(c.avatar, 30) : "";
+      document.getElementById("tca-puce-nom").textContent = ok ? c.pseudo : "Connexion";
+      document.getElementById("tca-puce").href = URL_BORNE + (ok ? "#profil" : "#compte");
+    }
+    afficherJoueur();
+    if (!pret()) exigerCompte();
+    else document.getElementById("tcj-jouer").onclick = function(){ nouvellePartie(); lancer(); };
+    document.getElementById("tcj-lien-reglement").href = URL_BORNE + "#reglement";
+
+    // ---------- Fin de partie : envoi automatique du score ----------
+    var dureePartie = 0, scoreFinal = 0, niveauFinal = 1, comboFinal = 0;
+    function montrerMsg(t){ var m = document.getElementById("tcj-msg"); m.innerHTML = ""; m.textContent = t; m.style.display = "block"; }
+
+    function finPartie(){
+      etat = "fin"; dureePartie = Math.round(tPartie); scoreFinal = score; niveauFinal = niveau; comboFinal = comboMax;
+      document.getElementById("tcj-final").textContent = score;
+      afficherVoile("Partie terminée", "Score : " + score, "Rejouer", function(){ if (pret()) nouvellePartie(); else exigerCompte(); });
+      var fin = document.getElementById("tcj-fin"); fin.style.display = "block";
+      document.getElementById("tcj-reessayer").style.display = "none";
+      document.getElementById("tcj-succes").style.display = "none";
+      if (dureePartie < 10) montrerMsg("Partie trop courte pour le classement : rejoue !");
+      else envoyerScore();
+      setTimeout(function(){ fin.scrollIntoView({behavior:"smooth", block:"start"}); }, 400);
+    }
+
+    function envoyerScore(){
+      var c = compte();
+      if (!c){ exigerCompte(); return montrerMsg("Ta carte de joueur n'est plus active sur ce téléphone."); }
+      montrerMsg("Enregistrement du score…");
+      document.getElementById("tcj-reessayer").style.display = "none";
+      var avant = succesObtenus(lireStats()).map(function(x){ return x.id; });
+      appel({action:"score", jeu:JEU, email:c.email, token:c.token, score:scoreFinal, duree:dureePartie, niveau:niveauFinal, combo:comboFinal})
+        .then(function(txt){
+          if (txt === "COMPTE_INVALIDE"){
+            oublier(); afficherJoueur();
+            var m = document.getElementById("tcj-msg"); m.innerHTML = "";
+            m.appendChild(document.createTextNode("Ta carte de joueur doit être réactivée. "));
+            var a = document.createElement("a"); a.href = URL_BORNE + "#compte"; a.textContent = "Reconnecte-toi sur la borne"; a.style.color = "inherit";
+            m.appendChild(a); m.style.display = "block";
+            return;
+          }
+          var l = txt.split("\n"), tete = l[0].split("|");
+          if (tete[0] !== "MEILLEUR") throw 0;
+          var reste = l.slice(1);
+          if (reste[0] && reste[0].indexOf("STATS|") === 0){
+            var p = reste.shift().split("|").slice(1), stats = lireStats();
+            if (p[0]){ stats[p[0]] = statsDepuis(p); garderStats(stats); }
+            var nouveaux = succesObtenus(stats).filter(function(x){ return avant.indexOf(x.id) < 0; });
+            if (nouveaux.length) montrerSucces(nouveaux);
+          }
+          afficherClassement(reste);
+          montrerMsg(Number(tete[1]) > scoreFinal ? "Score enregistré ✓ Ton record du mois reste " + tete[1] + "." : "Score enregistré ✓ Nouveau record perso du mois !");
+        })
+        .catch(function(){
+          montrerMsg("Score non enregistré : vérifie ta connexion.");
+          document.getElementById("tcj-reessayer").style.display = "block";
+        });
+    }
+    document.getElementById("tcj-reessayer").onclick = envoyerScore;
+
+    function montrerSucces(liste){
+      var z = document.getElementById("tcj-succes"), ul = document.getElementById("tcj-succes-liste");
+      ul.innerHTML = "";
+      liste.forEach(function(x){
+        var li = document.createElement("div"), b = document.createElement("b");
+        b.textContent = "★ " + x.nom; li.appendChild(b); li.appendChild(document.createTextNode(x.texte)); ul.appendChild(li);
+      });
+      document.getElementById("tcj-succes-titre").textContent = liste.length > 1 ? liste.length + " succès débloqués !" : "Succès débloqué !";
+      z.style.display = "block";
+      try { if (navigator.vibrate) navigator.vibrate([30, 60, 30]); } catch(_){}
+    }
+
+    function afficherClassement(lignes){
+      var ol = document.getElementById("tcj-classement"), vide = document.getElementById("tcj-vide");
+      var c = compte(), monNom = c && c.pseudo ? c.pseudo.toLowerCase() : "";
+      ol.innerHTML = "";
+      var n = 0;
+      lignes.forEach(function(l){
+        var parts = l.split("|"); if (parts.length < 2 || parts[1] === "" || !parts[0].trim()) return;
+        var li = document.createElement("li");
+        if (n === 0) li.className = "premier";
+        if (monNom && parts[0].toLowerCase() === monNom) li.className += " moi";
+        var av = document.createElement("span"); av.className = "av"; av.innerHTML = avatarHTML(parts[2], 30);
+        var a = document.createElement("span"); a.className = "n"; a.textContent = (n === 0 ? "🏆 " : "") + parts[0];
+        li.appendChild(av);
+        var b = document.createElement("span"); b.className = "s"; b.textContent = parts[1];
+        li.appendChild(a); li.appendChild(b); ol.appendChild(li); n++;
+      });
+      vide.style.display = n ? "none" : "block";
+      vide.textContent = "Personne encore ce mois-ci : à toi de jouer !";
+    }
+
+
+    var mois = "";
+    try { mois = new Intl.DateTimeFormat("fr-FR", {month:"long", timeZone:"Europe/Paris"}).format(new Date()); } catch(_){}
+    if (mois) document.getElementById("tcj-titre-classement").textContent = "Classement de " + mois;
+
+    appel({action:"classement", jeu:JEU}).then(function(txt){
+      var l = txt.split("\n");
+      if (l[0] !== "CLASSEMENT") throw 0;
+      afficherClassement(l.slice(1));
+    }).catch(function(){ document.getElementById("tcj-vide").textContent = "Classement indisponible pour le moment."; });
+
+    document.getElementById("tcj-rejouer").onclick = function(){
+      if (!pret()) return exigerCompte();
+      nouvellePartie(); lancer();
+      document.getElementById("tcj-ecran").scrollIntoView({behavior:"smooth", block:"center"});
+    };
+
+    window.addEventListener("resize", taille);
+    taille();
+  })();
+  </script>
+</div>
+  </div>
+</div>
+<script>
+(function(){
+  var app = document.getElementById("tc-app");
+  document.body.appendChild(app);
+  document.documentElement.classList.add("tca-on");
+  function meta(nom, contenu){ var m = document.querySelector("meta[name='" + nom + "']"); if (!m){ m = document.createElement("meta"); m.setAttribute("name", nom); document.head.appendChild(m); } m.setAttribute("content", contenu); }
+  meta("apple-mobile-web-app-capable", "yes"); meta("mobile-web-app-capable", "yes");
+  meta("apple-mobile-web-app-status-bar-style", "black-translucent"); meta("theme-color", "#121c17");
+  var vp = document.querySelector("meta[name='viewport']"); if (vp && vp.content.indexOf("viewport-fit") < 0) vp.content += ", viewport-fit=cover";
+  window.dispatchEvent(new Event("resize"));
+})();
+</script>
+<!-- ===== FIN DU JEU ===== -->

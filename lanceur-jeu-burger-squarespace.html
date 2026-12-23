@@ -1,0 +1,20 @@
+<!-- Ty Caden · LANCEUR : le jeu Burger contre mouettes : à coller UNE SEULE FOIS dans le bloc de code de la page /arcade-burger-mouettes, à la place de tout l'ancien code.
+     Le vrai jeu est sur GitHub (fichier jeu-burger.html) : les mises à jour se font là-bas, plus jamais ici. -->
+<div id="tc-jeu-boot" style="position:fixed;inset:0;z-index:2147483000;background:#1c0a0e;display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;color:#F2C14E;font-size:18px;text-align:center;padding:24px">Le jeu se charge…</div>
+<script>
+(function(){
+  var URL_JEU = "https://ctrlaltresto-prog.github.io/tycaden-hub/jeu-burger.html";
+  var boot = document.getElementById("tc-jeu-boot");
+  fetch(URL_JEU + "?v=" + Math.floor(Date.now() / 600000), {cache: "no-cache"})
+    .then(function(r){ if (!r.ok) throw 0; return r.text(); })
+    .then(function(html){
+      boot.removeAttribute("style"); boot.innerHTML = html;
+      Array.prototype.forEach.call(boot.querySelectorAll("script"), function(o){
+        var s = document.createElement("script"); s.text = o.text; o.parentNode.replaceChild(s, o);
+      });
+    })
+    .catch(function(){
+      boot.innerHTML = "Le jeu fait une petite pause.<br>Réessaie dans un instant.";
+    });
+})();
+</script>

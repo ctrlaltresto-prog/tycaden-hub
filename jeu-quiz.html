@@ -1,0 +1,799 @@
+<!-- ===== Ty Caden — Le Quiz du Comptoir v3 (bloc jeu-quiz-comptoir) ===== -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&amp;family=Fredoka:wght@500;600;700&amp;family=Press+Start+2P&amp;display=swap" rel="stylesheet">
+<div id="qc-app">
+  <div class="qc-barre">
+    <a class="qc-rond" href="/arcade" aria-label="Retour à la borne">‹</a>
+    <div class="qc-barre-titre">QUIZ DU COMPTOIR<small>borne d'arcade du Ty Caden</small></div>
+    <button class="qc-rond qc-son" id="qc-son" type="button" aria-label="Couper le son">🔊</button>
+  </div>
+  <div class="qc-vue" id="qc-vue">
+    <div id="qc">
+      <div class="qc-cadre" id="qc-cadre">
+        <div class="qc-ardoise" id="qc-ecran"></div>
+      </div>
+      <div class="qc-comptoir"></div>
+    </div>
+  </div>
+  <div id="qc-fx" aria-hidden="true"></div>
+</div>
+<style>
+html.qc-on, html.qc-on body{overflow:hidden !important;height:100% !important;overscroll-behavior:none}
+html.qc-on header, html.qc-on footer, html.qc-on #header, html.qc-on #footer-sections,
+html.qc-on .header-announcement-bar-wrapper{display:none !important}
+#qc-app{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;
+  background:radial-gradient(ellipse at top,#4a2c17 0,#2a170b 70%,#1c0f07 100%);-webkit-tap-highlight-color:transparent}
+#qc-app *{box-sizing:border-box}
+#qc-app .qc-barre{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px;
+  background:#121c17;border-bottom:3px solid #B8860B;min-height:56px;position:relative;z-index:2}
+#qc-app .qc-rond{flex:0 0 44px;height:40px;display:flex;align-items:center;justify-content:center;color:#F5F0E6;font-size:26px;line-height:1;
+  text-decoration:none;border-radius:10px;background:none;border:none;cursor:pointer;padding:0}
+#qc-app .qc-son{font-size:20px}
+#qc-app .qc-barre-titre{flex:1;text-align:center;font-family:"Press Start 2P",monospace;font-size:11px;line-height:1.5;color:#F2C14E;letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#qc-app .qc-barre-titre small{display:block;font-family:Georgia,serif;font-size:12px;color:#F5F0E6;letter-spacing:1px}
+#qc-app .qc-vue{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:flex}
+#qc-fx{position:fixed;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+#qc-fx span{position:absolute;left:0;top:0;will-change:transform,opacity;font-family:'Fredoka',sans-serif;font-weight:700;line-height:1}
+
+#qc{--craie:#f4f1e8;--craie2:#d9d4c4;--jaune:#f2d272;--or:#e6b84a;--vert:#8fd18b;--vert2:#4f9a52;--rouge:#f08a7e;--rouge2:#c4473a;
+  width:100%;max-width:600px;margin:0 auto;padding:12px 10px calc(env(safe-area-inset-bottom) + 12px);min-height:100%;display:flex;flex-direction:column;
+  font-family:'Patrick Hand',system-ui,sans-serif;color:var(--craie);-webkit-user-select:none;user-select:none}
+#qc .qc-cadre{flex:1;display:flex;flex-direction:column;background:linear-gradient(135deg,#8a5a36,#5b3720 60%,#7a4b2c);padding:12px;border-radius:16px;
+  box-shadow:0 10px 24px rgba(0,0,0,.35),inset 0 0 0 2px rgba(255,255,255,.08)}
+#qc .qc-cadre.qc-boum{animation:qcBoum .35s ease-out}
+#qc .qc-ardoise{position:relative;flex:1;min-height:0;border-radius:8px;padding:18px 16px 20px;overflow:hidden;
+  background:radial-gradient(ellipse at 30% 15%,#405049 0%,#2f3a36 45%,#242d2a 100%);box-shadow:inset 0 0 40px rgba(0,0,0,.55);display:flex;flex-direction:column}
+#qc .qc-ardoise:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.09;
+  background-image:repeating-linear-gradient(115deg,rgba(255,255,255,.5) 0 1px,transparent 1px 7px),repeating-linear-gradient(25deg,rgba(255,255,255,.35) 0 1px,transparent 1px 11px)}
+#qc .qc-comptoir{flex:0 0 16px;margin:0 -4px;border-radius:0 0 10px 10px;background:linear-gradient(#4a2c17,#2e1b0e)}
+#qc .qc-page{display:flex;flex-direction:column;flex:1;position:relative}
+#qc .qc-page > *{animation:qcIn .42s cubic-bezier(.2,.9,.3,1.2) backwards;animation-delay:calc(var(--i,0) * 55ms)}
+
+#qc h1,#qc h2{font-family:'Fredoka',system-ui,sans-serif;margin:0;font-weight:700;letter-spacing:.3px}
+#qc h1{font-size:38px;line-height:1.05;text-align:center;color:var(--jaune);filter:drop-shadow(0 3px 0 rgba(0,0,0,.35))}
+#qc h1 span{display:inline-block;animation:qcVague 2.6s ease-in-out infinite;animation-delay:calc(var(--l) * 70ms);
+  background:linear-gradient(180deg,#fff3c4,#f2d272 55%,#e0a63a);-webkit-background-clip:text;background-clip:text;color:transparent}
+#qc h2{font-size:24px;color:var(--jaune);text-align:center}
+#qc .qc-sous{text-align:center;font-size:20px;color:var(--craie2);margin:8px 0 0}
+#qc .qc-trait{height:3px;margin:12px auto;width:70%;border-radius:3px;background:var(--craie);opacity:.3;transform:rotate(-1deg)}
+
+/* Mascotte */
+#qc .qc-m{display:inline-block;position:relative}
+#qc .qc-m svg{display:block;width:100%;height:100%;overflow:visible}
+#qc .qc-m .corps{transform-origin:60px 108px;animation:qcRespire 2.8s ease-in-out infinite}
+#qc .qc-m .yeux{transform-origin:60px 66px;animation:qcCligne 4.2s infinite}
+#qc .qc-m .chapeau{transform-origin:60px 50px;animation:qcChapeau 2.8s ease-in-out infinite}
+#qc .qc-m.saute{animation:qcSaute .6s cubic-bezier(.3,1.6,.5,1)}
+#qc .qc-m.secoue{animation:qcNon .5s ease-in-out}
+#qc .qc-m.tourne{animation:qcTourne .7s ease-in-out}
+#qc .qc-grande{width:132px;height:132px;margin:4px auto 0;display:block}
+#qc .qc-moy{width:64px;height:64px;flex:none}
+
+/* Bulles */
+#qc .qc-bulle{position:relative;background:var(--craie);color:#2a2a2a;border-radius:18px;padding:11px 15px;font-size:20px;line-height:1.25;
+  box-shadow:0 4px 0 rgba(0,0,0,.25);min-height:46px}
+#qc .qc-bulle.haut{margin:12px auto 0;max-width:440px;text-align:center}
+#qc .qc-bulle.haut:after{content:"";position:absolute;top:-10px;left:50%;margin-left:-10px;border:10px solid transparent;border-top:0;border-bottom-color:var(--craie)}
+#qc .qc-bulle.gauche{flex:1}
+#qc .qc-bulle.gauche:after{content:"";position:absolute;left:-9px;top:18px;border:9px solid transparent;border-left:0;border-right-color:var(--craie)}
+#qc .qc-bulle .fantome{visibility:hidden}
+#qc .qc-bulle .tape{position:absolute;left:15px;right:15px;top:11px}
+#qc .qc-bulle.haut .tape{text-align:center}
+#qc .qc-bulle .cur{display:inline-block;width:2px;height:1em;background:#2a2a2a;margin-left:2px;vertical-align:-2px;animation:qcCur .7s steps(2) infinite}
+#qc .qc-bulle.pense{background:rgba(244,241,232,.12);color:var(--craie);box-shadow:none;border:2px dashed rgba(244,241,232,.35)}
+#qc .qc-bulle.pense:after{border-right-color:rgba(244,241,232,.35)}
+#qc .qc-points i{display:inline-block;width:8px;height:8px;margin:0 3px;border-radius:50%;background:currentColor;animation:qcPoint 1s infinite}
+#qc .qc-points i:nth-child(2){animation-delay:.15s}#qc .qc-points i:nth-child(3){animation-delay:.3s}
+#qc .qc-dit{display:flex;align-items:flex-start;gap:12px;margin:12px 0 4px}
+
+/* Boutons */
+#qc .qc-btn{position:relative;display:flex;align-items:center;gap:12px;width:100%;margin:10px 0 0;padding:13px 14px;border:2px solid rgba(244,241,232,.75);border-radius:14px;
+  background:rgba(255,255,255,.05);color:var(--craie);font:inherit;font-size:21px;line-height:1.2;text-align:left;cursor:pointer;
+  transition:transform .12s,background .2s,border-color .2s,opacity .25s,box-shadow .2s;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+#qc .qc-btn:active{transform:translateY(3px) scale(.99);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+#qc .qc-btn .lettre{flex:0 0 34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Fredoka',sans-serif;font-weight:700;font-size:17px;
+  border:2px solid currentColor;opacity:.8}
+#qc .qc-btn.qc-plein{justify-content:center;background:linear-gradient(180deg,#ffe28a,#f2c14e);border-color:#f2c14e;color:#2a2a2a;font-family:'Fredoka',sans-serif;font-weight:700;font-size:22px;
+  box-shadow:0 5px 0 #a87b1f;overflow:hidden}
+#qc .qc-btn.qc-plein:after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);animation:qcBrille 2.8s ease-in-out infinite}
+#qc .qc-btn.qc-discret{justify-content:center;border-style:dashed;font-size:19px;box-shadow:none}
+#qc .qc-btn.qc-bon{background:linear-gradient(180deg,#a9e3a5,#7cc479);border-color:#a9e3a5;color:#143214;animation:qcPop .45s cubic-bezier(.3,1.7,.5,1);box-shadow:0 4px 0 #3c7a3e,0 0 22px rgba(143,209,139,.55)}
+#qc .qc-btn.qc-faux{background:linear-gradient(180deg,#f6a79d,#e57c70);border-color:#f6a79d;color:#3a1410;animation:qcNon .45s;box-shadow:0 4px 0 #8f3328}
+#qc .qc-btn.qc-eteint{opacity:.35}
+#qc .qc-btn.qc-ecarte{opacity:.18;text-decoration:line-through;pointer-events:none;transform:scale(.97)}
+#qc .qc-btn .marque{margin-left:auto;font-size:24px}
+#qc .qc-btn .ico{font-size:24px;width:30px;text-align:center}
+#qc .qc-btn small{margin-left:auto;opacity:.55;font-size:16px}
+#qc .qc-joker{align-self:center;margin:12px auto 0;background:none;border:2px dashed rgba(242,210,114,.7);color:var(--jaune);border-radius:999px;padding:7px 14px;font:inherit;font-size:18px;cursor:pointer;
+  transition:transform .15s,opacity .3s}
+#qc .qc-joker:active{transform:scale(.95)}
+#qc .qc-joker[disabled]{opacity:.3;cursor:default}
+
+/* Haut de question */
+#qc .qc-haut{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:18px;color:var(--craie2)}
+#qc .qc-pastille{min-width:0;background:rgba(255,255,255,.1);border-radius:20px;padding:3px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#qc .qc-serie{font-family:'Fredoka',sans-serif;font-weight:700;color:#ffb347;background:rgba(255,140,0,.15);border-radius:20px;padding:2px 10px;display:none;white-space:nowrap}
+#qc .qc-serie.on{display:inline-block;animation:qcPop .5s cubic-bezier(.3,1.7,.5,1)}
+#qc .qc-craies{display:flex;gap:5px;justify-content:center;margin:12px 0 2px}
+#qc .qc-craies i{flex:1;max-width:30px;height:7px;border-radius:4px;background:rgba(255,255,255,.16);transition:background .3s}
+#qc .qc-craies i.ok{background:var(--vert)}#qc .qc-craies i.ko{background:var(--rouge)}
+#qc .qc-craies i.ici{background:var(--jaune);animation:qcPulse 1.2s ease-in-out infinite}
+#qc .qc-question{font-family:'Fredoka',sans-serif;font-weight:600;font-size:25px;line-height:1.22;margin:10px 0 4px}
+
+/* Anecdote */
+#qc .qc-anecdote{margin-top:12px;border-radius:14px;padding:12px 14px;font-size:19px;line-height:1.3;background:rgba(242,210,114,.10);border:2px dashed rgba(242,210,114,.6);
+  animation:qcCarte .5s cubic-bezier(.2,.9,.3,1.2) both;transform-origin:top center}
+#qc .qc-anecdote b{color:var(--jaune);font-weight:normal;display:block;font-size:17px;margin-bottom:2px}
+
+/* Fin */
+#qc .qc-score{font-family:'Fredoka',sans-serif;font-weight:700;font-size:64px;color:var(--jaune);text-align:center;line-height:1;margin-top:6px;text-shadow:0 4px 0 rgba(0,0,0,.35)}
+#qc .qc-score small{font-size:30px;color:var(--craie2)}
+#qc .qc-tampon{align-self:center;margin:12px auto 16px;padding:8px 18px;border:4px double currentColor;border-radius:10px;font-family:'Fredoka',sans-serif;font-weight:700;font-size:26px;
+  text-transform:uppercase;letter-spacing:1px;transform:rotate(-7deg);animation:qcTampon .5s cubic-bezier(.2,.9,.3,1) .55s both}
+#qc .qc-petit{font-size:17px;color:var(--craie2);text-align:center;margin-top:10px}
+#qc .qc-lien{display:block;text-align:center;color:var(--craie2);font-size:18px;margin-top:14px;text-decoration:underline;background:none;border:none;font-family:inherit;cursor:pointer;width:100%}
+#qc .qc-recap{margin-top:8px;font-size:18px;line-height:1.3}
+#qc .qc-recap div{padding:8px 0;border-bottom:1px dashed rgba(244,241,232,.2)}
+#qc .qc-recap b{font-weight:normal;color:var(--jaune)}
+#qc .qc-pied{margin-top:auto;padding-top:14px}
+
+@keyframes qcIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes qcVague{0%,70%,100%{transform:translateY(0)}80%{transform:translateY(-6px)}90%{transform:translateY(1px)}}
+@keyframes qcRespire{0%,100%{transform:scale(1,1)}50%{transform:scale(1.03,.97)}}
+@keyframes qcCligne{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes qcChapeau{0%,100%{transform:rotate(0)}50%{transform:rotate(-3deg) translateY(-1px)}}
+@keyframes qcSaute{0%{transform:translateY(0)}30%{transform:translateY(-18px) rotate(-6deg)}60%{transform:translateY(0) scale(1.08,.92)}100%{transform:none}}
+@keyframes qcNon{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+@keyframes qcTourne{0%{transform:rotate(0)}50%{transform:rotate(360deg) scale(1.1)}100%{transform:rotate(360deg)}}
+@keyframes qcCur{50%{opacity:0}}
+@keyframes qcPoint{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
+@keyframes qcPop{0%{transform:scale(.9)}50%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes qcPulse{50%{opacity:.45}}
+@keyframes qcBrille{0%,60%{left:-60%}100%{left:130%}}
+@keyframes qcCarte{from{opacity:0;transform:rotateX(-70deg)}to{opacity:1;transform:none}}
+@keyframes qcTampon{0%{opacity:0;transform:rotate(-7deg) scale(3)}70%{opacity:1;transform:rotate(-7deg) scale(.92)}100%{opacity:1;transform:rotate(-7deg) scale(1)}}
+@keyframes qcBoum{0%,100%{transform:none}25%{transform:translate(3px,2px) rotate(.4deg)}50%{transform:translate(-3px,-1px)}75%{transform:translate(2px,-2px)}}
+@media (max-width:380px){#qc h1{font-size:32px}#qc .qc-question{font-size:22px}#qc .qc-btn{font-size:19px;padding:11px 12px}#qc .qc-grande{width:112px;height:112px}}
+@media (prefers-reduced-motion:reduce){#qc-app *,#qc-app *:before,#qc-app *:after{animation:none !important;transition:none !important}}
+</style>
+<script>
+(function(){
+// Banque de questions du Quiz du Comptoir — Ty Caden
+// Format : [thème, question, [BONNE réponse, fausse, fausse, fausse], anecdote]
+// La bonne réponse est TOUJOURS en premier : le jeu mélange les choix tout seul.
+var QC_THEMES = {
+  histoire:  { nom: "Le temps jadis",        icone: "📜" },
+  pierres:   { nom: "Pierres & chapelles",   icone: "⛪" },
+  moulin:    { nom: "Le moulin Marquet",     icone: "🌾" },
+  crapados:  { nom: "Crapados & fêtes",      icone: "🍄" },
+  pays:      { nom: "Le pays de Caden",      icone: "🌳" },
+  legendes:  { nom: "Légendes de Bretagne",  icone: "🌙" }
+};
+
+var QC_QUESTIONS = [
+  // ---------- LE TEMPS JADIS ----------
+  ["histoire", "En 835, sous quel nom Caden apparaît-elle pour la première fois ?",
+    ["Plebs Catin", "Villa Cadena", "Castrum Kadi", "Kerden Vihan"],
+    "C'est écrit dans le cartulaire de l'abbaye de Redon. Plus de 1 100 ans de paperasse, déjà."],
+  ["histoire", "Que veut dire le nom « Caden » ?",
+    ["Le lieu de bataille", "Le lieu des chênes", "La colline aux moulins", "La terre des marais"],
+    "Du vieux breton « cat » (combat) et « man » (lieu). Ici, on a toujours eu du caractère."],
+  ["histoire", "Dans quel vieux document trouve-t-on la toute première mention de Caden ?",
+    ["Le cartulaire de l'abbaye de Redon", "Le registre de la cathédrale de Vannes", "La chronique des ducs de Nantes", "Le livre de comptes du roi Arthur"],
+    "Les moines de Redon notaient tout : dons de terres, ventes, paroisses… Caden y figure dès 835."],
+  ["histoire", "En 992, comment écrivait-on Caden ?",
+    ["Codent", "Cadenac", "Kaduc", "Cadanz"],
+    "L'orthographe a bien bougé avant de se poser sur « Caden »."],
+  ["histoire", "Quelle commune voisine faisait autrefois partie de la paroisse de Caden ?",
+    ["Limerzel", "Questembert", "Rochefort-en-Terre", "Malansac"],
+    "Caden était une « paroisse primitive » : très ancienne et bien plus grande qu'aujourd'hui."],
+  ["histoire", "Quelle voie romaine passait par Caden ?",
+    ["Vannes – Rieux", "Nantes – Rennes", "Vannes – Quimper", "Redon – Josselin"],
+    "Son tracé se confond en partie avec la route actuelle de Vannes à Redon. Les Romains avaient déjà le sens du raccourci."],
+  ["histoire", "En 888, les Normands se font battre tout près d'ici. Où ?",
+    ["À Questembert", "À Caden", "À Péaule", "À Malansac"],
+    "C'est Alain, comte de Vannes, qui leur met la raclée. Les Vikings sont repartis sans dessert."],
+  ["histoire", "En quelle année la paroisse de Caden devient-elle une commune ?",
+    ["1790", "1815", "1848", "1871"],
+    "Comme partout en France, à la Révolution. Elle est alors rattachée au canton de Rochefort."],
+  ["histoire", "Mars 1793 : où les chouans vont-ils à la messe avant de marcher sur Rochefort ?",
+    ["À la chapelle Sainte-Marie", "À l'église Saint-Pierre", "À la chapelle Saint-Armel", "Au château du Hindreuff"],
+    "Une messe en douce, puis direction Rochefort. Caden a fourni son contingent d'insurgés."],
+  ["histoire", "Quel était le surnom de Pierre Lecars, chef de chouans à Caden ?",
+    ["Pelo", "Le Loup", "Cœur-de-Chêne", "Grand-Pierre"],
+    "En 1793, il prend la tête d'une bande de chouans de Caden et des environs."],
+  ["histoire", "Quel château a servi de repaire aux chouans du temps de Cadoudal ?",
+    ["La Berraye", "Bléhéban", "Le Matz", "La Houssaye"],
+    "Un château qui a vu passer du monde la nuit, et pas pour l'apéro."],
+  ["histoire", "En 1792, le recteur Julien Gatinel refuse de prêter serment. Où part-il ?",
+    ["En Espagne", "En Angleterre", "En Irlande", "Au Québec"],
+    "Les prêtres « réfractaires » devaient s'exiler. Beaucoup de Bretons ont pris la route de l'Espagne."],
+  ["histoire", "Combien d'habitants comptait Caden en 1891 ?",
+    ["2 371", "980", "1 570", "4 200"],
+    "Plus qu'aujourd'hui ! Caden compte environ 1 570 habitants en 2022."],
+  ["histoire", "Depuis 2015, Caden fait partie du canton de…",
+    ["Questembert", "Rochefort-en-Terre", "Malansac", "Muzillac"],
+    "Avant 2015, c'était le canton de Rochefort-en-Terre."],
+  ["histoire", "Tristan de Carné, né à Caden en 1476, devient capitaine de quelle ville ?",
+    ["Guérande", "Vannes", "Nantes", "Saint-Malo"],
+    "Il prend le poste en 1513. Un Cadenais aux commandes du pays du sel."],
+  ["histoire", "Jean-Baptiste Jégo, prêtre né à Caden en 1896, a écrit une pièce primée sur…",
+    ["Le peuple acadien", "Les chouans", "Les marins d'Islande", "Les meuniers de Bretagne"],
+    "« Le Drame du peuple acadien » (1930), primé par l'Académie française. Il enseignait en Nouvelle-Écosse, au Canada."],
+  ["histoire", "Pierre Garel, recteur de Caden, meurt en 1711 « en odeur de… »",
+    ["Sainteté", "Galette", "Encens", "Cidre"],
+    "On disait ça des hommes réputés saints. Originaire de Bignan, il dirigeait aussi les missions françaises."],
+  ["histoire", "Quelle famille a tenu le château du Matz pendant 300 ans, de 1480 à 1784 ?",
+    ["Les Rado", "Les Larlan", "Les Couessin", "Les Carné"],
+    "Le château a été vendu en 1866 puis reconstruit au XXe siècle."],
+
+  // ---------- PIERRES & CHAPELLES ----------
+  ["pierres", "À quel saint est dédiée l'église de Caden ?",
+    ["Saint Pierre-aux-Liens", "Saint Armel", "Saint Gildas", "Saint Nicolas"],
+    "« Aux liens » : saint Pierre délivré de ses chaînes par un ange."],
+  ["pierres", "Quand tombe la fête patronale de Caden ?",
+    ["Le 1er août", "Le 29 juin", "Le 15 août", "Le 1er novembre"],
+    "Le 1er août, c'est la Saint-Pierre-aux-Liens. Parfait pour une fête en plein été."],
+  ["pierres", "Quand l'église actuelle a-t-elle été construite ?",
+    ["De 1889 à 1894", "Vers 1650", "Vers 1780", "Après 1950"],
+    "La première pierre est bénite le 8 septembre 1889. Elle remplace une église plus ancienne."],
+  ["pierres", "L'église de Caden est la copie d'une autre église du Morbihan. Laquelle ?",
+    ["Celle d'Arradon", "Celle de Questembert", "Celle de Josselin", "Celle de Malestroit"],
+    "Même plan en croix latine, même style ogival. Pourquoi changer une recette qui marche ?"],
+  ["pierres", "De quand date le cadran solaire en schiste de l'église ?",
+    ["1637", "1789", "1902", "1500"],
+    "Il est gravé d'une crucifixion. Il donne l'heure depuis bientôt 400 ans… quand il y a du soleil."],
+  ["pierres", "Quelle forme a le vieux bénitier à la porte de l'église ?",
+    ["Un œuf tronqué", "Une coquille", "Un cœur", "Un tonneau"],
+    "Un œuf coupé. Pas de coquille Saint-Jacques ici, on est dans les terres."],
+  ["pierres", "Dans le cimetière, il y a un morceau de « lec'h ». C'est quoi ?",
+    ["Une stèle de pierre très ancienne", "Une cloche cassée", "Un vieux puits", "Un banc pour les veuves"],
+    "Les lec'hs sont des pierres dressées de l'époque gauloise, qu'on retrouve un peu partout en Bretagne."],
+  ["pierres", "La chapelle Saint-Vincent se trouve dans quel village ?",
+    ["Le Maunay", "Bourg-Maria", "La Houssaye", "Barniquel"],
+    "Sa porte sud est datée de 1756, et le transept a été ajouté en 1956."],
+  ["pierres", "Quelle chapelle se trouve à Bourg-Maria ?",
+    ["Saint-Antoine", "Saint-Vincent", "Saint-Gildas", "Sainte-Marie"],
+    "Elle porte les dates de 1689, 1773 et 1833. Trois siècles de bricolage."],
+  ["pierres", "Depuis quand parle-t-on de la chapelle Saint-Armel ?",
+    ["1579", "1789", "1900", "1066"],
+    "Elle est à 1 km au sud-ouest du bourg. Son porche ouest date de 1838."],
+  ["pierres", "Quelle chapelle de Caden a disparu depuis longtemps ?",
+    ["Saint-Guillaume", "Saint-Gildas", "Saint-Armel", "Sainte-Marie"],
+    "On ne la connaît plus que par les archives."],
+  ["pierres", "La chapelle Saint-Gildas, au nord du bourg, est connue pour…",
+    ["Ses fenêtres flamboyantes", "Son clocher penché", "Ses vitraux bleus", "Sa porte en fer"],
+    "Une chapelle du XVIe siècle, avec ce style gothique tout en flammes de pierre."],
+  ["pierres", "Laquelle de ces fontaines n'est PAS à Caden ?",
+    ["La fontaine Saint-Hervé", "La fontaine Saint-Roux", "La fontaine Saint-Armel", "La fontaine Saint-Pierre"],
+    "Saint-Hervé, c'est à Caro. Caden a ses trois fontaines : Saint-Pierre, Saint-Armel et Saint-Roux."],
+  ["pierres", "Selon la tradition, à quoi servaient les fontaines de dévotion de Caden ?",
+    ["À guérir certains maux", "À trouver un mari", "À faire pleuvoir", "À rendre riche"],
+    "Chaque fontaine avait sa réputation. On y venait demander la guérison."],
+  ["pierres", "Que trouve-t-on dans la fontaine Saint-Roux, datée de 1750 ?",
+    ["Une statue de saint Roux", "Un trésor", "Une grenouille sculptée", "Une cloche"],
+    "Elle est sur les chemins de rando. Le saint veille toujours sur son eau."],
+  ["pierres", "La croix de Carlahoux, classée monument historique, est sur la route de…",
+    ["Malansac", "Péaule", "Questembert", "Limerzel"],
+    "Elle est près du lieu-dit l'Hôtel Macé."],
+  ["pierres", "À qui appartenait la chapelle Sainte-Madeleine, dans l'église ?",
+    ["Aux seigneurs de Bléhéban", "Aux meuniers", "Aux chouans", "Au recteur"],
+    "Les seigneurs de Bléhéban s'y faisaient enterrer. Le manoir de Bléhéban remonte au XIVe siècle."],
+  ["pierres", "Au moulin de Trévelo, qui date de 1592, on peut aujourd'hui dormir…",
+    ["Dans une cabane flottante", "Dans la roue du moulin", "Dans un tonneau", "Dans une yourte"],
+    "On rejoint les cabanes en barque, sur l'étang. Pas un bruit de voiture."],
+
+  // ---------- LE MOULIN MARQUET ----------
+  ["moulin", "Le moulin Marquet, c'est un moulin…",
+    ["À vent", "À eau", "À marée", "À huile"],
+    "Il est en cours de restauration par une association de bénévoles."],
+  ["moulin", "Sur quelle butte se dresse le moulin Marquet ?",
+    ["La Grée des Moulins", "La Butte aux Lutins", "Le Mont Caden", "La Roche Grise"],
+    "Un coin bien venteux, près de la Berraye. Parfait pour un moulin."],
+  ["moulin", "Combien de moulins à vent y avait-il sur la Grée des Moulins ?",
+    ["Deux", "Un seul", "Quatre", "Sept"],
+    "Une carte postale de 1912 montre les deux. Le second tournait encore en 1914, puis a disparu."],
+  ["moulin", "D'où vient le nom « Marquet » ?",
+    ["D'une famille de meuniers", "D'un marquis du coin", "De la marque sur les sacs", "D'un saint breton"],
+    "La fille du meunier, Olive Gombaud, a épousé Ange Marquet. Le moulin a pris le nom du mari."],
+  ["moulin", "De quelle commune venait la famille de meuniers Marquet ?",
+    ["Pleucadeuc", "Redon", "Vannes", "Nantes"],
+    "Des meuniers de père en fils, venus de Pleucadeuc."],
+  ["moulin", "En quoi étaient faites les ailes du moulin ?",
+    ["En toile", "En bois plein", "En tôle", "En paille tressée"],
+    "On tendait des toiles sur les ailes, comme des voiles de bateau."],
+  ["moulin", "Combien de paires de meules faisait tourner le moulin ?",
+    ["Une", "Deux", "Quatre", "Six"],
+    "Une seule paire, estimée à 2 200 francs vers 1860. Une fortune à l'époque."],
+  ["moulin", "Les meuniers du moulin Marquet faisaient aussi un autre métier. Lequel ?",
+    ["Boulanger", "Sabotier", "Forgeron", "Boucher"],
+    "Du grain à la miche : ils maîtrisaient tout le circuit court !"],
+  ["moulin", "À qui appartient le moulin Marquet aujourd'hui ?",
+    ["À la commune", "À l'État", "À une famille", "À l'évêché"],
+    "Alphonse Marquet, ancien boulanger de Caden, l'aurait vendu à la commune."],
+  ["moulin", "Dans quel village habitait Jean-Baptiste Marquet, le dernier meunier ?",
+    ["La Bégaie", "Le Maunay", "Bourg-Maria", "Le Matz"],
+    "Le village est juste en contrebas du moulin. Pratique pour aller bosser."],
+  ["moulin", "En quelle année achète-t-on le terrain pour construire le moulin ?",
+    ["1823", "1650", "1789", "1905"],
+    "Une vente du 31 mars 1823, avec le droit de prendre des pierres dans une clôture voisine."],
+  ["moulin", "Qu'est-ce qui a longtemps envahi les murs du moulin abandonné ?",
+    ["Le lierre", "Les chauves-souris", "Les korrigans", "Les ronces de mûres"],
+    "Il était complètement mangé par le lierre et la forêt. Les bénévoles l'ont dégagé."],
+
+  // ---------- CRAPADOS & FÊTES ----------
+  ["crapados", "Qui sont les Crapados ?",
+    ["De petits êtres mystérieux des forêts", "Des crapauds géants", "D'anciens pirates", "Des meuniers fantômes"],
+    "Les lutins du coin. Personne ne les a vraiment vus… mais tout le monde en parle."],
+  ["crapados", "Comment s'appelle la grande rando du comité des fêtes de Caden ?",
+    ["La Ronde des Crapados", "La Marche des Korrigans", "Le Tour du Moulin", "La Nuit des Lutins"],
+    "Des mises en scène de Crapados attendent les marcheurs au bord des chemins."],
+  ["crapados", "La Ronde des Crapados, c'est une rando…",
+    ["Gourmande et semi-nocturne", "En VTT sous la neige", "Au lever du soleil", "En canoë"],
+    "Soupe, tartine, repas et dessert en chemin. Une rando où on mange : on valide."],
+  ["crapados", "À quel moment de l'année a lieu la Ronde des Crapados ?",
+    ["En septembre", "En décembre", "En mars", "À la Saint-Jean"],
+    "Départ en fin d'après-midi, depuis la salle omnisports."],
+  ["crapados", "Qu'est-ce qu'il faut prévoir pour la Ronde des Crapados ?",
+    ["Une lampe frontale", "Un maillot de bain", "Des skis", "Un parapluie bleu"],
+    "Elle se finit de nuit. Et la nuit, c'est l'heure des Crapados."],
+  ["crapados", "En 2026, quelle édition de la Ronde des Crapados fêtait-on ?",
+    ["La 10e", "La 3e", "La 25e", "La 50e"],
+    "Dix ans de marche, de rires et de gourmandises."],
+  ["crapados", "Combien de marcheurs à la Ronde des Crapados en 2025 ?",
+    ["Plus de 1 400", "Une centaine", "Environ 300", "10 000"],
+    "Pratiquement autant que d'habitants à Caden !"],
+  ["crapados", "Sur chaque inscription, 1 € est reversé à…",
+    ["Une association pour une maladie rare", "La restauration de l'église", "Le club de foot", "La fanfare"],
+    "La rando a aussi un grand cœur."],
+  ["crapados", "En 2026, on pouvait gagner un lot si on venait déguisé en…",
+    ["Crapado", "Meunier", "Chouan", "Moine de Redon"],
+    "Le déguisement le plus original repartait avec un lot."],
+  ["crapados", "Qui encadre la Ronde des Crapados ?",
+    ["Près de 200 bénévoles", "L'armée", "Trois amis", "La police montée"],
+    "En 2025, 195 bénévoles. Sans eux, pas de soupe."],
+
+  // ---------- LE PAYS DE CADEN ----------
+  ["pays", "Comment appelle-t-on les habitants de Caden ?",
+    ["Les Cadenais", "Les Cadenots", "Les Cadiniens", "Les Crapados"],
+    "Officiellement Cadenais et Cadenaises. Crapado, c'est un surnom… réservé aux lutins."],
+  ["pays", "Comment dit-on Caden en breton ?",
+    ["Kaden", "Kerden", "Kadig", "Ti Kaden"],
+    "« Kaden », et ça veut dire « bataille »."],
+  ["pays", "Quelle est la superficie de Caden, à peu près ?",
+    ["38 km²", "8 km²", "120 km²", "500 km²"],
+    "3 809 hectares, déjà mesurés en 1891. Rien n'a bougé."],
+  ["pays", "Quelle est l'altitude du point le plus haut de Caden ?",
+    ["91 m", "12 m", "250 m", "480 m"],
+    "Et le point le plus bas est à 1 m. Pas de quoi avoir le vertige."],
+  ["pays", "Quel ruisseau sépare Caden de Limerzel et de Péaule ?",
+    ["Le ruisseau de Trévelo", "La Vilaine", "L'Oust", "Le ruisseau du Matz"],
+    "Il marque la limite ouest et sud de la commune."],
+  ["pays", "Quel ruisseau marque la limite est, vers Saint-Gorgon et Béganne ?",
+    ["La Bouloterie", "Le Trévelo", "L'Arz", "La Claie"],
+    "Un circuit de rando porte son nom. Il passe devant le moulin Marquet."],
+  ["pays", "Quelle part des terres de Caden est agricole ?",
+    ["Environ 9 sur 10", "Environ 1 sur 2", "Environ 1 sur 4", "Presque rien"],
+    "89 % de terres agricoles, moins de 10 % de forêts, et 1,5 % de zones bâties. La campagne, la vraie."],
+  ["pays", "Combien d'habitants à Caden en 2022 ?",
+    ["Environ 1 570", "Environ 570", "Environ 5 700", "Environ 15 700"],
+    "Assez pour remplir la salle les soirs de match."],
+  ["pays", "Quelle langue parlait-on traditionnellement dans le pays de Questembert ?",
+    ["Le gallo", "Le basque", "Le picard", "L'occitan"],
+    "Le gallo, langue romane de Haute-Bretagne. Il s'est maintenu jusqu'au milieu du XXe siècle."],
+  ["pays", "Le gallo, c'est…",
+    ["Une langue romane, cousine du français", "Un dialecte du breton", "Un patois venu d'Écosse", "Une langue inventée"],
+    "Le breton est une langue celte ; le gallo est une langue d'oïl, de la même famille que le français."],
+  ["pays", "Quelle route marque la limite nord de Caden, côté Malansac ?",
+    ["La route de Redon", "La route de Nantes", "La route de Vannes", "La route des Crapados"],
+    "Elle suit en partie le tracé de la vieille voie romaine."],
+  ["pays", "À quelle intercommunalité appartient Caden ?",
+    ["Questembert Communauté", "Golfe du Morbihan – Vannes agglo", "Redon Agglomération", "Arc Sud Bretagne"],
+    "Avec Questembert, Malansac, Rochefort-en-Terre et quelques autres communes."],
+
+  // ---------- LÉGENDES DE BRETAGNE ----------
+  ["legendes", "Que veut dire « korrigan » en breton ?",
+    ["Petit nain", "Esprit de l'eau", "Voleur de pain", "Gardien du feu"],
+    "« Korr » = nain, « ig » = petit. Gentil ou rancunier, ça dépend comment tu lui parles."],
+  ["legendes", "Où vivent les korrigans, d'après les légendes ?",
+    ["Dans les dolmens et les tumulus", "Dans les clochers", "Au fond des puits", "Dans les arbres creux du bourg"],
+    "Les vieilles pierres, c'est leur maison. Mieux vaut frapper avant d'entrer."],
+  ["legendes", "Le Bugul Noz, créature de la nuit du Morbihan, c'est…",
+    ["Le berger de la nuit", "Le loup des marais", "La dame blanche", "Le cheval du diable"],
+    "Il fait peur à ceux qui traînent dehors après la tombée du jour. Rentrez avant la nuit !"],
+  ["legendes", "Qu'est-ce qui fait faire demi-tour au Bugul Noz ?",
+    ["Un carrefour, qui forme une croix", "Une bonne galette", "Un chien qui aboie", "Une chanson à boire"],
+    "La forme de la croix le fait reculer. Pensez-y en rentrant de soirée."],
+  ["legendes", "« Mané-Kerioned », c'est le nom d'un site du Morbihan. Ça veut dire…",
+    ["La butte aux lutins", "La maison du diable", "La pierre qui danse", "Le champ des morts"],
+    "Le petit peuple et les mégalithes, c'est une vieille histoire en Morbihan."],
+  ["legendes", "Dans les légendes des mégalithes du Morbihan, qui est presque absent ?",
+    ["Les géants", "Les lutins", "Les fées", "Le diable"],
+    "Ailleurs, ce sont les géants qui portent les menhirs. Ici, ce sont plutôt les nains."],
+  ["legendes", "La « groac'h » des légendes bretonnes, c'est…",
+    ["Une fée ou sorcière des eaux", "Une soupe de poisson", "Un dragon des landes", "Un fantôme de marin"],
+    "Elle vit près des sources ou sous la mer, et peut changer de forme."],
+  ["legendes", "Qui est l'Ankou ?",
+    ["Le serviteur de la Mort", "Le roi des korrigans", "Un saint guérisseur", "Le gardien des moulins"],
+    "Il passe avec sa charrette ramasser les âmes. Si tu entends grincer un essieu la nuit…"],
+  ["legendes", "Le fest-noz est inscrit au patrimoine immatériel de l'UNESCO depuis…",
+    ["2012", "1972", "1995", "2024"],
+    "« Fête de nuit » en breton. Ici, on danse en rond depuis bien avant."],
+  ["legendes", "Les korrigans, d'après les légendes, sont surtout…",
+    ["Gentils ou vengeurs, selon comment on les traite", "Toujours gentils", "Toujours méchants", "Invisibles le jour comme la nuit"],
+    "Généreux avec ceux qui les respectent, terribles avec les autres. Comme un chef en plein coup de feu."],
+  ["legendes", "Quel animal donne parfois son nom à des mégalithes du Morbihan ?",
+    ["Le crapaud", "Le renard", "Le hibou", "Le sanglier"],
+    "Certaines pierres ont une forme de crapaud. Les Crapados ne sont jamais bien loin…"]
+];
+
+var NB = 10, BORNE = "/arcade", CLE_VUS = "tycaden_quiz_vus", CLE_SON = "tycaden_son";
+
+// ---------------- Coque plein écran ----------------
+var app = document.getElementById("qc-app");
+document.body.appendChild(app);
+document.documentElement.classList.add("qc-on");
+(function(){
+  function meta(nom, contenu){ var m = document.querySelector("meta[name='" + nom + "']"); if (!m){ m = document.createElement("meta"); m.setAttribute("name", nom); document.head.appendChild(m); } m.setAttribute("content", contenu); }
+  meta("theme-color", "#121c17"); meta("apple-mobile-web-app-capable", "yes"); meta("mobile-web-app-capable", "yes");
+  var vp = document.querySelector("meta[name='viewport']"); if (vp && vp.content.indexOf("viewport-fit") < 0) vp.content += ", viewport-fit=cover";
+})();
+var vue = document.getElementById("qc-vue"), ecran = document.getElementById("qc-ecran"), fx = document.getElementById("qc-fx"), cadre = document.getElementById("qc-cadre");
+var calme = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// ---------------- Petits outils ----------------
+function hasard(t){ return t[Math.floor(Math.random()*t.length)]; }
+function melange(t){ t=t.slice(); for(var i=t.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var x=t[i]; t[i]=t[j]; t[j]=x; } return t; }
+function lire(cle, def){ try{ var v = localStorage.getItem(cle); return v === null ? def : v; }catch(e){ return def; } }
+function ecrire(cle, v){ try{ localStorage.setItem(cle, v); }catch(e){} }
+function lireVus(){ try{ return JSON.parse(lire(CLE_VUS, "[]")) || []; }catch(e){ return []; } }
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+function vibre(m){ if(navigator.vibrate){ try{ navigator.vibrate(m); }catch(e){} } }
+
+// ---------------- Sons (fabriqués par le navigateur, aucun fichier) ----------------
+var sonCoupe = /^(0|off|false|non)$/.test(String(lire(CLE_SON, "1")));
+var actx = null;
+function ctx(){ if(sonCoupe) return null; try{ if(!actx){ var A = window.AudioContext || window.webkitAudioContext; if(!A) return null; actx = new A(); } if(actx.state === "suspended") actx.resume(); return actx; }catch(e){ return null; } }
+function note(freq, debut, duree, type, vol){
+  var c = ctx(); if(!c) return;
+  var t = c.currentTime + (debut||0), o = c.createOscillator(), g = c.createGain();
+  o.type = type || "triangle"; o.frequency.setValueAtTime(freq, t);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.18, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + duree);
+  o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + duree + 0.02);
+}
+function glisse(f1, f2, duree, type, vol){
+  var c = ctx(); if(!c) return;
+  var t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+  o.type = type || "sine"; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + duree);
+  g.gain.setValueAtTime(vol || 0.15, t); g.gain.exponentialRampToValueAtTime(0.0001, t + duree);
+  o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + duree + 0.02);
+}
+var SON = {
+  clic: function(){ note(660, 0, .06, "square", .05); },
+  bon: function(){ note(784, 0, .12); note(988, .08, .12); note(1319, .16, .22); },
+  faux: function(){ note(220, 0, .18, "sawtooth", .08); note(165, .12, .3, "sawtooth", .08); },
+  serie: function(){ [784, 988, 1175, 1568].forEach(function(f, i){ note(f, i*.07, .14, "square", .07); }); },
+  joker: function(){ glisse(300, 1400, .35, "sine", .12); },
+  bulle: function(){ note(1200 + Math.random()*400, 0, .03, "sine", .03); },
+  tampon: function(){ glisse(160, 50, .25, "sine", .35); },
+  fin: function(){ [523, 659, 784, 1047, 784, 1047].forEach(function(f, i){ note(f, i*.11, .2, "triangle", .14); }); }
+};
+var btnSon = document.getElementById("qc-son");
+function majSon(){ btnSon.textContent = sonCoupe ? "🔇" : "🔊"; btnSon.setAttribute("aria-label", sonCoupe ? "Remettre le son" : "Couper le son"); }
+btnSon.onclick = function(){ sonCoupe = !sonCoupe; ecrire(CLE_SON, sonCoupe ? "0" : "1"); majSon(); if(!sonCoupe) SON.clic(); };
+majSon();
+
+// ---------------- Effets : confettis, éclats, tremblement ----------------
+var COULEURS = ["#f2d272","#8fd18b","#f08a7e","#f4f1e8","#7fc3e8","#ffb347"];
+function confettis(x, y, n, force, motifs){
+  if(calme || !fx.animate) return;
+  for(var i=0;i<n;i++){
+    var s = document.createElement("span"), m = motifs ? hasard(motifs) : null;
+    if(m){ s.textContent = m; s.style.fontSize = (14 + Math.random()*14) + "px"; s.style.color = hasard(COULEURS); }
+    else { s.style.width = (6+Math.random()*6)+"px"; s.style.height = (4+Math.random()*8)+"px"; s.style.background = hasard(COULEURS); s.style.borderRadius = Math.random()<.4 ? "50%" : "2px"; }
+    fx.appendChild(s);
+    var ang = Math.random()*Math.PI*2, v = force*(.45+Math.random()*.75), dx = Math.cos(ang)*v, dy = Math.sin(ang)*v - force*.55, rot = (Math.random()-.5)*720;
+    var a = s.animate([
+      {transform:"translate("+x+"px,"+y+"px) rotate(0)", opacity:1},
+      {transform:"translate("+(x+dx)+"px,"+(y+dy)+"px) rotate("+rot/2+"deg)", opacity:1, offset:.45},
+      {transform:"translate("+(x+dx*1.25)+"px,"+(y+dy+force*1.4)+"px) rotate("+rot+"deg)", opacity:0}
+    ], {duration: 900 + Math.random()*700, easing:"cubic-bezier(.2,.7,.4,1)"});
+    a.onfinish = (function(el){ return function(){ el.remove(); }; })(s);
+  }
+}
+function centre(el){ var r = el.getBoundingClientRect(); return {x: r.left + r.width/2, y: r.top + r.height/2}; }
+function pluie(n){
+  if(calme || !fx.animate) return;
+  var w = window.innerWidth;
+  for(var i=0;i<n;i++) (function(i){ setTimeout(function(){ confettis(Math.random()*w, -10, 1, 60, Math.random()<.25 ? ["🍄","★","✦"] : null); }, i*35); })(i);
+}
+function boum(){ cadre.classList.remove("qc-boum"); void cadre.offsetWidth; cadre.classList.add("qc-boum"); }
+
+// ---------------- Le Crapado du comptoir (dessin original) ----------------
+function crapado(humeur, classe){
+  var h = humeur || "content", bouche, sourcils = "", yeux, pup = 5;
+  if(h === "content") bouche = '<path d="M47 82 Q60 95 73 82 Z" fill="#7a2b22" stroke="#2a2a2a" stroke-width="3.5" stroke-linejoin="round"/><path d="M52 88 Q60 93 68 88" fill="#e07a6a"/>';
+  else if(h === "triste") { bouche = '<path d="M48 90 Q60 81 72 90" stroke="#2a2a2a" stroke-width="4" fill="none" stroke-linecap="round"/>'; sourcils = '<path d="M33 49 L48 53 M87 49 L72 53" stroke="#2a2a2a" stroke-width="3.5" stroke-linecap="round"/>'; }
+  else if(h === "wow") { bouche = '<ellipse cx="60" cy="87" rx="6" ry="8" fill="#7a2b22" stroke="#2a2a2a" stroke-width="3.5"/>'; pup = 3.5; sourcils = '<path d="M34 45 Q42 40 50 45 M70 45 Q78 40 86 45" stroke="#2a2a2a" stroke-width="3.5" fill="none" stroke-linecap="round"/>'; }
+  else if(h === "malin") { bouche = '<path d="M48 85 Q62 92 74 80" stroke="#2a2a2a" stroke-width="4" fill="none" stroke-linecap="round"/>'; sourcils = '<path d="M34 50 L49 50 M71 45 Q79 41 87 46" stroke="#2a2a2a" stroke-width="3.5" fill="none" stroke-linecap="round"/>'; }
+  else bouche = '<path d="M49 84 Q60 91 71 84" stroke="#2a2a2a" stroke-width="4" fill="none" stroke-linecap="round"/>';
+  if(h === "fier") yeux = '<path d="M36 68 Q45 58 54 68 M66 68 Q75 58 84 68" stroke="#2a2a2a" stroke-width="4" fill="none" stroke-linecap="round"/>';
+  else yeux = '<g class="yeux"><circle cx="45" cy="66" r="12" fill="#fff" stroke="#2a2a2a" stroke-width="3"/><circle cx="75" cy="66" r="12" fill="#fff" stroke="#2a2a2a" stroke-width="3"/>'+
+    '<circle cx="'+(h==="malin"?50:47)+'" cy="68" r="'+pup+'" fill="#2a2a2a"/><circle cx="'+(h==="malin"?78:73)+'" cy="68" r="'+pup+'" fill="#2a2a2a"/>'+
+    '<circle cx="'+(h==="malin"?51:49)+'" cy="66" r="1.8" fill="#fff"/><circle cx="'+(h==="malin"?79:75)+'" cy="66" r="1.8" fill="#fff"/></g>';
+  return '<span class="qc-m '+(classe||"")+'"><svg viewBox="0 0 120 120" aria-hidden="true">'+
+    '<ellipse cx="60" cy="112" rx="34" ry="5" fill="rgba(0,0,0,.25)"/>'+
+    '<g class="corps"><path d="M22 104 Q14 60 60 50 Q106 60 98 104 Z" fill="#7d9a4f" stroke="#2a2a2a" stroke-width="3"/>'+
+    '<ellipse cx="60" cy="99" rx="20" ry="6" fill="#b7c98a"/>'+ yeux + sourcils + bouche +
+    '<circle cx="36" cy="84" r="3.5" fill="#e79a8a" opacity=".7"/><circle cx="84" cy="84" r="3.5" fill="#e79a8a" opacity=".7"/>'+
+    '<g class="chapeau"><g transform="translate(0,9)"><path d="M30 50 Q60 2 92 46 Q74 38 60 40 Q44 40 30 50 Z" fill="#a8452f" stroke="#2a2a2a" stroke-width="3"/>'+
+    '<circle cx="48" cy="30" r="4" fill="#f4f1e8"/><circle cx="68" cy="24" r="3" fill="#f4f1e8"/><circle cx="76" cy="38" r="3.5" fill="#f4f1e8"/></g></g></g>'+
+  '</svg></span>';
+}
+function anime(el, cl){ if(!el) return; el.classList.remove("saute","secoue","tourne"); void el.offsetWidth; el.classList.add(cl); }
+
+// Bulle qui s'écrit lettre par lettre
+var frappe = null;
+function dire(bulle, texte, apres){
+  if(!bulle) return;
+  if(frappe) clearInterval(frappe);
+  bulle.classList.remove("pense");
+  if(calme){ bulle.textContent = texte; apres && apres(); return; }
+  var i = 0; bulle.innerHTML = '<span class="fantome">'+esc(texte)+'</span><span class="tape"><span></span><i class="cur"></i></span>';
+  var zone = bulle.querySelector(".tape").firstChild;
+  frappe = setInterval(function(){
+    i += (texte.charAt(i) === " " ? 2 : 1);
+    zone.textContent = texte.slice(0, i);
+    if(i % 3 === 0) SON.bulle();
+    if(i >= texte.length){ clearInterval(frappe); frappe = null; bulle.textContent = texte; apres && apres(); }
+  }, 24);
+}
+function reflechit(bulle){ if(frappe){ clearInterval(frappe); frappe = null; } bulle.classList.add("pense"); bulle.innerHTML = '<span class="qc-points"><i></i><i></i><i></i></span>'; }
+
+// ---------------- Répliques ----------------
+var R = {
+  accueil: [
+    "Salut ! Moi, c'est le Crapado du comptoir. Je connais Caden comme ma poche… et j'ai pas de poche.",
+    "Bienvenue ! Ici, pas de classement : je l'ai mangé au goûter.",
+    "Pose ton café, on va causer de Caden. 10 questions, zéro chrono.",
+    "Dix questions, pas de chrono. Même un escargot finirait premier.",
+    "Tu viens tester ta culture cadenaise ? Courage, j'ai vu pire. Une fois.",
+    "Psst… je suis un Crapado. On ne m'a jamais vu. Sauf toi. Chut."
+  ],
+  themes: "Choisis ton rayon. Moi, je les connais tous… sauf les maths.",
+  intro: {
+    tout: "On mélange tout, comme une bonne galette complète !",
+    histoire: "Sortez les parchemins, on remonte le temps !",
+    pierres: "Chapelles, croix, fontaines… Ici, même les cailloux ont une histoire.",
+    moulin: "Ça va tourner ! Le moulin, hein. Pas ta tête.",
+    crapados: "Mes cousins, mes fêtes, ma rando. Celle-là, je la connais par cœur.",
+    pays: "Ruisseaux, chemins et champs : le grand tour de Caden.",
+    legendes: "Éteins la lumière… les korrigans écoutent."
+  },
+  avant: [
+    "Facile. Enfin… pour moi.",
+    "Celle-là, même le maire hésite.",
+    "Réfléchis bien, j'ai parié une crêpe sur toi.",
+    "Indice : c'est pas la D. Ou peut-être que si.",
+    "Je dis rien, mais je n'en pense pas moins.",
+    "Prends ton temps, la soupe est pas encore servie.",
+    "Attention, question piège ! Ou pas.",
+    "Allez, celle-là tu l'as dans la poche.",
+    "Mon grand-père savait. Il a 400 ans, il triche.",
+    "Hmm… je sens que ça va chauffer.",
+    "Une petite dernière avant le dessert ?"
+  ],
+  dernier: "Dernière question ! Après, je te tamponne le verdict.",
+  bravo: ["Bien vu !","T'es du coin, toi.","Juste ! Tournée de bravos !","Pile poil.","Le Crapado est fier de toi.","Ça, c'est une réponse de Cadenais.","Bingo !","Waouh. T'as lu les archives ou quoi ?","Exact ! Je note ça à la craie.","Parfait. Même le chef applaudit."],
+  rate: ["Raté… mais t'as l'excuse de la faim.","Presque ! (Non.)","Le Crapado rigole sous son chapeau.","Allez, on dira que c'était dur.","Même le meunier s'est trompé.","C'est noté à la craie… et vite effacé.","Aïe. Je ne dirai rien au comptoir.","Pas grave, ça reste entre nous et la nappe."],
+  serie: {3:"Trois d'affilée ! T'aurais pas triché sur la nappe ?", 5:"Cinq de suite ! T'as avalé un livre d'histoire ?", 7:"Sept ! Le comité des fêtes veut ton numéro.", 10:"Dix sur dix ! Je retire mon chapeau. Enfin, j'essaie, il est collé."},
+  cassee: "Ah, la série s'arrête. Ça arrive aux meilleurs. Moi, jamais.",
+  joker: ["Allez, je t'enlève deux mauvaises réponses. Chut, c'est entre nous.","Tiens, un coup de pouce de Crapado. Un seul, hein !","Pouf ! Deux réponses disparaissent. Magie des forêts."],
+  verdict: [
+    {max:3, titre:"Touriste de passage", couleur:"#f08a7e", humeur:"malin", txt:["Pas grave : reviens avec un café, ça ira mieux.","Tu connais mieux la carte des burgers que Caden. On respecte."]},
+    {max:6, titre:"Habitué du comptoir", couleur:"#7fc3e8", humeur:"content", txt:["Tu connais le coin… mais pas encore tous ses secrets.","Pas mal ! Encore deux ou trois rondes et t'es des nôtres."]},
+    {max:8, titre:"Cadenais pur beurre", couleur:"#8fd18b", humeur:"wow", txt:["Le moulin, les chapelles, les chouans : t'as presque tout bon !","Respect. Tu pourrais faire guide au comité des fêtes."]},
+    {max:10, titre:"Vrai Crapado", couleur:"#f2d272", humeur:"fier", txt:["Là, c'est louche. T'habites dans un dolmen ?","Bienvenue dans la famille. Ton chapeau arrive par la poste."]}
+  ]
+};
+
+// ---------------- Tirage des questions ----------------
+function tirer(theme){
+  var vus = lireVus(), dispo = [];
+  for(var i=0;i<QC_QUESTIONS.length;i++){ if(theme==="tout" || QC_QUESTIONS[i][0]===theme) dispo.push(i); }
+  var neuves = melange(dispo.filter(function(i){ return vus.indexOf(i)<0; }));
+  var vieilles = melange(dispo.filter(function(i){ return vus.indexOf(i)>=0; }));
+  if(neuves.length < Math.min(NB, dispo.length)){ vus = vus.filter(function(i){ return dispo.indexOf(i)<0; }); ecrire(CLE_VUS, JSON.stringify(vus)); }
+  var pioche = neuves.concat(vieilles);
+  if(theme==="tout"){
+    var parTheme = {}; pioche.forEach(function(i){ var t=QC_QUESTIONS[i][0]; (parTheme[t]=parTheme[t]||[]).push(i); });
+    var ordre = melange(Object.keys(parTheme)), res=[], k=0;
+    while(res.length<NB && ordre.some(function(t){return parTheme[t].length;})){ var t = ordre[k%ordre.length]; if(parTheme[t].length) res.push(parTheme[t].shift()); k++; }
+    return res;
+  }
+  return pioche.slice(0, NB);
+}
+
+// ---------------- Écrans ----------------
+var partie = null;
+function afficher(html){
+  if(frappe){ clearInterval(frappe); frappe = null; }
+  ecran.innerHTML = '<div class="qc-page">'+html+'</div>';
+  var enfants = ecran.firstChild.children; for(var i=0;i<enfants.length;i++) enfants[i].style.setProperty("--i", i);
+  vue.scrollTop = 0;
+}
+function titreVague(t){ var l = 0; return t.split("").map(function(c){ return c === " " ? " " : (c === "\n" ? "<br>" : '<span style="--l:'+(l++)+'">'+esc(c)+'</span>'); }).join(""); }
+
+function accueil(){
+  afficher(
+    '<h1>'+titreVague("Le Quiz\ndu Comptoir")+'</h1>'+
+    '<p class="qc-sous">Caden, ses pierres, ses fêtes et ses lutins</p>'+
+    '<div class="qc-trait"></div>'+
+    crapado("content", "qc-grande")+
+    '<div class="qc-bulle haut" id="qc-b"></div>'+
+    '<div class="qc-pied">'+
+      '<button class="qc-btn qc-plein" data-a="tout">On y va !</button>'+
+      '<button class="qc-btn qc-discret" data-a="themes">Choisir un thème</button>'+
+    '</div>');
+  var m = ecran.querySelector(".qc-m");
+  setTimeout(function(){ anime(m, "saute"); dire(document.getElementById("qc-b"), hasard(R.accueil)); }, 350);
+}
+
+function choixTheme(){
+  var h = '<div class="qc-dit">'+crapado("malin","qc-moy")+'<div class="qc-bulle gauche" id="qc-b"></div></div>';
+  h += '<button class="qc-btn" data-a="tout"><span class="ico">🎲</span>Tout mélanger<small>'+QC_QUESTIONS.length+'</small></button>';
+  Object.keys(QC_THEMES).forEach(function(k){
+    var n = QC_QUESTIONS.filter(function(q){return q[0]===k;}).length;
+    h += '<button class="qc-btn" data-a="'+k+'"><span class="ico">'+QC_THEMES[k].icone+'</span>'+esc(QC_THEMES[k].nom)+'<small>'+n+'</small></button>';
+  });
+  h += '<div class="qc-pied"><button class="qc-btn qc-discret" data-a="accueil">← Retour</button></div>';
+  afficher(h);
+  setTimeout(function(){ dire(document.getElementById("qc-b"), R.themes); }, 250);
+}
+
+function demarrer(theme){
+  partie = { theme: theme, liste: tirer(theme), n: 0, bons: 0, res: [], serie: 0, serieMax: 0, joker: 1, reponses: [] };
+  question();
+}
+
+function question(){
+  var idx = partie.liste[partie.n], q = QC_QUESTIONS[idx];
+  var choix = melange(q[2].map(function(t,i){ return {t:t, bon:i===0}; }));
+  partie.choix = choix; partie.repondu = false;
+  var craies = ''; for(var i=0;i<partie.liste.length;i++){ craies += '<i class="'+(i<partie.n?(partie.res[i]?'ok':'ko'):(i===partie.n?'ici':''))+'"></i>'; }
+  var h = '<div class="qc-haut"><span class="qc-pastille">'+QC_THEMES[q[0]].icone+' '+esc(QC_THEMES[q[0]].nom)+'</span>'+
+      '<span class="qc-serie'+(partie.serie>=2?' on':'')+'" id="qc-serie">🔥 '+partie.serie+'</span><span>'+(partie.n+1)+'/'+partie.liste.length+'</span></div>'+
+    '<div class="qc-craies">'+craies+'</div>'+
+    '<div class="qc-dit">'+crapado("neutre","qc-moy")+'<div class="qc-bulle gauche" id="qc-b"></div></div>'+
+    '<div class="qc-question">'+esc(q[1])+'</div>';
+  choix.forEach(function(c,i){ h += '<button class="qc-btn" data-c="'+i+'"><span class="lettre">'+"ABCD".charAt(i)+'</span><span>'+esc(c.t)+'</span></button>'; });
+  h += '<button class="qc-joker" data-a="joker"'+(partie.joker?'':' disabled')+'>🍄 Joker du Crapado ('+partie.joker+')</button>';
+  h += '<div id="qc-suite"></div>';
+  afficher(h);
+  var b = document.getElementById("qc-b"), texte;
+  if(partie.n === 0) texte = R.intro[partie.theme] || R.intro.tout;
+  else if(partie.n === partie.liste.length-1) texte = R.dernier;
+  else if(Math.random() < .55) texte = hasard(R.avant);
+  if(texte) setTimeout(function(){ dire(b, texte); }, 300); else reflechit(b);
+}
+
+function joker(){
+  if(!partie || partie.repondu || !partie.joker) return;
+  partie.joker = 0; SON.joker(); vibre(20);
+  var faux = []; partie.choix.forEach(function(c,i){ if(!c.bon) faux.push(i); });
+  faux = melange(faux).slice(0,2);
+  var btns = ecran.querySelectorAll('[data-c]');
+  faux.forEach(function(i, k){ setTimeout(function(){ var p = centre(btns[i]); confettis(p.x, p.y, 10, 70, ["✦","·","✧"]); btns[i].classList.add("qc-ecarte"); }, k*180); });
+  var j = ecran.querySelector(".qc-joker"); j.disabled = true; j.textContent = "🍄 Joker utilisé";
+  var m = ecran.querySelector(".qc-dit .qc-m"); anime(m, "tourne");
+  dire(document.getElementById("qc-b"), hasard(R.joker));
+}
+
+function repondre(i){
+  if(!partie || partie.repondu) return; partie.repondu = true;
+  var idx = partie.liste[partie.n], q = QC_QUESTIONS[idx], bon = partie.choix[i].bon;
+  var btns = ecran.querySelectorAll('[data-c]');
+  for(var k=0;k<btns.length;k++){
+    var c = partie.choix[k]; btns[k].disabled = true;
+    if(c.bon){ btns[k].classList.add('qc-bon'); btns[k].insertAdjacentHTML("beforeend", '<span class="marque">✓</span>'); }
+    else if(k===i){ btns[k].classList.add('qc-faux'); btns[k].insertAdjacentHTML("beforeend", '<span class="marque">✗</span>'); }
+    else btns[k].classList.add('qc-eteint');
+  }
+  var j = ecran.querySelector(".qc-joker"); if(j) j.style.visibility = "hidden";
+  var ancienne = partie.serie;
+  if(bon){ partie.bons++; partie.serie++; partie.serieMax = Math.max(partie.serieMax, partie.serie); } else partie.serie = 0;
+  partie.res.push(bon); partie.reponses.push({q: idx, choisi: partie.choix[i].t, bon: bon});
+  var vus = lireVus(); if(vus.indexOf(idx)<0){ vus.push(idx); ecrire(CLE_VUS, JSON.stringify(vus)); }
+
+  // Effets
+  var p = centre(btns[i]);
+  if(bon){ SON.bon(); vibre(30); confettis(p.x, p.y, 26, 120); }
+  else { SON.faux(); vibre([40,60,40]); boum(); }
+  var craie = ecran.querySelectorAll(".qc-craies i")[partie.n]; if(craie) craie.className = bon ? "ok" : "ko";
+  var badge = document.getElementById("qc-serie");
+  if(partie.serie >= 2){ badge.textContent = "🔥 " + partie.serie; badge.classList.remove("on"); void badge.offsetWidth; badge.classList.add("on"); }
+  else badge.classList.remove("on");
+
+  // Réplique
+  var texte, humeur;
+  if(bon && R.serie[partie.serie]){ texte = R.serie[partie.serie]; humeur = "wow"; setTimeout(function(){ SON.serie(); pluie(30); }, 250); }
+  else if(!bon && ancienne >= 3){ texte = R.cassee; humeur = "triste"; }
+  else { texte = hasard(bon ? R.bravo : R.rate); humeur = bon ? "content" : "triste"; }
+
+  var dernier = partie.n === partie.liste.length-1;
+  document.getElementById('qc-suite').innerHTML =
+    '<div class="qc-dit" style="animation:qcIn .35s both">'+crapado(humeur,"qc-moy")+'<div class="qc-bulle gauche" id="qc-b2"></div></div>'+
+    '<div class="qc-anecdote"><b>Le mot du comptoir</b>'+esc(q[3])+'</div>'+
+    '<button class="qc-btn qc-plein" data-a="suivante" style="animation:qcIn .4s .25s both">'+(dernier?'Voir mon verdict 🏁':'Question suivante →')+'</button>';
+  var mHaut = ecran.querySelector(".qc-dit .qc-m");
+  if(mHaut) mHaut.outerHTML = crapado(humeur, "qc-moy " + (bon ? "saute" : "secoue"));
+  var bHaut = document.getElementById("qc-b"); if(bHaut){ if(frappe){ clearInterval(frappe); frappe = null; } bHaut.classList.remove("pense"); bHaut.textContent = bon ? "😄" : "😬"; }
+  var m2 = document.querySelector("#qc-suite .qc-m"); anime(m2, bon ? "saute" : "secoue");
+  dire(document.getElementById("qc-b2"), texte);
+  var bt = document.querySelector('#qc-suite [data-a=suivante]');
+  if(bt && bt.scrollIntoView){ setTimeout(function(){ bt.scrollIntoView({behavior: calme ? "auto" : "smooth", block:"end"}); }, 120); }
+}
+
+function suivante(){ partie.n++; if(partie.n >= partie.liste.length) fin(); else question(); }
+
+function fin(){
+  var b = partie.bons, n = partie.liste.length, v = R.verdict.filter(function(x){ return b <= x.max; })[0];
+  afficher(
+    '<h2>Verdict du comptoir</h2><div class="qc-trait"></div>'+
+    crapado(v.humeur, "qc-grande")+
+    '<div class="qc-score"><span id="qc-compte">0</span><small> / '+n+'</small></div>'+
+    '<div class="qc-tampon" style="color:'+v.couleur+'">'+esc(v.titre)+'</div>'+
+    '<div class="qc-bulle haut" id="qc-b"></div>'+
+    (partie.serieMax >= 3 ? '<p class="qc-petit">🔥 Meilleure série : '+partie.serieMax+' bonnes réponses d\'affilée</p>' : '')+
+    '<p class="qc-petit">Rien n\'est enregistré : c\'est juste pour le plaisir.</p>'+
+    '<div class="qc-pied">'+
+      '<button class="qc-btn qc-plein" data-a="rejouer">Nouvelles questions</button>'+
+      '<button class="qc-btn qc-discret" data-a="themes">Changer de thème</button>'+
+      '<button class="qc-lien" data-a="recap">Revoir mes réponses</button>'+
+      '<div id="qc-recap" class="qc-recap"></div>'+
+      '<a class="qc-lien" href="'+BORNE+'">Retour à la borne</a>'+
+    '</div>');
+  // Compteur qui monte
+  var el = document.getElementById("qc-compte"), t0 = null, d = calme ? 1 : 700;
+  function pas(t){ if(!t0) t0 = t; var x = Math.min(1, (t - t0)/d); el.textContent = Math.round(b * x); if(x < 1) requestAnimationFrame(pas); }
+  requestAnimationFrame(pas);
+  setTimeout(function(){
+    SON.tampon(); boum(); vibre(50);
+    var tp = ecran.querySelector(".qc-tampon"); if(tp){ var p = centre(tp); confettis(p.x, p.y, 14, 60, ["✦","·"]); }
+  }, calme ? 0 : 780);
+  setTimeout(function(){
+    if(b >= 7){ SON.fin(); pluie(b === n ? 90 : 55); } else if(b >= 4) pluie(20);
+    anime(ecran.querySelector(".qc-m"), b >= 4 ? "saute" : "secoue");
+    dire(document.getElementById("qc-b"), hasard(v.txt));
+  }, calme ? 0 : 1150);
+}
+
+function recap(){
+  var z = document.getElementById("qc-recap"); if(!z) return;
+  if(z.innerHTML){ z.innerHTML = ""; return; }
+  z.innerHTML = partie.reponses.map(function(r, i){
+    var q = QC_QUESTIONS[r.q];
+    return '<div>'+(r.bon?'✅':'❌')+' '+esc(q[1])+'<br><b>'+esc(q[2][0])+'</b>'+(r.bon?'':' <span style="opacity:.6">(toi : '+esc(r.choisi)+')</span>')+'</div>';
+  }).join("");
+}
+
+// ---------------- Clics ----------------
+ecran.addEventListener('click', function(e){
+  var el = e.target.closest('[data-a],[data-c]'); if(!el || el.disabled) return;
+  if(el.hasAttribute('data-c')) return repondre(+el.getAttribute('data-c'));
+  var a = el.getAttribute('data-a');
+  if(a !== "joker" && a !== "recap") SON.clic();
+  if(a==="accueil") accueil();
+  else if(a==="themes") choixTheme();
+  else if(a==="suivante") suivante();
+  else if(a==="joker") joker();
+  else if(a==="recap") recap();
+  else if(a==="rejouer") demarrer(partie ? partie.theme : "tout");
+  else demarrer(a);
+});
+
+accueil();
+window.__tcQuiz = { total: QC_QUESTIONS.length, partie: function(){ return partie; } };
+})();
+</script>
+<!-- ===== fin bloc jeu-quiz-comptoir ===== -->
