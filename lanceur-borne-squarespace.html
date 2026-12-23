@@ -1,0 +1,20 @@
+<!-- Ty Caden · LANCEUR de la borne : à coller UNE SEULE FOIS dans le bloc de code de la page /arcade, à la place de tout l'ancien code.
+     La vraie borne est sur GitHub (fichier borne.html) : les mises à jour se font là-bas, plus jamais ici. -->
+<div id="tc-borne-boot" style="position:fixed;inset:0;z-index:2147483000;background:#1c0a0e;display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;color:#F2C14E;font-size:18px;text-align:center;padding:24px">La borne s'allume…</div>
+<script>
+(function(){
+  var URL_BORNE = "https://ctrlaltresto-prog.github.io/tycaden-hub/borne.html";
+  var boot = document.getElementById("tc-borne-boot");
+  fetch(URL_BORNE + "?v=" + Math.floor(Date.now() / 600000), {cache: "no-cache"})
+    .then(function(r){ if (!r.ok) throw 0; return r.text(); })
+    .then(function(html){
+      boot.removeAttribute("style"); boot.innerHTML = html;
+      Array.prototype.forEach.call(boot.querySelectorAll("script"), function(o){
+        var s = document.createElement("script"); s.text = o.text; o.parentNode.replaceChild(s, o);
+      });
+    })
+    .catch(function(){
+      boot.innerHTML = "La borne fait une petite pause.<br>Réessaie dans un instant.";
+    });
+})();
+</script>

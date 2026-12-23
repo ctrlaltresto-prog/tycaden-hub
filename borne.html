@@ -1,4 +1,4 @@
-<!-- ===== LA BORNE D'ARCADE DU TY CADEN (page /arcade) : bloc à coller dans Squarespace ===== -->
+<!-- ===== LA BORNE D'ARCADE DU TY CADEN (page /arcade) : chargée depuis GitHub par le lanceur ===== -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&amp;family=Cinzel:wght@700&amp;display=swap" rel="stylesheet">
 <style>
@@ -311,45 +311,10 @@
       <p class="msg-compte" id="tcb-p-msg"></p>
     </div>
 
-    <!-- Avis -->
-    <div class="avis-vue" id="tcb-avis-vue" style="display:none">
-      <div id="tcb-a-note">
-        <p class="gros">TON REPAS CHEZ NOUS&nbsp;?</p>
-        <p>Touche les étoiles pour noter ton passage.</p>
-        <div class="etoiles" id="tcb-etoiles"></div>
-        <p class="petit">Sans rapport avec les jeux ni les scores.</p>
-      </div>
-      <div id="tcb-a-public" style="display:none">
-        <p class="gros">MERCI&nbsp;!</p>
-        <p>Ça nous fait vraiment plaisir. Un petit mot sur <b id="tcb-a-site">Google</b>, ça aide énormément un resto de campagne comme le nôtre.</p>
-        <a class="btn" id="tcb-a-lien" href="#" target="_blank" rel="noopener">ÉCRIRE MON AVIS ▶</a>
-        <button class="lien" type="button" onclick="location.hash=''">Retour à la borne</button>
-      </div>
-      <div id="tcb-a-prive" style="display:none">
-        <p class="gros">DÉSOLÉ&nbsp;!</p>
-        <p>On aurait voulu que ce soit parfait. Dis-nous ce qui n'a pas été&nbsp;: le chef lit tous les messages.</p>
-        <label class="champ" for="tcb-a-texte">Ton message</label>
-        <textarea id="tcb-a-texte" rows="5" maxlength="1500" placeholder="Ce qui n'a pas été, ce qu'on pourrait faire mieux…"></textarea>
-        <label class="case"><input id="tcb-a-rappel" type="checkbox"><span>Je veux que le chef me recontacte</span></label>
-        <div id="tcb-a-contact-bloc" style="display:none">
-          <label class="champ" for="tcb-a-contact">Ton téléphone ou ton e-mail</label>
-          <input id="tcb-a-contact" type="text" maxlength="120" autocomplete="email">
-        </div>
-        <button class="btn" id="tcb-a-envoyer" type="button">ENVOYER AU CHEF</button>
-        <button class="lien" id="tcb-a-changer" type="button">Changer ma note</button>
-        <p class="msg-compte" id="tcb-a-msg"></p>
-      </div>
-      <div id="tcb-a-merci" style="display:none">
-        <p class="gros">MESSAGE REÇU</p>
-        <p id="tcb-a-merci-texte">Merci.</p>
-        <button class="btn sombre" type="button" onclick="location.hash=''">RETOUR À LA BORNE</button>
-      </div>
-    </div>
-
     <div class="panneau" id="tcb-panneau">
       <div class="commandes">
         <div class="manette" aria-hidden="true"><div class="socle"></div><div class="boule-anim"><div class="tige"></div><div class="boule"></div></div></div>
-        <a class="gros-bouton" id="tcb-avis" href="#avis">AVIS<br>!</a>
+        <a class="gros-bouton" id="tcb-avis" href="/hub?s=arcade#avis">AVIS<br>!</a>
       </div>
       <div class="avis-texte"><b>Le gros bouton rouge.</b> Il ne lance pas de missile&nbsp;: il sert à nous donner ton avis sur Ty Caden.
         Bon ou moins bon, dis-le franchement&nbsp;!
@@ -378,7 +343,7 @@
     <p><strong>Pseudos.</strong> Les pseudos injurieux, discriminants ou qui usurpent l'identité d'une autre personne sont interdits. Ty Caden peut les modifier ou désactiver la carte concernée.</p>
     <p><strong>Équité.</strong> Ty Caden peut retirer du classement tout score obtenu de façon anormale (triche, modification du jeu, envois automatisés) et désactiver la carte concernée.</p>
     <p><strong>Données personnelles.</strong> Prénom, nom et e-mail servent à gérer la carte de joueur, les scores, les succès et à contacter le gagnant. Le mot de passe et la réponse secrète sont enregistrés sous forme chiffrée&nbsp;: personne, même Ty Caden, ne peut les lire. Ils ne servent à la newsletter que si tu l'as demandé en cochant la case prévue. Seuls le pseudo, l'avatar et les scores sont affichés publiquement. Les données ne sont ni vendues ni cédées. Conservation&nbsp;: 3 ans maximum après le dernier contact. Pour exercer tes droits (accès, rectification, suppression du compte)&nbsp;: ty.caden@icloud.com.</p>
-    <p><strong>Avis.</strong> Le bouton rouge sert à noter ton passage. Les messages envoyés au chef depuis la borne sont lus uniquement par l'équipe de Ty Caden. Ton téléphone ou ton e-mail n'y est demandé que si tu veux être recontacté, et ne sert qu'à ça. Donner son avis n'a aucun lien avec les jeux, les scores ou le classement.</p>
+    <p><strong>Avis.</strong> Le bouton rouge sert à noter ton passage. Il ouvre la page d'avis de Ty Caden. Les messages envoyés au chef sont lus uniquement par l'équipe de Ty Caden. Ton téléphone ou ton e-mail n'y est demandé que si tu veux être recontacté, et ne sert qu'à ça. Donner son avis n'a aucun lien avec les jeux, les scores ou le classement.</p>
     <p><strong>Modification.</strong> Ty Caden peut modifier ou arrêter la borne et ses jeux à tout moment.</p>
   </details>
 </div>
@@ -485,9 +450,7 @@
     {id:"donjon", titre:"Le Donjon de Marquez", accroche:"Gwenn la plongeuse descend sous le moulin. L'aventure complète : 7 chapitres et un épilogue.", url:"/arcade-donjon-marquez", icone:"epee"},
     {id:"quiz", titre:"Le Quiz du Comptoir", accroche:"10 questions sur Caden : ses chapelles, son moulin, ses chouans et ses Crapados.", url:"/arcade-quiz-comptoir", svg:ICONE_QUIZ, sansScore:true}
   ];
-  var AVIS_GOOGLE = "https://search.google.com/local/writereview?placeid=ChIJoeDIN0yTD0gRx85tYvLB4Fk";
-  var AVIS_TRIPADVISOR = "https://www.tripadvisor.fr/UserReviewEdit-g2477803-d34446064-Ty_caden-Caden_Morbihan_Brittany.html";
-  var PART_GOOGLE = 0.75;
+  var PAGE_AVIS = "/hub?s=arcade#avis"; // les avis se donnent sur le hub (mêmes choix pour tout le monde)
 
   // ---------- Mise en place plein écran ----------
   var app = document.getElementById("tc-app");
@@ -519,7 +482,7 @@
 
   // ---------- États de l'écran ----------
   function pret(){ var c = compte(); return !!(c && c.pseudo); }
-  var vueProfil = false, vueAvis = false;
+  var vueProfil = false;
   function afficher(){
     var c = compte();
     $("tcb-c-deco").style.display = !c ? "block" : "none";
@@ -527,12 +490,11 @@
     $("tcb-c-ok").style.display = pret() ? "block" : "none";
     if (c && !c.pseudo && !$("tcb-avatars-2").children.length) grilleAvatars("tcb-avatars-2", "burger");
     if (pret()){ $("tcb-c-av").innerHTML = avatarHTML(c.avatar, 52); $("tcb-c-nom").textContent = c.pseudo; }
-    var profil = vueProfil && pret(), avis = vueAvis, special = profil || avis;
+    var profil = vueProfil && pret(), special = profil;
     $("tcb-verrou").style.display = !pret() && !special ? "block" : "none";
     $("tcb-ecran").style.display = pret() && !special ? "block" : "none";
     $("compte").style.display = special ? "none" : "block";
     $("tcb-profil").style.display = profil ? "block" : "none";
-    $("tcb-avis-vue").style.display = avis ? "block" : "none";
     $("tcb-panneau").style.display = special ? "none" : "block";
     $("tcb-heros-bloc").style.display = special ? "none" : "block";
     $("tca-retour").classList.toggle("cache", !special);
@@ -544,16 +506,15 @@
     $("tca-titre").style.visibility = special ? "visible" : "hidden";
     var barre = special || pret(); $("tca-barre").style.display = barre ? "" : "none"; app.classList.toggle("sans-barre", !barre);
     $("tcb-c-titre").style.display = c ? "" : "none";
-    var t = $("tca-titre"); t.innerHTML = ""; t.appendChild(document.createTextNode(profil ? "PROFIL" : (avis ? "TON AVIS" : "TY CADEN")));
-    var sm = el("small", null, profil ? "carte de joueur" : (avis ? "sur Ty Caden" : "borne d'arcade")); t.appendChild(sm);
+    var t = $("tca-titre"); t.innerHTML = ""; t.appendChild(document.createTextNode(profil ? "PROFIL" : "TY CADEN"));
+    var sm = el("small", null, profil ? "carte de joueur" : "borne d'arcade"); t.appendChild(sm);
     if (profil) remplirProfil();
   }
 
   function route(){
     var h = (location.hash || "").replace("#", "");
     vueProfil = h === "profil";
-    if (h === "avis" && !vueAvis) avisDepart();
-    vueAvis = h === "avis";
+    if (h === "avis"){ location.replace(PAGE_AVIS); return; } // ancien lien /arcade#avis
     afficher();
     $("tca-vue").scrollTop = 0;
     if (h === "compte") setTimeout(function(){ $("compte").scrollIntoView({behavior:"smooth", block:"start"}); }, 60);
@@ -780,57 +741,6 @@
     }
     carte.appendChild(corps); zone.appendChild(carte);
   });
-
-  // ---------- Bouton avis ----------
-  // ---------- Avis : note, puis page publique (4-5) ou message au chef (1-3) ----------
-  var SEUIL_PUBLIC = 4;
-  var noteAvis = 0;
-  function etapeAvis(n){ ["tcb-a-note", "tcb-a-public", "tcb-a-prive", "tcb-a-merci"].forEach(function(id, i){ $(id).style.display = i === n ? "block" : "none"; }); }
-  function avisDepart(){
-    noteAvis = 0; etapeAvis(0); msg("tcb-a-msg", "");
-    Array.prototype.forEach.call($("tcb-etoiles").children, function(b){ b.classList.remove("on"); });
-    $("tcb-a-texte").value = ""; $("tcb-a-rappel").checked = false; $("tcb-a-contact-bloc").style.display = "none";
-    var c = compte(); $("tcb-a-contact").value = c ? c.email : "";
-  }
-  function noter(d){ // envoi sans attendre la réponse (la page publique s'ouvre en même temps)
-    var c = compte(); d.action = "avis"; d.email = c ? c.email : ""; d.pseudo = c && c.pseudo ? c.pseudo : "";
-    var corps = new URLSearchParams(d);
-    try { if (navigator.sendBeacon && navigator.sendBeacon(API, corps)) return Promise.resolve("OK"); } catch(_){}
-    return fetch(API, {method:"POST", body:corps, keepalive:true}).then(function(r){ return r.text(); });
-  }
-  [1, 2, 3, 4, 5].forEach(function(n){
-    var b = el("button", null, "★"); b.type = "button"; b.setAttribute("aria-label", n + " étoile" + (n > 1 ? "s" : ""));
-    b.onclick = function(){
-      noteAvis = n;
-      Array.prototype.forEach.call($("tcb-etoiles").children, function(x, k){ x.classList.toggle("on", k < n); });
-      if (n >= SEUIL_PUBLIC){
-        var google = !AVIS_TRIPADVISOR || Math.random() < PART_GOOGLE, url = google ? AVIS_GOOGLE : AVIS_TRIPADVISOR;
-        $("tcb-a-lien").href = url; $("tcb-a-site").textContent = google ? "Google" : "Tripadvisor";
-        noter({note:n, destination: google ? "google" : "tripadvisor"});
-        etapeAvis(1);
-        try { window.open(url, "_blank", "noopener"); } catch(_){}
-      } else {
-        etapeAvis(2); setTimeout(function(){ $("tcb-a-texte").focus(); }, 80);
-      }
-    };
-    $("tcb-etoiles").appendChild(b);
-  });
-  $("tcb-a-rappel").onchange = function(){ $("tcb-a-contact-bloc").style.display = this.checked ? "block" : "none"; };
-  $("tcb-a-envoyer").onclick = function(){
-    var btn = this, texte = $("tcb-a-texte").value.trim(), rappel = $("tcb-a-rappel").checked, contact = $("tcb-a-contact").value.trim();
-    if (btn.disabled) return;
-    if (texte.length < 3) return msg("tcb-a-msg", "Écris-nous quelques mots, même courts.");
-    if (rappel && contact.length < 6) return msg("tcb-a-msg", "Laisse ton téléphone ou ton e-mail pour qu'on te recontacte.");
-    attente(btn, true, "ENVOI…"); msg("tcb-a-msg", "");
-    appel({action:"avis", note:noteAvis, destination:"prive", message:texte, rappel: rappel ? "oui" : "non", contact: rappel ? contact : "",
-           email: compte() ? compte().email : "", pseudo: compte() && compte().pseudo ? compte().pseudo : ""}).then(function(t){
-      attente(btn, false, "ENVOYER AU CHEF");
-      if (t !== "OK") throw 0;
-      $("tcb-a-merci-texte").textContent = rappel ? "Merci. Le chef lit ton message et te recontacte rapidement." : "Merci. Le chef lit ton message, promis.";
-      etapeAvis(3);
-    }).catch(function(){ attente(btn, false, "ENVOYER AU CHEF"); msg("tcb-a-msg", "Oups, ça n'a pas marché. Réessaie dans un instant."); });
-  };
-  $("tcb-a-changer").onclick = avisDepart;
 
   // ---------- Records et tableau des héros ----------
   var premier = true;
