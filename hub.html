@@ -1,4 +1,4 @@
-<!-- ===== HUB TY CADEN « menu digital » v10 (07/12 : option sans gluten limitée) : bloc à coller dans la page Squarespace /hub ===== -->
+<!-- ===== HUB TY CADEN « menu digital » v11 (23/12 : aide à la rédaction des avis, Google et chef proposés à tous) : bloc à coller dans la page Squarespace /hub ===== -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@400;500;600;700&amp;family=Shrikhand&amp;family=VT323&amp;display=swap" rel="stylesheet">
 <style>
@@ -123,6 +123,17 @@
   #tc-hub .action:disabled{opacity:.55}
   #tc-hub .lien{display:inline-block;margin-top:8px;min-height:44px;padding:0 12px;border:0;background:none;font-size:15px;color:var(--doux);text-decoration:underline;cursor:pointer}
   #tc-hub .erreur{min-height:20px;font-size:14.5px;color:#9b2c2c;margin:8px 0 0}
+  #tc-hub .q-pas{font-size:14px;font-weight:600;color:var(--doux);margin:10px 0 0}
+  #tc-hub .q-sous{font-size:16px;font-weight:700;color:var(--prune-f);margin:16px 0 8px}
+  #tc-hub .puces{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:6px 0 4px}
+  #tc-hub .puce{min-height:48px;padding:10px 16px;font:inherit;font-size:16px;font-weight:600;color:var(--prune-f);background:#fff;border:1px solid var(--ligne);border-radius:24px;cursor:pointer}
+  #tc-hub .puce[aria-pressed=true]{background:var(--prune);border-color:var(--prune);color:var(--creme)}
+  #tc-hub .action.second{background:transparent;color:var(--bord);border:1.5px solid var(--bord)}
+  #tc-hub .duo{display:flex;flex-direction:column}
+  #tc-hub .duo.chef-dabord #tch-dire-chef{order:-1}
+  #tc-hub .q-liens{display:flex;justify-content:center;flex-wrap:wrap;gap:4px}
+  #tc-hub #tch-brouillon{min-height:150px}
+  #tc-hub .conseil{font-size:15px;line-height:1.4;color:var(--prune-f);background:var(--creme);border-radius:12px;padding:10px 14px;margin:10px 0 0}
   #tc-hub .gros-picto{display:flex;justify-content:center;margin-top:12px;color:var(--bord)}
   #tc-hub .gros-picto svg.pi{width:44px;height:44px;stroke-width:1.4}
 
@@ -306,12 +317,25 @@
           <span><b>Un mot au chef</b><small>Une remarque, une idée, un merci ? En privé, c'est lui qui lit.</small></span>
         </button>
       </div>
-      <div class="etape" data-etape="public">
+      <div class="etape" data-etape="question"><div id="tch-question"></div></div>
+      <div class="etape" data-etape="brouillon">
+        <h2 id="tch-br-titre">Votre avis est prêt</h2>
+        <p class="txt" id="tch-br-txt"></p>
+        <textarea id="tch-brouillon" maxlength="1500" aria-label="Votre avis" placeholder="Votre avis, avec vos mots…"></textarea>
+        <p class="conseil" id="tch-br-conseil">Ajoutez un détail bien à vous : c'est ce qui aide le plus les autres.</p>
+        <div class="q-liens"><button class="lien" type="button" id="tch-autre">Autre formulation</button><button class="lien" type="button" id="tch-br-retour">Revoir mes réponses</button></div>
+        <div class="duo" id="tch-duo">
+          <a class="action" id="tch-lien-public" href="#" target="_blank" rel="noopener">Publier sur Google</a>
+          <button class="action second" type="button" id="tch-dire-chef">Le dire au chef, en privé</button>
+        </div>
+        <a class="lien" id="tch-lien-trip" href="#" target="_blank" rel="noopener" style="line-height:44px">ou sur Tripadvisor</a>
+      </div>
+      <div class="etape" data-etape="publie">
         <div class="gros-picto" data-picto="coeur"></div>
-        <h2>Merci, ça fait plaisir !</h2>
-        <p class="txt">Deux lignes sur <b id="tch-site">Google</b>, ça aide énormément un resto de campagne comme le nôtre.</p>
-        <a class="action" id="tch-lien-public" href="#" target="_blank" rel="noopener">Écrire mon avis</a>
-        <button class="lien" type="button" data-retour="">Plus tard</button>
+        <h2>Merci !</h2>
+        <p class="txt" id="tch-pub-txt"></p>
+        <button class="action" type="button" id="tch-recopier">Copier mon texte</button>
+        <button class="lien" type="button" data-retour="">Retour au menu</button>
       </div>
       <div class="etape" data-etape="prive">
         <h2 id="tch-prive-titre">Dites-le au chef</h2>
@@ -387,7 +411,7 @@
   var CACHE_MIN = 15;  // minutes pendant lesquelles un téléphone garde la carte sans la redemander
   var AVIS_GOOGLE = "https://search.google.com/local/writereview?placeid=ChIJoeDIN0yTD0gRx85tYvLB4Fk";
   var AVIS_TRIPADVISOR = "https://www.tripadvisor.fr/UserReviewEdit-g2477803-d34446064-Ty_caden-Caden_Morbihan_Brittany.html";
-  var PART_GOOGLE = 0.75, SEUIL_PUBLIC = 4;
+  var SEUIL_CHEF = 3; // jusqu'à cette note, « Le dire au chef » passe en premier. Les deux boutons sont TOUJOURS proposés à tout le monde (règles Google).
   // Cartes : [titre de l'onglet, picto, [[famille Shopcaisse, sous-titre, options], ...]]
   // options : grille = cartes avec photo (sinon liste ardoise) · garde = clés gardées · liste = lignes non cliquables · plus = prix en « + » · note · parfums
   var VUES = {
@@ -510,10 +534,10 @@
       $("tch-prive-titre").textContent = "Un mot au chef";
       $("tch-prive-txt").textContent = "Une remarque, une idée, un merci ? Rien n'est publié, c'est le chef qui lit.";
       $("tch-renoter").textContent = "Plutôt laisser une note"; etape("prive");
-    } else etape("note");
+    } else { rep = {quoi:"", pris:[], gout:"", accueil:"", attente:"", detail:""}; pas = 0; etape("note"); }
   }
   $("tch-vers-chef").onclick = function(){ history.replaceState(null, "", "#chef"); dernierEtat = "#chef"; preparerAvis("chef"); setTimeout(function(){ try { $("tch-message").focus({preventScroll:true}); } catch(_){} }, 250); };
-  $("tch-renoter").onclick = function(){ history.replaceState(null, "", "#avis"); dernierEtat = "#avis"; preparerAvis("avis"); };
+  $("tch-renoter").onclick = function(){ if (mode === "avis"){ etape("brouillon"); return; } history.replaceState(null, "", "#avis"); dernierEtat = "#avis"; preparerAvis("avis"); };
   function envoyer(d, attendre){
     d.action = "avis"; d.source = "hub"; var corps = new URLSearchParams(d);
     if (!attendre){ try { if (navigator.sendBeacon && navigator.sendBeacon(API_AVIS, corps)) return; } catch(_){} try { fetch(API_AVIS, {method:"POST", body:corps, keepalive:true}); } catch(_){} return; }
@@ -525,21 +549,118 @@
     var b = el("button"); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>'; b.type = "button"; b.setAttribute("aria-label", n + " étoile" + (n > 1 ? "s" : ""));
     b.onclick = function(){
       note = n; peindre(n); $("tch-legende").textContent = LEGENDES[n];
-      setTimeout(function(){
-        if (n >= SEUIL_PUBLIC){
-          var google = !AVIS_TRIPADVISOR || Math.random() < PART_GOOGLE, url = google ? AVIS_GOOGLE : AVIS_TRIPADVISOR;
-          $("tch-lien-public").href = url; $("tch-site").textContent = google ? "Google" : "Tripadvisor";
-          envoyer({note:n, destination: google ? "google" : "tripadvisor"}, false); etape("public");
-        } else {
-          $("tch-prive-titre").textContent = "Désolé, ça aurait dû être mieux.";
-          $("tch-prive-txt").textContent = "Dites-nous ce qui n'a pas été. Ce message n'est pas publié : c'est le chef qui le lit.";
-          $("tch-renoter").textContent = "Changer ma note"; etape("prive");
-          setTimeout(function(){ try { $("tch-message").focus({preventScroll:true}); } catch(_){} }, 300);
-        }
-      }, 350);
+      setTimeout(function(){ pas = 0; poser(); }, 350);
     };
     $("tch-etoiles").appendChild(b);
   });
+
+  // ---------- Aide à la rédaction : 5 questions, puis un brouillon que le client relit et modifie.
+  // Règle : on met en forme CE QUE LE CLIENT A RÉPONDU, en bien comme en moins bien. Aucun compliment ni mot-clé ajouté.
+  var rep = {quoi:"", pris:[], gout:"", accueil:"", attente:"", detail:""}, pas = 0, tour = Math.floor(Math.random() * 3), brouillonAuto = "";
+  var MOTIFS = [["midi", "Le repas du midi"], ["burger", "Un burger"], ["cafe", "Un verre, un café"], ["groupe", "Un repas de groupe"]];
+  var REPAS = [["Buffet d'entrées", "le buffet d'entrées"], ["Plat du jour", "le plat du jour"], ["Buffet de desserts", "le buffet de desserts"], ["Burger", "un burger"]];
+  var PRIS = {midi: REPAS, groupe: REPAS, cafe: [["Boisson chaude", "une boisson chaude"], ["Boisson fraîche", "une boisson fraîche"], ["Bière", "une bière"], ["Cidre", "un cidre"], ["Vin", "un verre de vin"], ["Cocktail", "un cocktail"], ["Dessert ou glace", "un dessert"]]};
+  var NIVEAUX = [["tb", "Très bon"], ["b", "Bon"], ["m", "Moyen"], ["d", "Décevant"]];
+  var ATTENTES = [["r", "Rapide"], ["c", "Correcte"], ["l", "Longue"]];
+  function avecArticle(n){ return /^(le |la |les |l')/i.test(n) ? n.charAt(0).toLowerCase() + n.slice(1) : (/^[aeiouyh]/i.test(sansAccent(n)) ? "l'" : "le ") + n; }
+  function burgersCarte(){ return donnees ? groupesDe(["BURGERS", ""]).map(function(g){ return [g.nom, avecArticle(g.nom)]; }) : []; }
+  function choixPris(){ return rep.quoi === "burger" ? burgersCarte() : PRIS[rep.quoi] || []; }
+  function puces(box, liste, estPris, touche){
+    var z = el("div", "puces");
+    liste.forEach(function(c){ var b = el("button", "puce", c[1]); b.type = "button"; b.setAttribute("aria-pressed", estPris(c[0]) ? "true" : "false");
+      b.onclick = function(){ touche(c[0]); Array.prototype.forEach.call(z.children, function(x, i){ x.setAttribute("aria-pressed", estPris(liste[i][0]) ? "true" : "false"); }); }; z.appendChild(b); });
+    box.appendChild(z);
+  }
+  function avancer(){ if (pas === 0 && !rep.quoi) pas = 1; pas++; if (pas === 1 && rep.quoi !== "burger" && !choixPris().length) pas++; if (pas > 4) montrerBrouillon(); else poser(); }
+  function reculer(){ pas--; if (pas === 1 && !choixPris().length) pas--; if (pas < 0){ pas = 0; etape("note"); } else poser(); }
+  function bientot(){ var p = pas; setTimeout(function(){ if (pas === p) avancer(); }, 220); }
+  function poser(){
+    var q = $("tch-question"), rempli = false; q.innerHTML = "";
+    q.appendChild(el("p", "q-pas", "Question " + (pas + 1) + " sur 5"));
+    function titre(t, s){ q.appendChild(el("h2", null, t)); if (s) q.appendChild(el("p", "txt", s)); }
+    function un(champ){ return [function(k){ return rep[champ] === k; }, function(k){ rep[champ] = k; }]; }
+    if (pas === 0){
+      titre("Vous êtes venu pour…"); rempli = !!rep.quoi;
+      puces(q, MOTIFS, un("quoi")[0], function(k){ if (rep.quoi !== k) rep.pris = []; rep.quoi = k; if (k === "burger") chargerCarte(); bientot(); });
+    } else if (pas === 1){
+      var liste = choixPris();
+      titre("Vous avez pris quoi ?", liste.length ? "Plusieurs choix possibles." : "Un instant, on sort la carte…"); rempli = true;
+      if (!liste.length){ var att = chargement || Promise.resolve(); att.then(function(){ if (pas === 1 && $("tch-question").contains(marque)){ if (choixPris().length) poser(); else avancer(); } }); var marque = el("span"); q.appendChild(marque); }
+      puces(q, liste.map(function(c){ return [c[1], c[0]]; }), function(k){ return rep.pris.indexOf(k) >= 0; }, function(k){ var i = rep.pris.indexOf(k); if (i >= 0) rep.pris.splice(i, 1); else rep.pris.push(k); });
+    } else if (pas === 2){
+      titre(rep.quoi === "cafe" ? "C'était comment ?" : "Et dans l'assiette ?"); rempli = !!rep.gout;
+      puces(q, NIVEAUX, un("gout")[0], function(k){ rep.gout = k; bientot(); });
+    } else if (pas === 3){
+      titre("L'accueil et l'attente ?"); rempli = true;
+      q.appendChild(el("p", "q-sous", "L'accueil")); puces(q, NIVEAUX, un("accueil")[0], un("accueil")[1]);
+      q.appendChild(el("p", "q-sous", "L'attente")); puces(q, ATTENTES, un("attente")[0], un("attente")[1]);
+    } else {
+      titre("Un détail à raconter ?", "En bien ou en moins bien, comme vous le diriez à un ami."); rempli = true;
+      var t = el("textarea"); t.maxLength = 800; t.placeholder = "Écrivez ou dictez quelques mots…"; t.setAttribute("aria-label", "Un détail à raconter"); t.value = rep.detail; t.oninput = function(){ rep.detail = t.value; }; q.appendChild(t);
+    }
+    if (rempli){ var s = el("button", "action", pas === 4 ? "Voir mon avis" : "Continuer"); s.type = "button"; s.onclick = avancer; q.appendChild(s); }
+    var l = el("div", "q-liens");
+    [["Retour", reculer], pas < 4 && !rempli ? ["Passer", avancer] : null, pas === 0 ? ["J'écris moi-même", function(){ rep = {quoi:"", pris:[], gout:"", accueil:"", attente:"", detail:""}; montrerBrouillon(); }] : null].forEach(function(x){ if (!x) return; var b = el("button", "lien", x[0]); b.type = "button"; b.onclick = x[1]; l.appendChild(b); });
+    q.appendChild(l); etape("question");
+  }
+  function maj(t){ return t.charAt(0).toUpperCase() + t.slice(1); }
+  function rediger(){
+    var v = tour % 3, ph = [], L = rep.pris.length > 1 ? rep.pris.slice(0, -1).join(", ") + " et " + rep.pris[rep.pris.length - 1] : rep.pris[0] || "";
+    var debut = {
+      midi: L ? ["J'ai mangé ici un midi : " + L + ".", "Repas du midi, avec " + L + ".", "Un midi, j'ai pris " + L + "."] : ["J'ai mangé ici un midi.", "Repas du midi.", "J'y ai déjeuné un midi."],
+      burger: L ? ["J'ai pris " + L + ".", "Au menu : " + L + ".", "J'ai mangé " + L + "."] : ["J'ai mangé un burger ici.", "J'ai pris un burger.", "Au menu : un burger."],
+      cafe: L ? ["J'ai pris " + L + " au café.", "Pause au café : " + L + ".", "Passage au café pour " + L + "."] : ["Pause au café.", "Passage au café.", "J'ai fait une pause au café."],
+      groupe: L ? ["On a mangé en groupe : " + L + ".", "Repas de groupe, avec " + L + ".", "En groupe, on a pris " + L + "."] : ["On a mangé en groupe.", "Repas de groupe.", "On y a mangé en groupe."]
+    }[rep.quoi];
+    if (debut) ph.push(debut[v]);
+    var g = {tb:"très bon", b:"bon", m:"moyen", d:"décevant"}[rep.gout];
+    if (g) ph.push(["C'était " + g + ".", "J'ai trouvé ça " + g + ".", maj(g) + "."][v]);
+    var a = {tb:"très bon", b:"bon", m:"moyen", d:"décevant"}[rep.accueil], w = {r:"service rapide", c:"attente correcte", l:"attente longue"}[rep.attente];
+    var A = a ? (/bon$/.test(a) ? a + " accueil" : "accueil " + a) : "", W = w ? (w.charAt(0) === "s" ? "le " : "l'") + w : "";
+    var lien = a && w && (/bon$/.test(a) !== (rep.attente !== "l")) ? ", mais " : " et ";
+    if (a && w) ph.push([maj(A) + lien + w + ".", "L'accueil était " + a + lien + W + ".", maj(w) + lien + A + "."][v]);
+    else if (a) ph.push([maj(A) + ".", "L'accueil était " + a + ".", "Côté accueil : " + a + "."][v]);
+    else if (w) ph.push(maj(w) + ".");
+    var d = rep.detail.trim(); if (d) ph.push(maj(d) + (/[.!?…)]$/.test(d) ? "" : /[a-z0-9À-ÿ"»]$/i.test(d) ? "." : ""));
+    return ph.join(" ");
+  }
+  function montrerBrouillon(){
+    brouillonAuto = rediger(); var aide = !!brouillonAuto;
+    $("tch-brouillon").value = brouillonAuto;
+    $("tch-br-titre").textContent = aide ? "Voilà votre avis" : "À vous d'écrire";
+    $("tch-br-txt").textContent = (note <= SEUIL_CHEF ? "Désolé si tout n'était pas parfait. " : "") + (aide ? "On a juste mis vos réponses en phrases. Relisez et changez ce que vous voulez." : "Quelques mots suffisent.");
+    $("tch-br-conseil").style.display = aide && !rep.detail.trim() ? "" : "none";
+    $("tch-autre").style.display = aide && (rep.quoi || rep.gout || rep.accueil) ? "" : "none";
+    var bas = note <= SEUIL_CHEF;
+    $("tch-duo").classList.toggle("chef-dabord", bas);
+    $("tch-dire-chef").classList.toggle("second", !bas); $("tch-lien-public").classList.toggle("second", bas);
+    $("tch-lien-public").href = AVIS_GOOGLE; $("tch-lien-trip").href = AVIS_TRIPADVISOR;
+    etape("brouillon");
+  }
+  $("tch-brouillon").addEventListener("input", function(){ $("tch-autre").style.display = "none"; });
+  $("tch-autre").onclick = function(){ tour++; $("tch-brouillon").value = brouillonAuto = rediger(); };
+  $("tch-br-retour").onclick = function(){ pas = rep.quoi || rep.gout || rep.accueil || rep.attente || rep.detail ? 4 : 0; poser(); };
+  function copier(texte){
+    function secours(){ try { var t = $("tch-brouillon"); t.focus({preventScroll:true}); t.setSelectionRange(0, t.value.length); var ok = document.execCommand("copy"); t.blur(); return ok; } catch(_){ return false; } }
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(texte).then(function(){ return true; }, function(){ return secours(); });
+    return Promise.resolve(secours());
+  }
+  function publier(site){
+    var texte = $("tch-brouillon").value.trim(), nom = site === "google" ? "Google" : "Tripadvisor";
+    envoyer({note:note, destination:site}, false);
+    $("tch-recopier").style.display = texte ? "" : "none"; $("tch-recopier").textContent = "Copier mon texte";
+    $("tch-pub-txt").textContent = nom + " s'ouvre dans un autre onglet.";
+    if (texte) copier(texte).then(function(ok){ $("tch-pub-txt").textContent = ok ? "Votre texte est copié. Sur " + nom + ", appuyez longtemps dans la zone de texte, puis « Coller »." : nom + " s'ouvre dans un autre onglet. Copiez votre texte ici, puis collez-le là-bas."; });
+    setTimeout(function(){ etape("publie"); }, 500);
+  }
+  $("tch-lien-public").addEventListener("click", function(){ publier("google"); });
+  $("tch-lien-trip").addEventListener("click", function(){ publier("tripadvisor"); });
+  $("tch-recopier").onclick = function(){ var b = this; etape("brouillon"); copier($("tch-brouillon").value.trim()).then(function(ok){ etape("publie"); b.textContent = ok ? "Copié !" : "Copie impossible"; }); };
+  $("tch-dire-chef").onclick = function(){
+    $("tch-prive-titre").textContent = "Dites-le au chef";
+    $("tch-prive-txt").textContent = "Ce message n'est pas publié : c'est le chef qui le lit. Vous pouvez encore le changer.";
+    $("tch-message").value = $("tch-brouillon").value; $("tch-renoter").textContent = "Retour à mon avis"; etape("prive");
+  };
   $("tch-rappel").onchange = function(){ $("tch-contact-bloc").style.display = this.checked ? "block" : "none"; if (this.checked) setTimeout(function(){ try { $("tch-contact").focus(); } catch(_){} }, 50); };
   ["tch-message","tch-contact"].forEach(function(id){ $(id).addEventListener("input", function(){ $("tch-erreur").textContent = ""; }); });
   $("tch-envoyer").onclick = function(){
