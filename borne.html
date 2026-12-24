@@ -16,12 +16,11 @@
   #tc-app .retour,#tc-app .puce{flex:0 0 auto;min-width:44px;height:40px;border:none;border-radius:10px;cursor:pointer;background:transparent;color:#F5F0E6;
     font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 8px;text-decoration:none}
   #tc-app .retour{font-size:26px;line-height:1}
-  #tc-app .retour.cache{visibility:hidden}
+  #tc-app .retour .mot{font-size:14px;line-height:1}
   #tc-app .puce{background:#2F4F3F;border:1px solid #B8860B;max-width:46vw;padding:0 8px 0 4px}
   #tc-app .puce span.nom{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #tc-app .vue{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
     padding-bottom:calc(env(safe-area-inset-bottom) + 16px);background:radial-gradient(ellipse at top,#3a1219 0,#1c0a0e 70%)}
-  #tc-app.sans-barre .vue{padding-top:env(safe-area-inset-top)}
   #tc-borne .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .tca-avatar{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;flex:0 0 auto;border:2px solid #F2C14E;overflow:hidden}
   .tca-avatar svg{width:78%;height:78%}
@@ -168,7 +167,7 @@
 
 <div id="tc-app">
   <div class="barre" id="tca-barre">
-    <a class="retour cache" id="tca-retour" href="#" aria-label="Retour à la borne">‹</a>
+    <a class="retour" id="tca-retour" href="/hub" aria-label="Retour à l'accueil du Ty Caden">‹<span class="mot" id="tca-retour-mot">Accueil</span></a>
     <div class="titre" id="tca-titre">TY CADEN<small>borne d'arcade</small></div>
     <a class="puce" id="tca-puce" href="#compte"><span id="tca-puce-av"></span><span class="nom" id="tca-puce-nom">Connexion</span></a>
   </div>
@@ -450,6 +449,7 @@
     {id:"donjon", titre:"Le Donjon de Marquez", accroche:"Gwenn la plongeuse descend sous le moulin. L'aventure complète : 7 chapitres et un épilogue.", url:"/arcade-donjon-marquez", icone:"epee"},
     {id:"quiz", titre:"Le Quiz du Comptoir", accroche:"10 questions sur Caden : ses chapelles, son moulin, ses chouans et ses Crapados.", url:"/arcade-quiz-comptoir", svg:ICONE_QUIZ, sansScore:true}
   ];
+  var PAGE_HUB = "/hub"; // accueil du menu digital
   var PAGE_AVIS = "/hub?s=arcade#avis"; // les avis se donnent sur le hub (mêmes choix pour tout le monde)
 
   // ---------- Mise en place plein écran ----------
@@ -497,14 +497,16 @@
     $("tcb-profil").style.display = profil ? "block" : "none";
     $("tcb-panneau").style.display = special ? "none" : "block";
     $("tcb-heros-bloc").style.display = special ? "none" : "block";
-    $("tca-retour").classList.toggle("cache", !special);
+    // flèche en haut à gauche : profil -> borne, borne -> hub
+    $("tca-retour").href = special ? "#" : PAGE_HUB;
+    $("tca-retour").setAttribute("aria-label", special ? "Retour à la borne" : "Retour à l'accueil du Ty Caden");
+    $("tca-retour-mot").textContent = special ? "Borne" : "Accueil";
     // puce en haut à droite
     $("tca-puce-av").innerHTML = pret() ? avatarHTML(c.avatar, 30) : "";
     $("tca-puce-nom").textContent = pret() ? c.pseudo : (c ? "Pseudo" : "Connexion");
     $("tca-puce").href = "#profil";
     $("tca-puce").style.display = pret() ? "" : "none";
     $("tca-titre").style.visibility = special ? "visible" : "hidden";
-    var barre = special || pret(); $("tca-barre").style.display = barre ? "" : "none"; app.classList.toggle("sans-barre", !barre);
     $("tcb-c-titre").style.display = c ? "" : "none";
     var t = $("tca-titre"); t.innerHTML = ""; t.appendChild(document.createTextNode(profil ? "PROFIL" : "TY CADEN"));
     var sm = el("small", null, profil ? "carte de joueur" : "borne d'arcade"); t.appendChild(sm);
@@ -521,7 +523,7 @@
     if (h === "reglement"){ $("reglement").open = true; setTimeout(function(){ $("reglement").scrollIntoView({behavior:"smooth", block:"start"}); }, 60); }
   }
   window.addEventListener("hashchange", route);
-  $("tca-retour").onclick = function(e){ e.preventDefault(); location.hash = ""; };
+  $("tca-retour").onclick = function(e){ if (!vueProfil || !pret()) return; e.preventDefault(); location.hash = ""; };
 
   // ---------- Carte de joueur : création, connexion, mot de passe oublié ----------
   var QUESTIONS = ["Le prénom de ton premier animal ?", "Ta ville de naissance ?", "Le nom de ton école primaire ?",
