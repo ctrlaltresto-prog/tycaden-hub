@@ -87,6 +87,7 @@ html.qc-on .header-announcement-bar-wrapper{display:none !important}
 #qc .qc-dit{display:flex;align-items:flex-start;gap:12px;margin:12px 0 4px}
 
 /* Boutons */
+#qc .qc-defi{text-align:center;font:700 16px/1.35 system-ui,-apple-system,sans-serif;color:#2a2a2a;background:#f2c14e;border-radius:12px;padding:8px 12px;margin:10px 0 0}
 #qc .qc-btn{position:relative;display:flex;align-items:center;gap:12px;width:100%;margin:10px 0 0;padding:13px 14px;border:2px solid rgba(244,241,232,.75);border-radius:14px;
   background:rgba(255,255,255,.05);color:var(--craie);font:inherit;font-size:21px;line-height:1.2;text-align:left;cursor:pointer;
   transition:transform .12s,background .2s,border-color .2s,opacity .25s,box-shadow .2s;box-shadow:0 4px 0 rgba(0,0,0,.25)}
@@ -156,6 +157,61 @@ html.qc-on .header-announcement-bar-wrapper{display:none !important}
 @media (max-width:380px){#qc h1{font-size:32px}#qc .qc-question{font-size:22px}#qc .qc-btn{font-size:19px;padding:11px 12px}#qc .qc-grande{width:112px;height:112px}}
 @media (prefers-reduced-motion:reduce){#qc-app *,#qc-app *:before,#qc-app *:after{animation:none !important;transition:none !important}}
 </style>
+<!-- ===== DÉFI ENTRE POTES (bloc identique dans les 3 jeux) ===== -->
+<script>
+window.TCDefi = (function(){
+  var ACC = {}, NOM = /^[A-Za-z0-9À-ÖØ-öø-ÿ _.-]{1,16}$/;
+  function pseudo(){ try { var c = JSON.parse(localStorage.getItem("tycaden_compte") || "null"); return c && c.token && c.pseudo ? c.pseudo : ""; } catch(_){ return ""; } }
+  // Défi reçu : ?defi=1540&de=Lea56 (gardé le temps de la visite, même si on passe créer sa carte)
+  function recu(jeu){
+    if (jeu in ACC) return ACC[jeu];
+    var d = null, cle = "tycaden_defi_" + jeu;
+    try {
+      var q = new URLSearchParams(location.search), n = q.get("defi"), de = (q.get("de") || "").trim();
+      if (/^\d{1,6}$/.test(n || "") && +n > 0) { d = {score:+n, nom:NOM.test(de) ? de : "Un pote"}; sessionStorage.setItem(cle, JSON.stringify(d)); }
+      else d = JSON.parse(sessionStorage.getItem(cle) || "null");
+    } catch(_){}
+    return ACC[jeu] = d;
+  }
+  function invitation(jeu, unite){ var d = recu(jeu); return d ? "🥊 " + d.nom + " te défie : " + d.score + unite + " à battre !" : ""; }
+  function resultat(jeu, score, unite){
+    var d = recu(jeu); if (!d) return "";
+    if (score > d.score) return "🥊 Défi gagné ! Tu bats " + d.nom + " (" + d.score + unite + ").";
+    if (score === d.score) return "🥊 Égalité avec " + d.nom + ". La revanche ?";
+    return "🥊 " + d.nom + " garde l'avantage avec " + d.score + unite + ".";
+  }
+  // o = {page, score, texte}
+  function lancer(o){
+    var p = pseudo(), url = "https://tycaden.fr" + o.page + "?defi=" + o.score + (p ? "&de=" + encodeURIComponent(p) : "");
+    if (navigator.share && /Android|iPhone|iPad|iPod/.test(navigator.userAgent)){
+      navigator.share({text:o.texte, url:url}).catch(function(e){ if (!e || e.name !== "AbortError") panneau(o.texte, url); });
+    } else panneau(o.texte, url);
+  }
+  function panneau(texte, url){
+    var tout = texte + " " + url, v = document.createElement("div");
+    v.id = "tc-defi"; v.setAttribute("role", "dialog"); v.setAttribute("aria-label", "Défier un pote");
+    v.style.cssText = "position:fixed;inset:0;z-index:2147483600;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;font-family:system-ui,-apple-system,sans-serif";
+    var b = document.createElement("div");
+    b.style.cssText = "width:100%;max-width:480px;background:#F5F0E6;color:#2F4F3F;border-radius:18px 18px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom) + 18px);text-align:center;box-sizing:border-box";
+    var t = document.createElement("p"); t.textContent = "Défie un pote"; t.style.cssText = "margin:0 0 6px;font-size:19px;font-weight:700;color:#6B1F2A"; b.appendChild(t);
+    var m = document.createElement("p"); m.textContent = texte; m.style.cssText = "margin:0 0 12px;font-size:15px;line-height:1.4"; b.appendChild(m);
+    var S = "display:block;width:100%;box-sizing:border-box;margin:8px 0 0;padding:14px;border:0;border-radius:12px;font:700 16px system-ui,-apple-system,sans-serif;text-align:center;text-decoration:none;cursor:pointer;";
+    function lien(txt, href, css){ var a = document.createElement("a"); a.textContent = txt; a.href = href; a.style.cssText = S + css; b.appendChild(a); return a; }
+    var w = lien("WhatsApp", "https://wa.me/?text=" + encodeURIComponent(tout), "background:#1f7a4d;color:#fff"); w.target = "_blank"; w.rel = "noopener";
+    lien("SMS", "sms:?&body=" + encodeURIComponent(tout), "background:#6B1F2A;color:#fff");
+    var c = document.createElement("button"); c.type = "button"; c.textContent = "Copier le message"; c.style.cssText = S + "background:#fff;color:#2F4F3F;border:2px solid #B8860B"; b.appendChild(c);
+    c.onclick = function(){
+      function ok(){ c.textContent = "Copié ✓"; }
+      function secours(){ var z = document.createElement("textarea"); z.value = tout; b.appendChild(z); z.select(); try { if (document.execCommand("copy")) ok(); } catch(_){} z.remove(); }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(tout).then(ok, secours); else secours();
+    };
+    var f = document.createElement("button"); f.type = "button"; f.textContent = "Fermer"; f.style.cssText = S + "background:transparent;color:#4a5a50"; b.appendChild(f);
+    f.onclick = function(){ v.remove(); }; v.onclick = function(e){ if (e.target === v) v.remove(); };
+    v.appendChild(b); document.body.appendChild(v);
+  }
+  return {recu:recu, invitation:invitation, resultat:resultat, lancer:lancer};
+})();
+</script>
 <script>
 (function(){
 // Banque de questions du Quiz du Comptoir — Ty Caden
@@ -627,7 +683,7 @@ function titreVague(t){ var l = 0; return t.split("").map(function(c){ return c 
 function accueil(){
   afficher(
     '<h1>'+titreVague("Le Quiz\ndu Comptoir")+'</h1>'+
-    '<p class="qc-sous">Caden, ses pierres, ses fêtes et ses lutins</p>'+
+    (TCDefi.recu("quiz") ? '<p class="qc-defi">'+esc(TCDefi.invitation("quiz", "/10"))+'</p>' : '<p class="qc-sous">Caden, ses pierres, ses fêtes et ses lutins</p>')+
     '<div class="qc-trait"></div>'+
     crapado("content", "qc-grande")+
     '<div class="qc-bulle haut" id="qc-b"></div>'+
@@ -745,9 +801,11 @@ function fin(){
     '<div class="qc-tampon" style="color:'+v.couleur+'">'+esc(v.titre)+'</div>'+
     '<div class="qc-bulle haut" id="qc-b"></div>'+
     (partie.serieMax >= 3 ? '<p class="qc-petit">🔥 Meilleure série : '+partie.serieMax+' bonnes réponses d\'affilée</p>' : '')+
+    (TCDefi.recu("quiz") ? '<p class="qc-defi">'+esc(TCDefi.resultat("quiz", b, "/10"))+'</p>' : '')+
     '<p class="qc-petit">Rien n\'est enregistré : c\'est juste pour le plaisir.</p>'+
     '<div class="qc-pied">'+
       '<button class="qc-btn qc-plein" data-a="rejouer">Nouvelles questions</button>'+
+      (b > 0 ? '<button class="qc-btn qc-discret" data-a="defier">🥊 Défie un pote</button>' : '')+
       '<button class="qc-btn qc-discret" data-a="themes">Changer de thème</button>'+
       '<button class="qc-lien" data-a="recap">Revoir mes réponses</button>'+
       '<div id="qc-recap" class="qc-recap"></div>'+
@@ -788,6 +846,10 @@ ecran.addEventListener('click', function(e){
   else if(a==="suivante") suivante();
   else if(a==="joker") joker();
   else if(a==="recap") recap();
+  else if(a==="defier"){
+    var tb = partie.bons, tv = R.verdict.filter(function(x){ return tb <= x.max; })[0];
+    TCDefi.lancer({page:"/arcade-quiz-comptoir", score:tb, texte:"🍄 J'ai eu " + tb + "/" + partie.liste.length + " au Quiz du Comptoir du Ty Caden. Verdict : « " + tv.titre + " ». Et toi, tu connais Caden ?"});
+  }
   else if(a==="rejouer") demarrer(partie ? partie.theme : "tout");
   else demarrer(a);
 });

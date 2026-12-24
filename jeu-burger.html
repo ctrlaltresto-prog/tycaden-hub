@@ -44,7 +44,7 @@
     #tc-jeu .voile{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
       background:rgba(27,42,35,.82);border-radius:10px;color:var(--creme);line-height:1.3;padding:16px}
     #tc-jeu .voile .gros{font-family:"Cinzel",serif;font-size:26px;font-weight:700;color:#F2C14E;margin:0 0 8px}
-    #tc-jeu .voile p{font-size:18px;margin:0 0 14px}
+    #tc-jeu .voile p{white-space:pre-line;font-size:18px;margin:0 0 14px}
     #tc-jeu .bouton{display:inline-block;padding:13px 26px;font-family:"Cinzel",serif;font-size:19px;font-weight:700;
       color:var(--creme);background:var(--bx);border:none;border-radius:10px;cursor:pointer;letter-spacing:1px}
     #tc-jeu .bouton.vert{background:var(--vert)}
@@ -98,6 +98,9 @@
     #tc-jeu .pouvoirs{position:absolute;left:0;right:0;bottom:-12px;display:flex;gap:5px;justify-content:center;pointer-events:none;
       font:700 13px/20px system-ui,-apple-system,sans-serif;color:var(--bx)}
     #tc-jeu .pouvoirs span{background:#fff;border:1px solid var(--or);border-radius:12px;padding:0 7px;white-space:nowrap}
+    #tc-jeu .voile p.defi{font:700 15px/1.35 system-ui,-apple-system,sans-serif;color:#121c17;background:#F2C14E;border-radius:10px;padding:7px 12px;margin:0 0 10px}
+    #tc-jeu .bouton.defier{background:transparent;color:var(--bx);border:2px solid var(--bx)}
+    #tc-jeu .voile .bouton.defier{color:#F2C14E;border-color:#F2C14E;margin-top:10px;font-size:16px;padding:9px 20px}
     #tc-jeu .regles{text-align:left;margin:0 0 12px;padding:0;list-style:none}
     #tc-jeu .regles li{display:block;border:none;padding:3px 0;font-size:16px;line-height:1.25;color:var(--creme)}
     #tc-jeu .regles li::before{content:none}
@@ -109,6 +112,7 @@
     <canvas id="tcj-canvas" aria-label="Jeu Burger contre mouettes"></canvas>
     <div class="voile" id="tcj-voile">
       <div class="gros">Prêt&nbsp;?</div>
+      <p class="defi" id="tcj-defi" style="display:none"></p>
       <ul class="regles">
         <li>🍔 Ton burger avance tout seul&nbsp;: tu choisis juste où il tourne.</li>
         <li>🥐 Le kouign-amann fait fuir les mouettes&nbsp;: croque-les&nbsp;!</li>
@@ -138,6 +142,7 @@
     <div class="actions">
       <button class="bouton" id="tcj-reessayer" type="button" style="display:none">Réessayer l'envoi</button>
       <button class="bouton vert" id="tcj-rejouer" type="button">Rejouer</button>
+      <button class="bouton defier" id="tcj-defier" type="button">🥊 Défie un pote</button>
     </div>
   </div>
 
@@ -150,6 +155,61 @@
   <p class="mention">Jeu gratuit, sans obligation d'achat. Ton meilleur score du mois s'enregistre tout seul sur ta carte de joueur.</p>
   <p class="mention"><a href="/arcade" id="tcj-lien-reglement" style="color:var(--bx);font-weight:700">Règlement complet sur la borne d'arcade</a></p>
 
+<!-- ===== DÉFI ENTRE POTES (bloc identique dans les 3 jeux) ===== -->
+<script>
+window.TCDefi = (function(){
+  var ACC = {}, NOM = /^[A-Za-z0-9À-ÖØ-öø-ÿ _.-]{1,16}$/;
+  function pseudo(){ try { var c = JSON.parse(localStorage.getItem("tycaden_compte") || "null"); return c && c.token && c.pseudo ? c.pseudo : ""; } catch(_){ return ""; } }
+  // Défi reçu : ?defi=1540&de=Lea56 (gardé le temps de la visite, même si on passe créer sa carte)
+  function recu(jeu){
+    if (jeu in ACC) return ACC[jeu];
+    var d = null, cle = "tycaden_defi_" + jeu;
+    try {
+      var q = new URLSearchParams(location.search), n = q.get("defi"), de = (q.get("de") || "").trim();
+      if (/^\d{1,6}$/.test(n || "") && +n > 0) { d = {score:+n, nom:NOM.test(de) ? de : "Un pote"}; sessionStorage.setItem(cle, JSON.stringify(d)); }
+      else d = JSON.parse(sessionStorage.getItem(cle) || "null");
+    } catch(_){}
+    return ACC[jeu] = d;
+  }
+  function invitation(jeu, unite){ var d = recu(jeu); return d ? "🥊 " + d.nom + " te défie : " + d.score + unite + " à battre !" : ""; }
+  function resultat(jeu, score, unite){
+    var d = recu(jeu); if (!d) return "";
+    if (score > d.score) return "🥊 Défi gagné ! Tu bats " + d.nom + " (" + d.score + unite + ").";
+    if (score === d.score) return "🥊 Égalité avec " + d.nom + ". La revanche ?";
+    return "🥊 " + d.nom + " garde l'avantage avec " + d.score + unite + ".";
+  }
+  // o = {page, score, texte}
+  function lancer(o){
+    var p = pseudo(), url = "https://tycaden.fr" + o.page + "?defi=" + o.score + (p ? "&de=" + encodeURIComponent(p) : "");
+    if (navigator.share && /Android|iPhone|iPad|iPod/.test(navigator.userAgent)){
+      navigator.share({text:o.texte, url:url}).catch(function(e){ if (!e || e.name !== "AbortError") panneau(o.texte, url); });
+    } else panneau(o.texte, url);
+  }
+  function panneau(texte, url){
+    var tout = texte + " " + url, v = document.createElement("div");
+    v.id = "tc-defi"; v.setAttribute("role", "dialog"); v.setAttribute("aria-label", "Défier un pote");
+    v.style.cssText = "position:fixed;inset:0;z-index:2147483600;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;font-family:system-ui,-apple-system,sans-serif";
+    var b = document.createElement("div");
+    b.style.cssText = "width:100%;max-width:480px;background:#F5F0E6;color:#2F4F3F;border-radius:18px 18px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom) + 18px);text-align:center;box-sizing:border-box";
+    var t = document.createElement("p"); t.textContent = "Défie un pote"; t.style.cssText = "margin:0 0 6px;font-size:19px;font-weight:700;color:#6B1F2A"; b.appendChild(t);
+    var m = document.createElement("p"); m.textContent = texte; m.style.cssText = "margin:0 0 12px;font-size:15px;line-height:1.4"; b.appendChild(m);
+    var S = "display:block;width:100%;box-sizing:border-box;margin:8px 0 0;padding:14px;border:0;border-radius:12px;font:700 16px system-ui,-apple-system,sans-serif;text-align:center;text-decoration:none;cursor:pointer;";
+    function lien(txt, href, css){ var a = document.createElement("a"); a.textContent = txt; a.href = href; a.style.cssText = S + css; b.appendChild(a); return a; }
+    var w = lien("WhatsApp", "https://wa.me/?text=" + encodeURIComponent(tout), "background:#1f7a4d;color:#fff"); w.target = "_blank"; w.rel = "noopener";
+    lien("SMS", "sms:?&body=" + encodeURIComponent(tout), "background:#6B1F2A;color:#fff");
+    var c = document.createElement("button"); c.type = "button"; c.textContent = "Copier le message"; c.style.cssText = S + "background:#fff;color:#2F4F3F;border:2px solid #B8860B"; b.appendChild(c);
+    c.onclick = function(){
+      function ok(){ c.textContent = "Copié ✓"; }
+      function secours(){ var z = document.createElement("textarea"); z.value = tout; b.appendChild(z); z.select(); try { if (document.execCommand("copy")) ok(); } catch(_){} z.remove(); }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(tout).then(ok, secours); else secours();
+    };
+    var f = document.createElement("button"); f.type = "button"; f.textContent = "Fermer"; f.style.cssText = S + "background:transparent;color:#4a5a50"; b.appendChild(f);
+    f.onclick = function(){ v.remove(); }; v.onclick = function(e){ if (e.target === v) v.remove(); };
+    v.appendChild(b); document.body.appendChild(v);
+  }
+  return {recu:recu, invitation:invitation, resultat:resultat, lancer:lancer};
+})();
+</script>
   <script>
   (function(){
   // ===================== COMMUN BORNE + JEUX (avatars, compte, succès) =====================
@@ -1006,6 +1066,11 @@
       voile.style.display = "flex";
     }
 
+    // Défi entre potes
+    function defier(){ TCDefi.lancer({page:"/arcade-burger-mouettes", score:scoreFinal, texte:"🍔 J'ai fait " + scoreFinal + " points à Burger contre mouettes, le jeu du Ty Caden. Tu fais mieux ?"}); }
+    document.getElementById("tcj-defier").onclick = defier;
+    (function(){ var t = TCDefi.invitation(JEU, " points"), z = document.getElementById("tcj-defi"); if (t){ z.textContent = t; z.style.display = "block"; } })();
+
     // Partie d'essai : une seule sans carte, le score attend sur le téléphone jusqu'à la création de la carte
     var CLE_ESSAI = "tycaden_essai", CLE_ESSAI_FAIT = "tycaden_essai_burger";
     function peutEssayer(){ try { return !compte() && localStorage.getItem(CLE_ESSAI_FAIT) !== "1"; } catch(_){ return !compte(); } }
@@ -1014,7 +1079,10 @@
         localStorage.setItem(CLE_ESSAI_FAIT, "1");
         if (scoreFinal > 0) localStorage.setItem(CLE_ESSAI, JSON.stringify({jeu:JEU, score:scoreFinal, duree:dureePartie, niveau:niveauFinal, combo:comboFinal, ts:Date.now()}));
       } catch(_){}
-      voile.innerHTML = "<div class='gros'>" + scoreFinal + " points !</div><p>Ta partie d'essai est finie. Crée ta carte pour enregistrer ce score, entrer au classement et rejouer.</p><a class='bouton' href='" + URL_BORNE + "#compte'>Garder mon score</a>";
+      voile.innerHTML = "<div class='gros'>" + scoreFinal + " points !</div><p>Ta partie d'essai est finie. Crée ta carte pour enregistrer ce score, entrer au classement et rejouer.</p><a class='bouton' href='" + URL_BORNE + "#compte'>Garder mon score</a><button class='bouton defier' type='button'>🥊 Défie un pote</button>";
+      voile.querySelector(".defier").onclick = defier;
+      var res = TCDefi.resultat(JEU, scoreFinal, " points");
+      if (res){ var z = document.createElement("p"); z.className = "defi"; z.textContent = res; voile.insertBefore(z, voile.children[1]); }
       voile.style.display = "flex";
     }
 
@@ -1044,9 +1112,10 @@
       etat = "fin"; dureePartie = Math.round(tPartie); scoreFinal = score; niveauFinal = niveau; comboFinal = comboMax;
       document.getElementById("tcj-final").textContent = score;
       if (!compte() && dureePartie >= 10) return finEssai();
-      afficherVoile("Partie terminée", "Score : " + score + "  ·  Niveau " + niveau, "Rejouer", function(){ if (pret() || peutEssayer()) nouvellePartie(); else exigerCompte(); });
+      afficherVoile("Partie terminée", "Score : " + score + "  ·  Niveau " + niveau + (TCDefi.recu(JEU) ? "\n" + TCDefi.resultat(JEU, score, " points") : ""), "Rejouer", function(){ if (pret() || peutEssayer()) nouvellePartie(); else exigerCompte(); });
       var fin = document.getElementById("tcj-fin"); fin.style.display = "block";
       document.getElementById("tcj-reessayer").style.display = "none";
+      document.getElementById("tcj-defier").style.display = score > 0 ? "" : "none";
       document.getElementById("tcj-succes").style.display = "none";
       if (dureePartie < 10) montrerMsg("Partie trop courte pour le classement : rejoue !");
       else envoyerScore();
