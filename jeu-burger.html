@@ -1006,21 +1006,34 @@
       voile.style.display = "flex";
     }
 
+    // Partie d'essai : une seule sans carte, le score attend sur le téléphone jusqu'à la création de la carte
+    var CLE_ESSAI = "tycaden_essai", CLE_ESSAI_FAIT = "tycaden_essai_burger";
+    function peutEssayer(){ try { return !compte() && localStorage.getItem(CLE_ESSAI_FAIT) !== "1"; } catch(_){ return !compte(); } }
+    function finEssai(){
+      try {
+        localStorage.setItem(CLE_ESSAI_FAIT, "1");
+        if (scoreFinal > 0) localStorage.setItem(CLE_ESSAI, JSON.stringify({jeu:JEU, score:scoreFinal, duree:dureePartie, niveau:niveauFinal, combo:comboFinal, ts:Date.now()}));
+      } catch(_){}
+      voile.innerHTML = "<div class='gros'>" + scoreFinal + " points !</div><p>Ta partie d'essai est finie. Crée ta carte pour enregistrer ce score, entrer au classement et rejouer.</p><a class='bouton' href='" + URL_BORNE + "#compte'>Garder mon score</a>";
+      voile.style.display = "flex";
+    }
+
     function exigerCompte(){
       var c = compte();
       voile.innerHTML = c ? "<div class='gros'>Presque prêt</div><p>Choisis ton pseudo et ton avatar sur la borne, puis reviens jouer.</p><a class='bouton' href='" + URL_BORNE + "#compte'>Choisir mon pseudo</a>"
-                          : "<div class='gros'>Carte de joueur</div><p>Pour jouer et entrer au classement, crée ta carte de joueur sur la borne (30 secondes).</p><a class='bouton' href='" + URL_BORNE + "#compte'>Créer ma carte</a>";
+                          : "<div class='gros'>Carte de joueur</div><p>Tu as fait ta partie d'essai. Crée ta carte pour rejouer et entrer au classement : e-mail, pseudo, mot de passe, c'est tout.</p><a class='bouton' href='" + URL_BORNE + "#compte'>Créer ma carte</a>";
       voile.style.display = "flex";
     }
     function afficherJoueur(){
       var c = compte(), ok = pret();
       document.getElementById("tca-puce-av").innerHTML = ok ? avatarHTML(c.avatar, 30) : "";
-      document.getElementById("tca-puce-nom").textContent = ok ? c.pseudo : "Connexion";
+      document.getElementById("tca-puce-nom").textContent = ok ? c.pseudo : "Ma carte";
       document.getElementById("tca-puce").href = URL_BORNE + (ok ? "#profil" : "#compte");
     }
     afficherJoueur();
-    if (!pret()) exigerCompte();
+    if (!pret() && !peutEssayer()) exigerCompte();
     else document.getElementById("tcj-jouer").onclick = function(){ nouvellePartie(); lancer(); };
+    if (peutEssayer()){ document.getElementById("tcj-jouer").textContent = "Partie d'essai"; }
     document.getElementById("tcj-lien-reglement").href = URL_BORNE + "#reglement";
 
     // ---------- Fin de partie : envoi automatique du score ----------
@@ -1030,7 +1043,8 @@
     function finPartie(){
       etat = "fin"; dureePartie = Math.round(tPartie); scoreFinal = score; niveauFinal = niveau; comboFinal = comboMax;
       document.getElementById("tcj-final").textContent = score;
-      afficherVoile("Partie terminée", "Score : " + score + "  ·  Niveau " + niveau, "Rejouer", function(){ if (pret()) nouvellePartie(); else exigerCompte(); });
+      if (!compte() && dureePartie >= 10) return finEssai();
+      afficherVoile("Partie terminée", "Score : " + score + "  ·  Niveau " + niveau, "Rejouer", function(){ if (pret() || peutEssayer()) nouvellePartie(); else exigerCompte(); });
       var fin = document.getElementById("tcj-fin"); fin.style.display = "block";
       document.getElementById("tcj-reessayer").style.display = "none";
       document.getElementById("tcj-succes").style.display = "none";
@@ -1118,7 +1132,7 @@
     }).catch(function(){ document.getElementById("tcj-vide").textContent = "Classement indisponible pour le moment."; });
 
     document.getElementById("tcj-rejouer").onclick = function(){
-      if (!pret()) return exigerCompte();
+      if (!pret() && !peutEssayer()) return exigerCompte();
       nouvellePartie(); lancer();
       document.getElementById("tcj-ecran").scrollIntoView({behavior:"smooth", block:"center"});
     };
