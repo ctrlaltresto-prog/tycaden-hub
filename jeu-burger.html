@@ -53,7 +53,7 @@
       justify-content:center;margin:12px auto 4px;touch-action:none}
     #tc-jeu .croix button{border:none;border-radius:16px;background:var(--vert);color:var(--creme);font-size:30px;cursor:pointer;touch-action:none;
       box-shadow:0 5px 0 #1c3026;-webkit-user-select:none;user-select:none}
-    #tc-jeu .croix button.appui,#tc-jeu .croix button:active{background:var(--bx);transform:translateY(4px);box-shadow:0 1px 0 #3a0f17}
+    #tc-jeu .croix button.on,#tc-jeu .croix button:active{background:var(--bx);transform:translateY(4px);box-shadow:0 1px 0 #3a0f17}
     #tc-jeu .croix .h{grid-column:2;grid-row:1}
     #tc-jeu .croix .g{grid-column:1;grid-row:2}
     #tc-jeu .croix .d{grid-column:3;grid-row:2}
@@ -94,25 +94,37 @@
     @keyframes tcj-pop{0%{transform:scale(.8);opacity:0}70%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}
     #tc-jeu details{text-align:left;margin-top:10px;font-size:14px;line-height:1.4}
     #tc-jeu summary{cursor:pointer;font-weight:700;color:var(--bx)}
+    #tc-jeu .hud .son{border:none;background:transparent;font-size:20px;line-height:1;padding:0;width:44px;height:40px;margin:-8px -6px -8px 0;cursor:pointer;touch-action:manipulation}
+    #tc-jeu .pouvoirs{position:absolute;left:0;right:0;bottom:-12px;display:flex;gap:5px;justify-content:center;pointer-events:none;
+      font:700 13px/20px system-ui,-apple-system,sans-serif;color:var(--bx)}
+    #tc-jeu .pouvoirs span{background:#fff;border:1px solid var(--or);border-radius:12px;padding:0 7px;white-space:nowrap}
+    #tc-jeu .regles{text-align:left;margin:0 0 12px;padding:0;list-style:none}
+    #tc-jeu .regles li{display:block;border:none;padding:3px 0;font-size:16px;line-height:1.25;color:var(--creme)}
+    #tc-jeu .regles li::before{content:none}
   </style>
 
 
-  <div class="hud"><span>Score <span id="tcj-score">0</span></span><span>Niv. <span id="tcj-niveau">1</span></span><span id="tcj-vies"></span></div>
+  <div class="hud"><span>Score <span id="tcj-score">0</span></span><span>Niv. <span id="tcj-niveau">1</span></span><span id="tcj-vies"></span><button class="son" id="tcj-son" type="button" aria-label="Couper le son">🔊</button></div>
   <div class="ecran" id="tcj-ecran">
     <canvas id="tcj-canvas" aria-label="Jeu Burger contre mouettes"></canvas>
     <div class="voile" id="tcj-voile">
       <div class="gros">Prêt&nbsp;?</div>
-      <p>Le kouign-amann doré fait fuir les mouettes&nbsp;: croque-les pendant quelques secondes&nbsp;!</p>
+      <ul class="regles">
+        <li>🍔 Ton burger avance tout seul&nbsp;: tu choisis juste où il tourne.</li>
+        <li>🥐 Le kouign-amann fait fuir les mouettes&nbsp;: croque-les&nbsp;!</li>
+        <li>🌶️ ⭐ 🧊 🛎️ 🧲 De nouveaux bonus au fil des niveaux.</li>
+      </ul>
       <button class="bouton" id="tcj-jouer" type="button">Jouer</button>
     </div>
+    <div class="pouvoirs" id="tcj-pouvoirs"></div>
   </div>
-  <div class="croix" aria-label="Commandes">
+  <div class="croix" id="tcj-croix" aria-label="Commandes">
     <button class="h" data-dir="haut" type="button" aria-label="Haut">▲</button>
     <button class="g" data-dir="gauche" type="button" aria-label="Gauche">◀</button>
     <button class="b" data-dir="bas" type="button" aria-label="Bas">▼</button>
     <button class="d" data-dir="droite" type="button" aria-label="Droite">▶</button>
   </div>
-  <p class="aide">Glisse le doigt sur le jeu ou utilise les flèches.</p>
+  <p class="aide">Une flèche, ou un glissé sur le jeu, fait tourner le burger au prochain croisement.</p>
 
   <div class="bloc" id="tcj-fin" style="display:none">
     <h3>Partie terminée</h3>
@@ -245,26 +257,36 @@
     var W = 19, H = 19;
     var D = {haut:{x:0,y:-1,n:"haut"}, bas:{x:0,y:1,n:"bas"}, gauche:{x:-1,y:0,n:"gauche"}, droite:{x:1,y:0,n:"droite"}};
     var LISTE = [D.haut, D.gauche, D.bas, D.droite];
-    var C = {mur:"#6B1F2A", bord:"#B8860B", fond:"#1b2a23", frite:"#F2C14E", porte:"#F5F0E6"};
-    var COINS = [{x:17,y:1},{x:1,y:1},{x:1,y:17}];
+    var COINS = [{x:17,y:1},{x:1,y:1},{x:1,y:17},{x:17,y:17}];
+    var BANDEAUX = ["#E0453A", "#F28DB2", "#4CC3D9", "#F29B30"];
+    var REGAL_X = 9, REGAL_Y = 11;
+
+    // Un décor par niveau (les couleurs tournent)
+    var THEMES = [
+      {nom:"Place du Puits",     mur:"#6B1F2A", clair:"#93394a", bord:"#D4A23A", fond:"#1b2a23"},
+      {nom:"Marché de Caden",    mur:"#2F4F3F", clair:"#4a7a60", bord:"#F2C14E", fond:"#121c17"},
+      {nom:"Port de Vannes",     mur:"#1f3b5c", clair:"#335f8f", bord:"#9cc9ea", fond:"#0e1824"},
+      {nom:"Golfe du Morbihan",  mur:"#11605c", clair:"#1f8a84", bord:"#F5F0E6", fond:"#0a201f"},
+      {nom:"Tempête bretonne",   mur:"#3d2b55", clair:"#5d4482", bord:"#c9a0ff", fond:"#120e19"}
+    ];
+    // Le régal du niveau (apparaît 2 fois par niveau sous le nid)
+    var REGALS = [
+      {e:"🥞", n:"Crêpe", p:100}, {e:"🍎", n:"Pomme", p:300}, {e:"🦪", n:"Huître", p:500},
+      {e:"🍮", n:"Caramel", p:700}, {e:"🦀", n:"Tourteau", p:1000}, {e:"🦞", n:"Homard", p:2000}, {e:"🧈", n:"Beurre salé", p:3000}
+    ];
+    // Les bonus se débloquent au fil des niveaux
+    var POUVOIRS = {
+      piment:{e:"🌶️", txt:"Turbo !",          duree:6, niv:2},
+      etoile:{e:"⭐",  txt:"Points x2 !",      duree:8, niv:2},
+      glacon:{e:"🧊", txt:"Mouettes gelées !", duree:4, niv:3},
+      cloche:{e:"🛎️", txt:"Protégé !",        duree:0, niv:4},
+      aimant:{e:"🧲", txt:"Aimant à frites !", duree:7, niv:5}
+    };
+    var NOMS_COURTS = {piment:"turbo", etoile:"points x2", glacon:"gel", cloche:"protection", aimant:"aimant"};
 
     var cv = document.getElementById("tcj-canvas"), ctx = cv.getContext("2d");
     var voile = document.getElementById("tcj-voile");
-    var T = 20;
-
-    function taille(){
-      var larg = document.getElementById("tc-jeu").clientWidth - 10;
-      if (larg < 100) return;
-      var haut = (window.visualViewport ? window.visualViewport.height : window.innerHeight) - (window.innerHeight <= 700 ? 345 : 375);
-      var dispo = Math.min(larg, Math.max(260, haut), 440);
-      T = Math.max(14, Math.floor(dispo / W));
-      var dpr = window.devicePixelRatio || 1;
-      cv.style.width = (T * W) + "px"; cv.style.height = (T * H) + "px";
-      cv.width = Math.round(T * W * dpr); cv.height = Math.round(T * H * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      document.getElementById("tcj-ecran").style.width = (T * W) + "px";
-      dessiner();
-    }
+    var T = 20, DPR = 1, decor = null, spriteFrite = null;
 
     function cellule(x, y){ return (y < 0 || y >= H || x < 0 || x >= W) ? "#" : MAZE[y].charAt(x); }
     function libre(x, y, porte){
@@ -275,15 +297,155 @@
     }
     function oppose(a, b){ return a && b && a.x === -b.x && a.y === -b.y; }
 
+    // Distance de chaque case jusqu'au nid (pour le retour des mouettes croquées)
+    var DIST = (function(){
+      var d = [], y, x;
+      for (y = 0; y < H; y++){ d.push([]); for (x = 0; x < W; x++) d[y].push(-1); }
+      var file = [{x:9, y:9}]; d[9][9] = 0;
+      while (file.length){
+        var c = file.shift();
+        LISTE.forEach(function(k){
+          var nx = c.x + k.x, ny = c.y + k.y;
+          if (libre(nx, ny, true) && d[ny][nx] < 0){ d[ny][nx] = d[c.y][c.x] + 1; file.push({x:nx, y:ny}); }
+        });
+      }
+      return d;
+    })();
+
+    // ---------- Sons (synthé maison, aucun fichier à charger) ----------
+    var son = true, audio = null, alterne = false;
+    try { son = localStorage.getItem("tycaden_son") !== "0"; } catch(_){}
+    var boutonSon = document.getElementById("tcj-son");
+    function majSon(){ boutonSon.textContent = son ? "🔊" : "🔇"; boutonSon.setAttribute("aria-label", son ? "Couper le son" : "Remettre le son"); }
+    majSon();
+    boutonSon.onclick = function(){ son = !son; try { localStorage.setItem("tycaden_son", son ? "1" : "0"); } catch(_){} initAudio(); majSon(); };
+    function initAudio(){
+      try {
+        if (!audio){ var A = window.AudioContext || window.webkitAudioContext; if (A) audio = new A(); }
+        if (audio && audio.state === "suspended") audio.resume();
+      } catch(_){}
+    }
+    function bip(f, d, type, vol, f2, delai){
+      if (!son || !audio) return;
+      try {
+        var t = audio.currentTime + (delai || 0), o = audio.createOscillator(), g = audio.createGain();
+        o.type = type || "square"; o.frequency.setValueAtTime(f, t);
+        if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+        g.gain.setValueAtTime(vol || 0.04, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+        o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + d + 0.03);
+      } catch(_){}
+    }
+    function arpege(notes, pas, duree, type, vol){ notes.forEach(function(f, i){ bip(f, duree, type || "triangle", vol || 0.05, null, i * pas); }); }
+    var SONS = {
+      frite:   function(){ alterne = !alterne; bip(alterne ? 560 : 470, 0.05, "triangle", 0.03); },
+      kouign:  function(){ bip(260, 0.35, "sawtooth", 0.04, 900); },
+      mouette: function(){ bip(400, 0.12, "square", 0.04, 1200); bip(900, 0.14, "square", 0.03, 1800, 0.1); },
+      regal:   function(){ arpege([660, 880, 1100, 1320], 0.06, 0.1); },
+      pouvoir: function(){ arpege([523, 659, 784, 1046], 0.06, 0.12, "square", 0.035); },
+      sauve:   function(){ bip(1400, 0.35, "sine", 0.07, 500); },
+      mort:    function(){ bip(620, 1.0, "sawtooth", 0.05, 70); },
+      niveau:  function(){ arpege([523, 659, 784, 1046, 1318, 1568], 0.09, 0.16); },
+      vie:     function(){ arpege([784, 988, 1175, 1568], 0.08, 0.14, "square", 0.04); }
+    };
+
+    // ---------- Taille et décor pré-dessiné ----------
+    var taillePrec = 0;
+    function taille(){
+      var larg = document.getElementById("tc-jeu").clientWidth - 10;
+      if (larg < 100) return;
+      var haut = (window.visualViewport ? window.visualViewport.height : window.innerHeight) - (window.innerHeight <= 700 ? 345 : 375);
+      var dispo = Math.min(larg, Math.max(260, haut), 440), dpr = window.devicePixelRatio || 1;
+      var t = Math.max(14, Math.floor(dispo * dpr / W) / dpr);
+      if (t === taillePrec && dpr === DPR && decor) return;
+      taillePrec = T = t; DPR = dpr;
+      cv.style.width = (T * W) + "px"; cv.style.height = (T * H) + "px";
+      cv.width = Math.round(T * W * DPR); cv.height = Math.round(T * H * DPR);
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      document.getElementById("tcj-ecran").style.width = (T * W) + "px";
+      construireDecor();
+      dessiner();
+    }
+
+    function rondSur(c, x, y, w, h, r){
+      r = Math.max(0, Math.min(r, w / 2, h / 2));
+      c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+      c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+    }
+    function rond(x, y, w, h, r){ rondSur(ctx, x, y, w, h, r); }
+    function mur(x, y){ return cellule(x, y) === "#"; }
+
+    // Murs en "tubes" arrondis : on dessine chaque case puis on bouche les jonctions
+    function couche(c, ins, couleur, dy){
+      c.fillStyle = couleur;
+      var cote = T - 2 * ins;
+      for (var y = 0; y < H; y++) for (var x = 0; x < W; x++){
+        if (!mur(x, y)) continue;
+        var px = x * T, py = y * T + (dy || 0);
+        rondSur(c, px + ins, py + ins, cote, cote, cote * 0.45); c.fill();
+        if (mur(x + 1, y)) c.fillRect(px + T / 2, py + ins, T, cote);
+        if (mur(x, y + 1)) c.fillRect(px + ins, py + T / 2, cote, T);
+        if (mur(x + 1, y) && mur(x, y + 1) && mur(x + 1, y + 1)) c.fillRect(px + T / 2, py + T / 2, T, T);
+      }
+    }
+
+    function construireDecor(){
+      var th = theme();
+      decor = decor || document.createElement("canvas");
+      decor.width = cv.width; decor.height = cv.height;
+      var c = decor.getContext("2d");
+      c.setTransform(DPR, 0, 0, DPR, 0, 0);
+      // Sol : damier discret + vignettage
+      c.fillStyle = th.fond; c.fillRect(0, 0, W * T, H * T);
+      c.fillStyle = "rgba(255,255,255,.028)";
+      for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) if ((x + y) % 2 === 0 && !mur(x, y)) c.fillRect(x * T, y * T, T, T);
+      c.fillStyle = "rgba(255,255,255,.07)";
+      for (x = 8; x <= 10; x++) c.fillRect(x * T, 9 * T, T, T);
+      var v = c.createRadialGradient(W * T / 2, H * T / 2, W * T * 0.2, W * T / 2, H * T / 2, W * T * 0.75);
+      v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.45)");
+      c.fillStyle = v; c.fillRect(0, 0, W * T, H * T);
+      // Murs en relief : ombre, liseré, couleur, reflet
+      couche(c, T * 0.06, "rgba(0,0,0,.5)", T * 0.14);
+      couche(c, T * 0.08, th.bord);
+      couche(c, T * 0.17, th.mur);
+      c.globalAlpha = 0.6; couche(c, T * 0.3, th.clair, -T * 0.04); c.globalAlpha = 1;
+      // Porte du nid
+      c.fillStyle = "#F5F0E6"; rondSur(c, 9 * T + T * 0.05, 8 * T + T * 0.4, T * 0.9, T * 0.2, T * 0.1); c.fill();
+
+      // Sprite de frite (petit cornet rouge + 3 frites)
+      spriteFrite = spriteFrite || document.createElement("canvas");
+      var s = Math.ceil(T * DPR);
+      spriteFrite.width = s; spriteFrite.height = s;
+      var f = spriteFrite.getContext("2d");
+      f.setTransform(DPR, 0, 0, DPR, 0, 0);
+      var cx = T / 2, cy = T / 2;
+      f.lineCap = "round"; f.strokeStyle = "#F2C14E"; f.lineWidth = Math.max(1.6, T * 0.075);
+      f.beginPath();
+      f.moveTo(cx - T * 0.08, cy + T * 0.02); f.lineTo(cx - T * 0.11, cy - T * 0.17);
+      f.moveTo(cx, cy + T * 0.02); f.lineTo(cx + T * 0.01, cy - T * 0.21);
+      f.moveTo(cx + T * 0.08, cy + T * 0.02); f.lineTo(cx + T * 0.12, cy - T * 0.15);
+      f.stroke();
+      f.fillStyle = "#D83A2E"; f.beginPath();
+      f.moveTo(cx - T * 0.15, cy - T * 0.02); f.lineTo(cx + T * 0.15, cy - T * 0.02);
+      f.lineTo(cx + T * 0.1, cy + T * 0.18); f.lineTo(cx - T * 0.1, cy + T * 0.18); f.closePath(); f.fill();
+      f.fillStyle = "rgba(255,255,255,.75)"; f.fillRect(cx - T * 0.1, cy + T * 0.04, T * 0.2, T * 0.035);
+    }
+
     // ---------- État du jeu ----------
-    var grille, restantes, joueur, mouettes, score, vies, niveau, etat, envie;
+    var grille, restantes, total, mangees, joueur, mouettes, score = 0, vies = 3, niveau = 1, etat = "attente", envie = null, tEnvie = 0;
     var tPartie = 0, tPeur = 0, combo = 0, comboMax = 0, tMode = 0, modeChasse = true, tEtat = 0, tAnim = 0;
+    var actifs = {piment:0, etoile:0, glacon:0, aimant:0}, bouclier = false;
+    var regalObj = null, pouvoirObj = null, regalsSortis = 0, tProchain = 0, vieBonus = false;
+    var particules = [], popups = [], tSecousse = 0, tFlash = 0, txtPouvoirs = null;
+
+    function theme(){ return THEMES[(niveau - 1) % THEMES.length]; }
+    function regal(){ return REGALS[Math.min(niveau - 1, REGALS.length - 1)]; }
+    function nouveautes(){ return Object.keys(POUVOIRS).filter(function(k){ return POUVOIRS[k].niv === niveau; }); }
 
     function entite(x, y){ return {fx:x, fy:y, tx:x, ty:y, p:1, dir:null}; }
     function pos(e){ return {x: e.fx + (e.tx - e.fx) * e.p, y: e.fy + (e.ty - e.fy) * e.p}; }
 
     function remplir(){
-      grille = []; restantes = 0;
+      grille = []; restantes = 0; mangees = 0; regalsSortis = 0;
       for (var y = 0; y < H; y++){
         var ligne = [];
         for (var x = 0; x < W; x++){
@@ -293,22 +455,28 @@
         }
         grille.push(ligne);
       }
+      total = restantes;
     }
 
     function placer(){
-      joueur = entite(9, 13); envie = null;
-      var depart = [{x:9,y:7,etat:"libre",att:0},{x:9,y:9,etat:"nid",att:2},{x:8,y:9,etat:"nid",att:Math.max(3, 7 - niveau)}];
-      mouettes = depart.map(function(d, i){
-        var e = entite(d.x, d.y);
-        return {e:e, type:i, etat:d.etat, att:d.att, t:0, phase:i * 1.7};
-      });
+      joueur = entite(9, 13); joueur.dir = D.gauche; envie = null; tEnvie = 0;
+      var depart = [{x:9,y:7,etat:"libre",att:0},{x:9,y:9,etat:"nid",att:1.5},{x:8,y:9,etat:"nid",att:Math.max(3, 6 - niveau * 0.5)}];
+      if (niveau >= 3) depart.push({x:10,y:9,etat:"nid",att:Math.max(5, 9 - niveau * 0.5)});
+      mouettes = depart.map(function(d, i){ return {e:entite(d.x, d.y), type:i, etat:d.etat, att:d.att, t:0, phase:i * 1.7}; });
       tPeur = 0; combo = 0; tMode = 0; modeChasse = false;
+      actifs.piment = actifs.etoile = actifs.glacon = actifs.aimant = 0;
+      regalObj = null; pouvoirObj = null; tProchain = 7 + Math.random() * 5;
+      majPouvoirs();
     }
 
+    function dureeIntro(){ return nouveautes().length ? 2.8 : 1.5; }
+
     function nouvellePartie(){
-      score = 0; vies = 3; niveau = 1; tPartie = 0; comboMax = 0;
-      remplir(); placer(); majHud();
-      etat = "pret"; tEtat = 1.2;
+      initAudio();
+      score = 0; vies = 3; niveau = 1; tPartie = 0; comboMax = 0; bouclier = false; vieBonus = false;
+      particules = []; popups = [];
+      remplir(); placer(); construireDecor(); majHud();
+      etat = "pret"; tEtat = dureeIntro();
       voile.style.display = "none";
       document.getElementById("tcj-fin").style.display = "none";
     }
@@ -316,7 +484,40 @@
     function majHud(){
       document.getElementById("tcj-score").textContent = score;
       document.getElementById("tcj-niveau").textContent = niveau;
-      document.getElementById("tcj-vies").textContent = vies > 0 ? "🍔".repeat(vies) : "";
+      document.getElementById("tcj-vies").textContent = vies <= 0 ? "" : (vies <= 3 ? "🍔".repeat(vies) : "🍔×" + vies);
+    }
+
+    function majPouvoirs(){
+      var morceaux = [];
+      ["piment", "etoile", "glacon", "aimant"].forEach(function(k){ if (actifs[k] > 0) morceaux.push(POUVOIRS[k].e + " " + Math.ceil(actifs[k]) + "s"); });
+      if (bouclier) morceaux.push(POUVOIRS.cloche.e + " protégé");
+      var txt = morceaux.join("|");
+      if (txt === txtPouvoirs) return;
+      txtPouvoirs = txt;
+      var z = document.getElementById("tcj-pouvoirs"); z.innerHTML = "";
+      morceaux.forEach(function(m){ var s = document.createElement("span"); s.textContent = m; z.appendChild(s); });
+    }
+
+    // ---------- Effets ----------
+    function eclat(x, y, n, couleurs, vitesse, rayon, gravite){
+      for (var i = 0; i < n; i++){
+        var a = Math.random() * Math.PI * 2, v = vitesse * (0.4 + Math.random() * 0.8);
+        particules.push({x:x, y:y, vx:Math.cos(a) * v, vy:Math.sin(a) * v, t:0, vie:0.45 + Math.random() * 0.5,
+          col:couleurs[i % couleurs.length], r:rayon * (0.6 + Math.random() * 0.7), g:gravite || 0});
+      }
+      if (particules.length > 260) particules.splice(0, particules.length - 260);
+    }
+    function popup(txt, x, y, col){ popups.push({txt:txt, x:x, y:y, t:0, vie:1.1, col:col || "#F2C14E"}); }
+
+    function points(n, x, y, col){
+      var gain = n * (actifs.etoile > 0 ? 2 : 1);
+      score += gain;
+      if (x !== undefined) popup("+" + gain, x, y, col);
+      if (!vieBonus && score >= 10000){
+        vieBonus = true;
+        if (vies < 5){ vies++; popup("+1 🍔", pos(joueur).x, pos(joueur).y - 0.6, "#9fe3b0"); SONS.vie(); }
+      }
+      majHud();
     }
 
     // ---------- Déplacements ----------
@@ -326,7 +527,7 @@
         if (e.p >= 1){
           e.fx = e.tx; e.fy = e.ty;
           var d = choisir(e);
-          if (!d){ e.p = 1; e.dir = null; return; }
+          if (!d){ e.p = 1; return; }
           e.dir = d; e.tx = e.fx + d.x; e.ty = e.fy + d.y; e.p = 0;
         }
         var besoin = 1 - e.p;
@@ -334,28 +535,39 @@
       }
     }
 
+    function demiTour(e){
+      if (e.p < 1 && e.dir){ var fx = e.fx, fy = e.fy; e.fx = e.tx; e.fy = e.ty; e.tx = fx; e.ty = fy; e.p = 1 - e.p; e.dir = {x:-e.dir.x, y:-e.dir.y}; }
+    }
+
     function manger(x, y){
       var v = grille[y][x];
       if (!v) return;
-      grille[y][x] = 0; restantes--;
-      if (v === 1) score += 10;
+      grille[y][x] = 0; restantes--; mangees++;
+      if (v === 1){ points(10); SONS.frite(); }
       else {
-        score += 50; combo = 0; tPeur = Math.max(3, 7 - niveau * 0.5);
-        mouettes.forEach(function(m){
-          if (m.etat === "libre"){
-            m.etat = "peur";
-            if (m.e.p < 1 && m.e.dir){ var e = m.e, fx = e.fx, fy = e.fy; e.fx = e.tx; e.fy = e.ty; e.tx = fx; e.ty = fy; e.p = 1 - e.p; e.dir = {x:-e.dir.x, y:-e.dir.y}; }
-          }
-        });
+        points(50, x, y);
+        tPeur = Math.max(2.5, 7 - niveau * 0.6); combo = 0; tFlash = 0.18;
+        mouettes.forEach(function(m){ if (m.etat === "libre"){ m.etat = "peur"; demiTour(m.e); } });
+        eclat(x, y, 16, ["#F2C14E", "#C98A2B", "#fff4d6"], 4, 0.09);
+        SONS.kouign();
       }
-      majHud();
+      // Le régal du niveau sort 2 fois : à 30 % et 65 % des frites
+      if (regalsSortis < 2 && !regalObj && mangees >= total * (regalsSortis === 0 ? 0.3 : 0.65)){
+        regalObj = {x:REGAL_X, y:REGAL_Y, t:9}; regalsSortis++;
+      }
     }
 
     function choixJoueur(e){
       manger(e.fx, e.fy);
-      if (envie && libre(e.fx + envie.x, e.fy + envie.y, false)) return envie;
+      if (envie && libre(e.fx + envie.x, e.fy + envie.y, false)){ var v = envie; envie = null; return v; }
       if (e.dir && libre(e.fx + e.dir.x, e.fy + e.dir.y, false)) return e.dir;
-      return null;
+      // Mur en face : le burger tourne tout seul
+      var options = LISTE.filter(function(d){ return libre(e.fx + d.x, e.fy + d.y, false) && !oppose(d, e.dir); });
+      if (!options.length) options = LISTE.filter(function(d){ return libre(e.fx + d.x, e.fy + d.y, false); });
+      if (!options.length) return null;
+      var avecFrites = options.filter(function(d){ return grille[e.fy + d.y][e.fx + d.x] > 0; });
+      var choix = avecFrites.length ? avecFrites : options;
+      return choix[Math.floor(Math.random() * choix.length)];
     }
 
     function cible(m){
@@ -363,166 +575,284 @@
       if (!modeChasse) return COINS[m.type];
       if (m.type === 0) return {x:j.tx, y:j.ty};
       if (m.type === 1) return {x:j.tx + jd.x * 4, y:j.ty + jd.y * 4};
+      if (m.type === 3) return {x:2 * j.tx - mouettes[0].e.tx, y:2 * j.ty - mouettes[0].e.ty};
       var dx = m.e.fx - j.tx, dy = m.e.fy - j.ty;
       return (dx * dx + dy * dy > 49) ? {x:j.tx, y:j.ty} : COINS[2];
     }
 
     function choixMouette(m){
       return function(e){
+        if (m.etat === "yeux"){
+          if (e.fx === 9 && e.fy === 9){ m.etat = "nid"; m.t = 0; m.att = 0.8; return null; }
+          var best = null, bd = 1e9;
+          LISTE.forEach(function(d){
+            var nx = e.fx + d.x, ny = e.fy + d.y;
+            if (libre(nx, ny, true) && DIST[ny][nx] >= 0 && DIST[ny][nx] < bd){ bd = DIST[ny][nx]; best = d; }
+          });
+          return best;
+        }
         if (m.etat === "sortie"){
           if (e.fx < 9) return D.droite;
           if (e.fx > 9) return D.gauche;
           if (e.fy > 7) return D.haut;
-          m.etat = tPeur > 0 ? "peur" : "libre";
+          m.etat = "libre";
         }
         var options = LISTE.filter(function(d){ return libre(e.fx + d.x, e.fy + d.y, false) && !oppose(d, e.dir); });
         if (!options.length) options = LISTE.filter(function(d){ return libre(e.fx + d.x, e.fy + d.y, false); });
         if (!options.length) return null;
         if (m.etat === "peur" || Math.random() < 0.08) return options[Math.floor(Math.random() * options.length)];
-        var c = cible(m), meilleur = options[0], best = 1e9;
+        var c = cible(m), meilleur = options[0], best2 = 1e9;
         options.forEach(function(d){
           var nx = e.fx + d.x - c.x, ny = e.fy + d.y - c.y, dist = nx * nx + ny * ny;
-          if (dist < best){ best = dist; meilleur = d; }
+          if (dist < best2){ best2 = dist; meilleur = d; }
         });
         return meilleur;
       };
     }
 
+    function caseLibreLoin(){
+      var p = pos(joueur), cases = [];
+      for (var y = 1; y < H - 1; y++) for (var x = 1; x < W - 1; x++){
+        var c = cellule(x, y);
+        if (c === "#" || c === "-" || c === "G" || (x === REGAL_X && y === REGAL_Y)) continue;
+        if (Math.abs(x - p.x) + Math.abs(y - p.y) >= 6) cases.push({x:x, y:y});
+      }
+      return cases[Math.floor(Math.random() * cases.length)];
+    }
+
+    function activer(cle){
+      var p = POUVOIRS[cle], pj = pos(joueur);
+      if (cle === "cloche") bouclier = true; else actifs[cle] = p.duree;
+      popup(p.e + " " + p.txt, pj.x, pj.y - 0.5, "#9fe3b0");
+      eclat(pj.x, pj.y, 18, ["#9fe3b0", "#F2C14E", "#ffffff"], 5, 0.09);
+      SONS.pouvoir(); majPouvoirs();
+    }
+
     // ---------- Boucle ----------
     function maj(dt){
       tAnim += dt;
+      if (tSecousse > 0) tSecousse -= dt;
+      if (tFlash > 0) tFlash -= dt;
+      particules = particules.filter(function(p){ p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.g * dt; p.vx *= 0.96; p.vy *= 0.96; return p.t < p.vie; });
+      popups = popups.filter(function(p){ p.t += dt; p.y -= dt * 0.9; return p.t < p.vie; });
+
       if (etat === "pret"){ tEtat -= dt; if (tEtat <= 0) etat = "jeu"; return; }
       if (etat === "mort"){
         tEtat -= dt;
         if (tEtat <= 0){
           if (vies <= 0) return finPartie();
-          placer(); etat = "pret"; tEtat = 1;
+          placer(); etat = "pret"; tEtat = 1.1;
         }
         return;
       }
       if (etat === "niveau"){
         tEtat -= dt;
-        if (tEtat <= 0){ niveau++; remplir(); placer(); majHud(); etat = "pret"; tEtat = 1.2; }
+        if (tEtat <= 0){ niveau++; remplir(); placer(); construireDecor(); majHud(); etat = "pret"; tEtat = dureeIntro(); }
         return;
       }
       if (etat !== "jeu") return;
 
       tPartie += dt;
+      if (tEnvie > 0){ tEnvie -= dt; if (tEnvie <= 0) envie = null; }
+      ["piment", "etoile", "glacon", "aimant"].forEach(function(k){ if (actifs[k] > 0) actifs[k] = Math.max(0, actifs[k] - dt); });
+      majPouvoirs();
+
       if (tPeur > 0){
         tPeur -= dt;
         if (tPeur <= 0){ tPeur = 0; mouettes.forEach(function(m){ if (m.etat === "peur") m.etat = "libre"; }); }
       } else {
         tMode += dt;
-        var cycle = tMode % 25;
-        modeChasse = cycle >= 5;
+        modeChasse = (tMode % 25) >= 5;
       }
 
-      avancer(joueur, 5.2, dt, choixJoueur);
-
-      var vitesse = Math.min(5.4, 4.0 + (niveau - 1) * 0.25);
-      mouettes.forEach(function(m){
-        m.t += dt;
-        if (m.etat === "nid"){ if (m.t >= m.att){ m.etat = "sortie"; } return; }
-        if (m.etat === "mangee"){
-          if (m.t >= 2.5){ m.e = entite(9, 9); m.etat = "sortie"; m.t = 0; }
-          return;
-        }
-        var v = m.etat === "peur" ? 2.6 : (m.etat === "sortie" ? 3 : vitesse);
-        avancer(m.e, v, dt, choixMouette(m));
-      });
-
+      var vJoueur = 5.2 + Math.min(niveau - 1, 4) * 0.1;
+      if (actifs.piment > 0) vJoueur *= 1.4;
+      avancer(joueur, vJoueur, dt, choixJoueur);
       var pj = pos(joueur);
-      for (var i = 0; i < mouettes.length; i++){
-        var m = mouettes[i];
-        if (m.etat !== "libre" && m.etat !== "peur") continue;
-        var pm = pos(m.e), dx = pm.x - pj.x, dy = pm.y - pj.y;
-        if (dx * dx + dy * dy < 0.36){
-          if (m.etat === "peur"){
-            combo++; comboMax = Math.max(comboMax, combo); score += 100 * Math.pow(2, combo); majHud();
-            m.etat = "mangee"; m.t = 0;
-          } else {
-            vies--; majHud(); etat = "mort"; tEtat = 1.4; return;
+
+      // Traînées des bonus
+      if (actifs.piment > 0 && Math.random() < 0.6) eclat(pj.x, pj.y + 0.15, 1, ["#ff6a2b", "#F2C14E", "#E0453A"], 1.2, 0.1, -1);
+      if (actifs.etoile > 0 && Math.random() < 0.25) eclat(pj.x + (Math.random() - 0.5) * 0.8, pj.y - 0.3, 1, ["#fff6a8"], 0.6, 0.06);
+
+      // Aimant : aspire les frites autour
+      if (actifs.aimant > 0){
+        var cx0 = Math.round(pj.x), cy0 = Math.round(pj.y);
+        for (var yy = cy0 - 3; yy <= cy0 + 3; yy++) for (var xx = cx0 - 3; xx <= cx0 + 3; xx++){
+          if (yy < 0 || yy >= H || xx < 0 || xx >= W || grille[yy][xx] !== 1) continue;
+          var ax = xx - pj.x, ay = yy - pj.y;
+          if (ax * ax + ay * ay <= 7){ manger(xx, yy); particules.push({x:xx, y:yy, vx:-ax * 4, vy:-ay * 4, t:0, vie:0.25, col:"#F2C14E", r:0.09, g:0}); }
+        }
+      }
+
+      // Ramassage des objets
+      if (regalObj){
+        regalObj.t -= dt;
+        var rx = regalObj.x - pj.x, ry = regalObj.y - pj.y;
+        if (rx * rx + ry * ry < 0.36){
+          var rg = regal(); points(rg.p, regalObj.x, regalObj.y - 0.3, "#ffd27a");
+          eclat(regalObj.x, regalObj.y, 20, ["#ffd27a", "#ffffff", "#E0453A"], 5, 0.1);
+          SONS.regal(); regalObj = null;
+        } else if (regalObj.t <= 0) regalObj = null;
+      }
+      if (niveau >= 2){
+        if (pouvoirObj){
+          pouvoirObj.t -= dt;
+          var ox = pouvoirObj.x - pj.x, oy = pouvoirObj.y - pj.y;
+          if (ox * ox + oy * oy < 0.36){ activer(pouvoirObj.cle); pouvoirObj = null; tProchain = 10 + Math.random() * 8; }
+          else if (pouvoirObj.t <= 0){ pouvoirObj = null; tProchain = 6 + Math.random() * 6; }
+        } else {
+          tProchain -= dt;
+          if (tProchain <= 0){
+            var dispo = Object.keys(POUVOIRS).filter(function(k){ return POUVOIRS[k].niv <= niveau && !(k === "cloche" && bouclier); });
+            var place = caseLibreLoin();
+            if (place && dispo.length) pouvoirObj = {x:place.x, y:place.y, cle:dispo[Math.floor(Math.random() * dispo.length)], t:9};
+            else tProchain = 3;
           }
         }
       }
 
-      if (restantes <= 0){ score += 500; majHud(); etat = "niveau"; tEtat = 1.6; }
+      // Mouettes
+      var vitesse = Math.min(5.6, 4.0 + (niveau - 1) * 0.25);
+      var gel = actifs.glacon > 0;
+      mouettes.forEach(function(m){
+        m.t += dt;
+        if (m.etat === "nid"){ if (m.t >= m.att) m.etat = "sortie"; return; }
+        if (gel && m.etat !== "yeux") return;
+        var v = m.etat === "peur" ? 2.6 : (m.etat === "sortie" ? 3 : (m.etat === "yeux" ? 9 : vitesse));
+        avancer(m.e, v, dt, choixMouette(m));
+      });
+
+      for (var i = 0; i < mouettes.length; i++){
+        var m = mouettes[i];
+        if (m.etat !== "libre" && m.etat !== "peur") continue;
+        var pm = pos(m.e), dx = pm.x - pj.x, dy = pm.y - pj.y;
+        if (dx * dx + dy * dy >= 0.36) continue;
+        if (m.etat === "peur"){
+          combo++; comboMax = Math.max(comboMax, combo); points(100 * Math.pow(2, combo), pm.x, pm.y - 0.3, "#9cc3e6");
+          m.etat = "yeux";
+          eclat(pm.x, pm.y, 14, ["#ffffff", "#dfe6ea", "#9cc3e6"], 4, 0.1, 2);
+          SONS.mouette();
+        } else if (gel){
+          continue; // mouette gelée : inoffensive
+        } else if (bouclier){
+          bouclier = false; m.etat = "yeux"; majPouvoirs();
+          popup("🛎️ Sauvé !", pj.x, pj.y - 0.5, "#9fe3b0");
+          eclat(pm.x, pm.y, 14, ["#ffffff", "#F2C14E"], 4, 0.1, 2);
+          SONS.sauve();
+        } else {
+          vies--; majHud(); etat = "mort"; tEtat = 1.6; tSecousse = 0.45;
+          eclat(pj.x, pj.y, 24, ["#E3A447", "#5a2e1a", "#6fa83a", "#FFF4D6"], 5, 0.11, 4);
+          SONS.mort(); return;
+        }
+      }
+
+      if (restantes <= 0){
+        points(500, 9, 7, "#9fe3b0");
+        etat = "niveau"; tEtat = 2.2; SONS.niveau();
+      }
     }
 
     // ---------- Dessin ----------
-    function rond(x, y, w, h, r){
-      ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
-      ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
-    }
-
-    function dessinMurs(){
-      for (var y = 0; y < H; y++) for (var x = 0; x < W; x++){
-        var c = MAZE[y].charAt(x), px = x * T, py = y * T;
-        if (c === "#"){
-          ctx.fillStyle = C.mur; ctx.fillRect(px, py, T, T);
-          ctx.strokeStyle = C.bord; ctx.lineWidth = Math.max(1, T * 0.08); ctx.beginPath();
-          if (cellule(x, y - 1) !== "#"){ ctx.moveTo(px, py + 1); ctx.lineTo(px + T, py + 1); }
-          if (cellule(x, y + 1) !== "#"){ ctx.moveTo(px, py + T - 1); ctx.lineTo(px + T, py + T - 1); }
-          if (cellule(x - 1, y) !== "#"){ ctx.moveTo(px + 1, py); ctx.lineTo(px + 1, py + T); }
-          if (cellule(x + 1, y) !== "#"){ ctx.moveTo(px + T - 1, py); ctx.lineTo(px + T - 1, py + T); }
-          ctx.stroke();
-        } else if (c === "-"){
-          ctx.fillStyle = C.porte; ctx.fillRect(px, py + T * 0.42, T, T * 0.16);
-        }
-      }
-    }
-
     function dessinFrites(){
-      ctx.lineCap = "round";
       for (var y = 0; y < H; y++) for (var x = 0; x < W; x++){
-        var v = grille ? grille[y][x] : 0, cx = x * T + T / 2, cy = y * T + T / 2;
-        if (v === 1){
-          ctx.strokeStyle = C.frite; ctx.lineWidth = Math.max(2, T * 0.1); ctx.beginPath();
-          ctx.moveTo(cx - T * 0.09, cy + T * 0.11); ctx.lineTo(cx - T * 0.03, cy - T * 0.12);
-          ctx.moveTo(cx + T * 0.06, cy + T * 0.11); ctx.lineTo(cx + T * 0.1, cy - T * 0.09);
-          ctx.stroke();
-        } else if (v === 2){
-          var r = T * (0.3 + 0.04 * Math.sin(tAnim * 6));
+        var v = grille[y][x];
+        if (v === 1) ctx.drawImage(spriteFrite, x * T, y * T, T, T);
+        else if (v === 2){
+          var cx = x * T + T / 2, cy = y * T + T / 2, r = T * (0.3 + 0.04 * Math.sin(tAnim * 6));
+          var g = ctx.createRadialGradient(cx, cy, r * 0.5, cx, cy, r * 2.1);
+          g.addColorStop(0, "rgba(242,193,78,.55)"); g.addColorStop(1, "rgba(242,193,78,0)");
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r * 2.1, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = "#C98A2B"; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
           ctx.strokeStyle = "#7a4a12"; ctx.lineWidth = Math.max(1.5, T * 0.06); ctx.beginPath();
-          for (var a = 0; a < Math.PI * 4; a += 0.3){ var rr = r * 0.85 * a / (Math.PI * 4); ctx.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); }
+          for (var a = 0; a < Math.PI * 4; a += 0.3){ var rr = r * 0.85 * a / (Math.PI * 4); ctx.lineTo(cx + Math.cos(a + tAnim) * rr, cy + Math.sin(a + tAnim) * rr); }
           ctx.stroke();
+          ctx.fillStyle = "rgba(255,255,255,.5)"; ctx.beginPath(); ctx.arc(cx - r * 0.35, cy - r * 0.4, r * 0.18, 0, Math.PI * 2); ctx.fill();
         }
       }
+    }
+
+    function dessinObjet(o, emoji, anneau){
+      if (o.t < 2 && Math.floor(tAnim * 8) % 2 === 0) return;
+      var cx = o.x * T + T / 2, cy = o.y * T + T / 2 + Math.sin(tAnim * 5) * T * 0.08;
+      var g = ctx.createRadialGradient(cx, cy, 0, cx, cy, T * 0.85);
+      g.addColorStop(0, "rgba(255,236,170,.6)"); g.addColorStop(1, "rgba(255,236,170,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, T * 0.85, 0, Math.PI * 2); ctx.fill();
+      if (anneau){
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(tAnim * 2);
+        ctx.strokeStyle = theme().bord; ctx.lineWidth = Math.max(1.5, T * 0.07); ctx.setLineDash([T * 0.18, T * 0.14]);
+        ctx.beginPath(); ctx.arc(0, 0, T * 0.55, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+      }
+      ctx.font = Math.round(T * 0.85) + "px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(emoji, cx, cy + T * 0.05);
     }
 
     function dessinBurger(){
       var p = pos(joueur), cx = p.x * T + T / 2, cy = p.y * T + T / 2, r = T * 0.44;
+      if (etat === "mort" && tEtat < 0.6) return;
+      ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.beginPath(); ctx.ellipse(cx, cy + r * 0.85, r * 0.8, r * 0.22, 0, 0, Math.PI * 2); ctx.fill();
+      // envie de tourner : petite flèche
+      if (envie && etat === "jeu"){
+        ctx.save(); ctx.translate(cx + envie.x * T * 0.82, cy + envie.y * T * 0.82); ctx.rotate(Math.atan2(envie.y, envie.x));
+        ctx.globalAlpha = 0.55 + 0.3 * Math.sin(tAnim * 10); ctx.fillStyle = "#F5F0E6";
+        ctx.beginPath(); ctx.moveTo(T * 0.2, 0); ctx.lineTo(-T * 0.1, -T * 0.17); ctx.lineTo(-T * 0.1, T * 0.17); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+      if (bouclier){
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(-tAnim * 2.5);
+        ctx.strokeStyle = "rgba(242,193,78,.9)"; ctx.lineWidth = Math.max(1.5, T * 0.07); ctx.setLineDash([T * 0.22, T * 0.12]);
+        ctx.beginPath(); ctx.arc(0, 0, T * 0.66, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+      }
       ctx.save(); ctx.translate(cx, cy);
-      if (etat === "mort"){ var s = Math.max(0.05, tEtat / 1.4); ctx.scale(s, s); ctx.rotate((1 - s) * 6); }
-      var bouche = (joueur.dir && etat === "jeu") ? Math.abs(Math.sin(tAnim * 14)) * r * 0.35 : 0;
+      if (etat === "mort"){ var s = Math.max(0.05, (tEtat - 0.6) / 1.0); ctx.scale(s, s); ctx.rotate((1 - s) * 6); }
+      else if (etat === "jeu"){ var sq = Math.sin(tAnim * 14) * 0.05; ctx.scale(1 + sq, 1 - sq); }
+      var bouche = (etat === "jeu") ? Math.abs(Math.sin(tAnim * 14)) * r * 0.35 : 0;
+      if (actifs.piment > 0){ ctx.shadowColor = "#ff6a2b"; ctx.shadowBlur = T * 0.5; }
       ctx.fillStyle = "#D9973B"; rond(-r * 0.92, r * 0.22, r * 1.84, r * 0.55, r * 0.22); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "#F2C14E"; ctx.beginPath(); ctx.moveTo(-r * 0.95, r * 0.02); ctx.lineTo(r * 0.95, r * 0.02); ctx.lineTo(r * 0.7, r * 0.3); ctx.lineTo(r * 0.4, r * 0.1); ctx.lineTo(-r * 0.5, r * 0.28); ctx.closePath(); ctx.fill();
       ctx.fillStyle = "#5a2e1a"; rond(-r, -r * 0.06, r * 2, r * 0.34, r * 0.15); ctx.fill();
       ctx.fillStyle = "#6fa83a"; ctx.beginPath(); ctx.moveTo(-r, -r * 0.08);
       for (var i = 0; i <= 6; i++) ctx.lineTo(-r + i * r / 3, -r * 0.08 + (i % 2 ? r * 0.12 : -r * 0.04));
       ctx.lineTo(r, -r * 0.16); ctx.lineTo(-r, -r * 0.16); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = "#E3A447"; ctx.beginPath(); ctx.ellipse(0, -r * 0.16 - bouche, r, r * 0.78, 0, Math.PI, Math.PI * 2); ctx.closePath(); ctx.fill();
+      var pain = ctx.createLinearGradient(0, -r * 1.0 - bouche, 0, -r * 0.16 - bouche);
+      pain.addColorStop(0, "#F2B65A"); pain.addColorStop(1, "#C9842F");
+      ctx.fillStyle = pain; ctx.beginPath(); ctx.ellipse(0, -r * 0.16 - bouche, r, r * 0.78, 0, Math.PI, Math.PI * 2); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.25)"; ctx.beginPath(); ctx.ellipse(-r * 0.35, -r * 0.7 - bouche, r * 0.3, r * 0.12, -0.4, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = "#FFF4D6";
       [[-0.45,-0.55],[0.05,-0.75],[0.5,-0.5],[-0.1,-0.42]].forEach(function(s){ ctx.beginPath(); ctx.ellipse(s[0] * r, s[1] * r - bouche, r * 0.07, r * 0.04, 0.5, 0, Math.PI * 2); ctx.fill(); });
       var d = joueur.dir || D.droite, ox = d.x * r * 0.15, oy = d.y * r * 0.08;
-      ctx.fillStyle = "#fff"; [-0.3, 0.3].forEach(function(ex){ ctx.beginPath(); ctx.arc(ex * r + ox, -r * 0.42 - bouche + oy, r * 0.16, 0, Math.PI * 2); ctx.fill(); });
-      ctx.fillStyle = "#222"; [-0.3, 0.3].forEach(function(ex){ ctx.beginPath(); ctx.arc(ex * r + ox * 1.6, -r * 0.42 - bouche + oy * 1.6, r * 0.08, 0, Math.PI * 2); ctx.fill(); });
+      ctx.fillStyle = "#fff"; [-0.3, 0.3].forEach(function(ex){ ctx.beginPath(); ctx.arc(ex * r + ox, -r * 0.42 - bouche + oy, r * 0.17, 0, Math.PI * 2); ctx.fill(); });
+      ctx.fillStyle = "#222"; [-0.3, 0.3].forEach(function(ex){ ctx.beginPath(); ctx.arc(ex * r + ox * 1.6, -r * 0.42 - bouche + oy * 1.6, r * 0.085, 0, Math.PI * 2); ctx.fill(); });
+      if (actifs.piment > 0){ ctx.strokeStyle = "#222"; ctx.lineWidth = Math.max(1, T * 0.05); ctx.beginPath(); ctx.moveTo(-r * 0.5, -r * 0.68 - bouche); ctx.lineTo(-r * 0.15, -r * 0.6 - bouche); ctx.moveTo(r * 0.5, -r * 0.68 - bouche); ctx.lineTo(r * 0.15, -r * 0.6 - bouche); ctx.stroke(); }
       ctx.restore();
     }
 
+    function dessinYeux(cx, cy, r, dir){
+      var dx = dir ? dir.x : 0, dy = dir ? dir.y : 0;
+      [-0.22, 0.22].forEach(function(ex){
+        ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.ellipse(cx + ex * r * 1.4, cy, r * 0.22, r * 0.28, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#1f3b5c"; ctx.beginPath(); ctx.arc(cx + ex * r * 1.4 + dx * r * 0.1, cy + dy * r * 0.12, r * 0.11, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+
     function dessinMouette(m){
-      if (m.etat === "mangee") return;
       var p = pos(m.e), cx = p.x * T + T / 2, cy = p.y * T + T / 2, r = T * 0.52;
+      if (m.etat === "yeux"){ dessinYeux(cx, cy, r, m.e.dir); return; }
       if (m.etat === "nid") cy += Math.sin(tAnim * 4 + m.phase) * T * 0.12;
+      var gel = actifs.glacon > 0;
       var peur = m.etat === "peur", clignote = peur && tPeur < 1.5 && Math.floor(tAnim * 8) % 2 === 0;
-      var corps = peur ? (clignote ? "#ffffff" : "#9cc3e6") : "#ffffff", aile = peur ? "#6e95bd" : "#9aa5ad";
-      var bat = Math.sin(tAnim * 12 + m.phase);
+      var corps = peur ? (clignote ? "#ffffff" : "#9cc3e6") : "#ffffff";
+      var aile = peur ? "#6e95bd" : (m.type === 3 ? "#5f6b74" : "#9aa5ad");
+      var bat = gel ? 0.2 : Math.sin(tAnim * 12 + m.phase);
+      ctx.fillStyle = "rgba(0,0,0,.3)"; ctx.beginPath(); ctx.ellipse(cx, cy + r * 0.85, r * 0.5, r * 0.15, 0, 0, Math.PI * 2); ctx.fill();
       ctx.save(); ctx.translate(cx, cy);
       ctx.fillStyle = aile;
       ctx.beginPath(); ctx.moveTo(-r * 0.2, -r * 0.05); ctx.lineTo(-r * 1.05, -r * 0.15 - bat * r * 0.55); ctx.lineTo(-r * 0.45, r * 0.25); ctx.closePath(); ctx.fill();
       ctx.beginPath(); ctx.moveTo(r * 0.2, -r * 0.05); ctx.lineTo(r * 1.05, -r * 0.15 - bat * r * 0.55); ctx.lineTo(r * 0.45, r * 0.25); ctx.closePath(); ctx.fill();
       ctx.fillStyle = corps; ctx.beginPath(); ctx.ellipse(0, r * 0.12, r * 0.5, r * 0.62, 0, 0, Math.PI * 2); ctx.fill();
       ctx.beginPath(); ctx.arc(0, -r * 0.45, r * 0.36, 0, Math.PI * 2); ctx.fill();
+      if (!peur){ ctx.fillStyle = BANDEAUX[m.type]; rond(-r * 0.38, -r * 0.2, r * 0.76, r * 0.16, r * 0.08); ctx.fill(); }
       var sens = (m.e.dir && m.e.dir.x < 0) ? -1 : 1;
       ctx.fillStyle = "#F29B30"; ctx.beginPath(); ctx.moveTo(sens * r * 0.25, -r * 0.5); ctx.lineTo(sens * r * 0.75, -r * 0.38); ctx.lineTo(sens * r * 0.25, -r * 0.3); ctx.closePath(); ctx.fill();
       ctx.fillStyle = "#222"; ctx.beginPath(); ctx.arc(sens * r * 0.1, -r * 0.55, r * 0.07, 0, Math.PI * 2); ctx.fill();
@@ -530,23 +860,71 @@
       if (peur){ ctx.moveTo(-r * 0.2, -r * 0.18); ctx.quadraticCurveTo(0, -r * 0.28, r * 0.2, -r * 0.18); }
       else { ctx.moveTo(sens * r * -0.08, -r * 0.72); ctx.lineTo(sens * r * 0.25, -r * 0.62); }
       ctx.stroke();
+      if (gel && m.etat !== "nid"){
+        ctx.fillStyle = "rgba(170,225,255,.5)"; rond(-r * 0.8, -r * 0.95, r * 1.6, r * 1.8, r * 0.3); ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = Math.max(1, T * 0.05); ctx.setLineDash([]); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-r * 0.55, -r * 0.7); ctx.lineTo(-r * 0.3, -r * 0.45); ctx.stroke();
+      }
       ctx.restore();
     }
 
+    function dessinEffets(){
+      particules.forEach(function(p){
+        ctx.globalAlpha = Math.max(0, 1 - p.t / p.vie); ctx.fillStyle = p.col;
+        ctx.beginPath(); ctx.arc(p.x * T + T / 2, p.y * T + T / 2, Math.max(1, p.r * T), 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      popups.forEach(function(p){
+        var a = Math.min(1, (p.vie - p.t) * 3), sc = 1 + Math.max(0, 0.25 - p.t) * 1.5;
+        ctx.globalAlpha = a;
+        ctx.font = "700 " + Math.round(T * 0.68 * sc) + "px Cinzel, Georgia, serif";
+        ctx.lineWidth = Math.max(2, T * 0.14); ctx.strokeStyle = "rgba(15,22,18,.9)"; ctx.lineJoin = "round";
+        ctx.strokeText(p.txt, p.x * T + T / 2, p.y * T + T / 2);
+        ctx.fillStyle = p.col; ctx.fillText(p.txt, p.x * T + T / 2, p.y * T + T / 2);
+      });
+      ctx.globalAlpha = 1;
+    }
+
+    function bandeau(lignes){
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      var maxw = 0, h = T * 0.55;
+      lignes.forEach(function(l){ ctx.font = "700 " + Math.round(T * l.taille) + "px Cinzel, Georgia, serif"; maxw = Math.max(maxw, ctx.measureText(l.t).width); h += T * l.taille * 1.4; });
+      var bw = Math.min(W * T - T * 0.8, maxw + T * 1.6), x = W * T / 2 - bw / 2, y = 11.6 * T - h / 2;
+      ctx.fillStyle = "rgba(12,18,15,.92)"; rond(x, y, bw, h, T * 0.45); ctx.fill();
+      ctx.strokeStyle = theme().bord; ctx.lineWidth = 2; ctx.stroke();
+      var yy = y + T * 0.28;
+      lignes.forEach(function(l){
+        var lh = T * l.taille * 1.4;
+        ctx.font = "700 " + Math.round(T * l.taille) + "px Cinzel, Georgia, serif"; ctx.fillStyle = l.col;
+        ctx.fillText(l.t, W * T / 2, yy + lh / 2, bw - T * 0.6); yy += lh;
+      });
+    }
+
     function dessiner(){
-      ctx.fillStyle = C.fond; ctx.fillRect(0, 0, W * T, H * T);
-      dessinMurs();
-      if (!grille) return;
-      dessinFrites();
-      mouettes.forEach(dessinMouette);
-      dessinBurger();
-      if (etat === "pret" || etat === "niveau"){
-        var txt = etat === "niveau" ? "Niveau " + (niveau + 1) + " !" : (niveau > 1 ? "Niveau " + niveau : "Prêt ?");
-        ctx.font = "700 " + Math.round(T * 1.1) + "px Cinzel, Georgia, serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        var lw = ctx.measureText(txt).width + T * 1.2;
-        ctx.fillStyle = "rgba(27,42,35,.9)"; rond(W * T / 2 - lw / 2, 10.8 * T, lw, T * 1.5, T * 0.4); ctx.fill();
-        ctx.strokeStyle = C.bord; ctx.lineWidth = 2; ctx.stroke();
-        ctx.fillStyle = "#F2C14E"; ctx.fillText(txt, W * T / 2, 11.55 * T);
+      ctx.save();
+      if (tSecousse > 0){ var k = T * 0.18 * (tSecousse / 0.45); ctx.translate((Math.random() - 0.5) * k, (Math.random() - 0.5) * k); }
+      if (decor) ctx.drawImage(decor, 0, 0, W * T, H * T);
+      if (etat === "niveau" && Math.floor(tEtat * 6) % 2 === 0){ ctx.fillStyle = "rgba(255,255,255,.16)"; ctx.fillRect(0, 0, W * T, H * T); }
+      if (grille && joueur){
+        dessinFrites();
+        if (regalObj) dessinObjet(regalObj, regal().e, false);
+        if (pouvoirObj) dessinObjet(pouvoirObj, POUVOIRS[pouvoirObj.cle].e, true);
+        mouettes.forEach(dessinMouette);
+        dessinBurger();
+        dessinEffets();
+        if (actifs.glacon > 0){ ctx.fillStyle = "rgba(150,210,255,.1)"; ctx.fillRect(0, 0, W * T, H * T); }
+        if (tFlash > 0){ ctx.fillStyle = "rgba(242,193,78," + (tFlash * 1.6) + ")"; ctx.fillRect(0, 0, W * T, H * T); }
+      }
+      ctx.restore();
+      if (etat === "pret"){
+        var l = [{t:"Niveau " + niveau, taille:1.05, col:"#F2C14E"}, {t:theme().nom, taille:0.68, col:"#F5F0E6"}];
+        var nv = nouveautes();
+        if (nv.length) l.push({t:"Nouveau : " + nv.map(function(k){ return POUVOIRS[k].e + " " + NOMS_COURTS[k]; }).join("  "), taille:0.6, col:"#9fe3b0"});
+        if (niveau === 3) l.push({t:"Attention : 4e mouette !", taille:0.55, col:"#F29B30"});
+        bandeau(l);
+      } else if (etat === "niveau"){
+        bandeau([{t:"Bravo !", taille:1.05, col:"#F2C14E"}, {t:"Niveau " + (niveau + 1) + " en approche", taille:0.62, col:"#F5F0E6"}]);
       }
     }
 
@@ -559,32 +937,56 @@
     }
     function lancer(){ if (!boucle){ boucle = true; dernier = performance.now(); requestAnimationFrame(image); } }
 
-    // ---------- Commandes ----------
+    // ---------- Commandes : les flèches donnent juste la direction ----------
     function vouloir(nom){
       var d = D[nom]; if (!d) return;
-      envie = d;
-      if (joueur && joueur.dir && joueur.p < 1 && oppose(d, joueur.dir)){
-        var e = joueur, fx = e.fx, fy = e.fy; e.fx = e.tx; e.fy = e.ty; e.tx = fx; e.ty = fy; e.p = 1 - e.p; e.dir = d;
-      }
+      envie = d; tEnvie = 1.5;
+      if (joueur && joueur.dir && oppose(d, joueur.dir)){ demiTour(joueur); joueur.dir = d; envie = null; }
     }
     document.addEventListener("keydown", function(ev){
       if (etat !== "jeu" && etat !== "pret") return;
       var k = {ArrowUp:"haut", ArrowDown:"bas", ArrowLeft:"gauche", ArrowRight:"droite", z:"haut", s:"bas", q:"gauche", d:"droite", w:"haut", a:"gauche"}[ev.key];
       if (k){ vouloir(k); ev.preventDefault(); }
     });
-    Array.prototype.forEach.call(document.querySelectorAll("#tc-jeu .croix button"), function(b){
-      b.addEventListener("pointerdown", function(ev){
-        ev.preventDefault(); vouloir(b.getAttribute("data-dir"));
-        b.classList.add("appui"); setTimeout(function(){ b.classList.remove("appui"); }, 120);
-        try { if (navigator.vibrate) navigator.vibrate(12); } catch(_){}
+
+    // Manette : le doigt active la flèche la plus proche (pas de zone morte)
+    var pad = document.getElementById("tcj-croix");
+    var touchesPad = Array.prototype.slice.call(pad.querySelectorAll("button"));
+    var actif = null;
+    function plusProche(x, y){
+      var best = null, bd = 1e12;
+      touchesPad.forEach(function(b){
+        var r = b.getBoundingClientRect(), dx = x - (r.left + r.width / 2), dy = y - (r.top + r.height / 2), d = dx * dx + dy * dy;
+        if (d < bd){ bd = d; best = b; }
       });
+      return best;
+    }
+    function appuyer(ev){
+      var b = plusProche(ev.clientX, ev.clientY);
+      if (!b || b === actif) return;
+      if (actif) actif.classList.remove("on");
+      actif = b; b.classList.add("on");
+      vouloir(b.getAttribute("data-dir"));
+      try { if (navigator.vibrate) navigator.vibrate(8); } catch(_){}
+    }
+    function relacher(){ if (actif) actif.classList.remove("on"); actif = null; }
+    pad.addEventListener("pointerdown", function(ev){
+      ev.preventDefault();
+      try { pad.setPointerCapture(ev.pointerId); } catch(_){}
+      actif = null; appuyer(ev);
     });
+    pad.addEventListener("pointermove", function(ev){ if (actif){ ev.preventDefault(); appuyer(ev); } });
+    pad.addEventListener("pointerup", relacher);
+    pad.addEventListener("pointercancel", relacher);
+    pad.addEventListener("lostpointercapture", relacher);
+    pad.addEventListener("contextmenu", function(ev){ ev.preventDefault(); });
+
     var sx = null, sy = null;
     cv.addEventListener("touchstart", function(ev){ var t = ev.touches[0]; sx = t.clientX; sy = t.clientY; ev.preventDefault(); }, {passive:false});
     cv.addEventListener("touchmove", function(ev){
       if (sx === null) return;
       var t = ev.touches[0], dx = t.clientX - sx, dy = t.clientY - sy;
-      if (Math.abs(dx) > 18 || Math.abs(dy) > 18){
+      if (Math.abs(dx) > 14 || Math.abs(dy) > 14){
         vouloir(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "droite" : "gauche") : (dy > 0 ? "bas" : "haut"));
         sx = t.clientX; sy = t.clientY;
       }
@@ -593,7 +995,7 @@
     cv.addEventListener("touchend", function(){ sx = null; });
 
     document.addEventListener("visibilitychange", function(){
-      if (document.hidden && etat === "jeu"){ etat = "pause"; afficherVoile("Pause", "Reprends quand tu veux.", "Reprendre", function(){ voile.style.display = "none"; etat = "jeu"; }); }
+      if (document.hidden && etat === "jeu"){ etat = "pause"; afficherVoile("Pause", "Reprends quand tu veux.", "Reprendre", function(){ voile.style.display = "none"; initAudio(); etat = "jeu"; }); }
     });
 
     function afficherVoile(titre, texte, bouton, action){
@@ -628,7 +1030,7 @@
     function finPartie(){
       etat = "fin"; dureePartie = Math.round(tPartie); scoreFinal = score; niveauFinal = niveau; comboFinal = comboMax;
       document.getElementById("tcj-final").textContent = score;
-      afficherVoile("Partie terminée", "Score : " + score, "Rejouer", function(){ if (pret()) nouvellePartie(); else exigerCompte(); });
+      afficherVoile("Partie terminée", "Score : " + score + "  ·  Niveau " + niveau, "Rejouer", function(){ if (pret()) nouvellePartie(); else exigerCompte(); });
       var fin = document.getElementById("tcj-fin"); fin.style.display = "block";
       document.getElementById("tcj-reessayer").style.display = "none";
       document.getElementById("tcj-succes").style.display = "none";
