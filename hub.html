@@ -1,97 +1,119 @@
-<!-- ===== HUB TY CADEN « menu digital » v11 (23/12 : aide à la rédaction des avis, Google et chef proposés à tous) : bloc à coller dans la page Squarespace /hub ===== -->
+<!-- ===== HUB TY CADEN « menu digital » v12 (27/12 : DA des nouvelles cartes papier, Young Serif + Hanken Grotesk, une couleur par univers) : bloc à coller dans la page Squarespace /hub ===== -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@400;500;600;700&amp;family=Shrikhand&amp;family=VT323&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;family=Young+Serif&amp;family=VT323&amp;display=swap" rel="stylesheet">
 <style>
   /* Pleine page : on masque l'en-tête et le pied de page du site */
   html.tch-on, html.tch-on body{overflow:hidden !important;height:100% !important}
   html.tch-on header, html.tch-on footer, html.tch-on #header, html.tch-on #footer-sections,
   html.tch-on .header-announcement-bar-wrapper{display:none !important}
 
-  /* Charte Ty Caden (reprise du site tycaden.fr) */
-  #tc-hub{--sable:#E5DCCE;--creme:#F3EDE5;--papier:#FAF6F0;--prune:#714B4B;--prune-f:#5C3B3B;--doux:#6E504D;
-    --bord:#6B1F2A;--vert:#163E25;--jaune:#F5C518;--or:#B08D57;--ligne:rgba(113,75,75,.22);--encre:#1d1c19;
-    --titre:"Shrikhand",Georgia,serif;--texte:"Bitter",Georgia,serif;
+  /* DA des cartes papier (déc. 2026) : 1 couleur par univers. rouge = à manger · prune = alcools, vins, cocktails · vert = cafés, softs · brun = avis, lettre, producteurs
+     --c = la couleur de l'univers, --bande = la frise en haut des cartes */
+  #tc-hub,#tc-hub[data-th=rouge],#tc-hub [data-th=rouge]{--c:#9A1B22;--c-f:#7E141A;--bande:repeating-linear-gradient(180deg,#9A1B22 0 5px,#F5EEE2 5px 7px)}
+  #tc-hub[data-th=brun],#tc-hub [data-th=brun]{--c:#3A2A24;--c-f:#2A1E19;--bande:repeating-linear-gradient(180deg,#3A2A24 0 5px,#F5EEE2 5px 7px)}
+  #tc-hub[data-th=prune],#tc-hub [data-th=prune]{--c:#5E2A4C;--c-f:#48203A;--bande:repeating-linear-gradient(90deg,#5E2A4C 0 5px,#F5EEE2 5px 8px)}
+  #tc-hub[data-th=vert],#tc-hub [data-th=vert]{--c:#2F4F3F;--c-f:#223A2E;--bande:radial-gradient(circle,#F5EEE2 2.2px,transparent 2.7px) 0 0/12px 12px #2F4F3F}
+  #tc-hub{--sable:#F5EEE2;--creme:#EBE1D0;--papier:#F5EEE2;--encre:#3A2A24;--doux:#5C4A40;--ligne:rgba(58,42,36,.24);
+    --rouge:#9A1B22;--feuille:#4E7A3A;--jaune:#F5C518;--ambre:#E8B774;--nuit:#1d1c19;
+    --titre:"Young Serif",Georgia,serif;--texte:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
     position:fixed;inset:0;z-index:2147483000;overflow-y:auto;-webkit-overflow-scrolling:touch;
-    background:var(--sable);color:var(--prune);font-family:var(--texte);-webkit-tap-highlight-color:transparent}
+    background:var(--sable);color:var(--encre);font-family:var(--texte);-webkit-tap-highlight-color:transparent}
   #tc-hub *{box-sizing:border-box}
   #tc-hub button{font:inherit;color:inherit}
   #tc-hub svg.pi{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-  #tc-hub :focus-visible{outline:3px solid var(--or);outline-offset:2px}
+  #tc-hub :focus-visible{outline:3px solid var(--c);outline-offset:2px}
 
   /* ---------- Accueil ---------- */
-  #tc-hub .page{position:relative;min-height:100%;display:flex;flex-direction:column;justify-content:center;padding:calc(env(safe-area-inset-top) + 34px) 26px calc(env(safe-area-inset-bottom) + 30px)}
-  #tc-hub .page::before{content:"";position:absolute;inset:calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 12px);
-    border:1px solid var(--or);border-radius:16px;pointer-events:none}
-  #tc-hub .col{width:100%;max-width:420px;margin:0 auto}
-  #tc-hub .logo{display:block;width:132px;height:auto;margin:0 auto 6px}
-  #tc-hub .bonjour{font-family:var(--titre);font-weight:400;font-size:34px;line-height:1.1;margin:0;text-align:center;color:var(--prune)}
-  #tc-hub .sous{font-size:14px;font-weight:500;letter-spacing:.5px;margin:6px 0 22px;color:var(--doux);text-align:center}
-  #tc-hub .menu{display:flex;flex-direction:column;gap:10px}
+  #tc-hub .page{position:relative;min-height:100%;display:flex;flex-direction:column}
+  #tc-hub .bande{height:14px;flex:none;background:var(--bande)}
+  /* rouge et brun : 3 lignes fines façon marinière, en bas du bandeau */
+  #tc-hub [data-th=rouge] .bande{height:26px}
+  #tc-hub .tete{display:flex;flex-direction:column}
+  #tc-hub .tete .bande{order:2}
+  #tc-hub .c-haut{display:flex;flex-direction:column}
+  #tc-hub .c-barre,#tc-hub .onglets{width:100%}
+  #tc-hub [data-th=rouge] .c-barre{order:1;width:100%;padding-top:14px}
+  #tc-hub [data-th=rouge] .c-haut .bande{order:2}
+  #tc-hub [data-th=rouge] .onglets{order:3;width:100%}
+  #tc-hub [data-th=vert] .bande,#tc-hub [data-th=vert]>.bande{height:24px}
+  #tc-hub .col{width:100%;max-width:460px;margin:0 auto;padding:0 20px}
+  #tc-hub .page>.col{flex:1;display:flex;flex-direction:column;justify-content:center;padding-top:22px;padding-bottom:24px}
+  #tc-hub .tete{flex:none;background:var(--c);color:var(--sable);padding-top:env(safe-area-inset-top)}
+  #tc-hub .tete .col{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:22px;padding-bottom:12px}
+  #tc-hub .logo{display:block;width:104px;height:104px;flex:none}
+  #tc-hub .bonjour{font-family:var(--titre);font-weight:400;font-size:clamp(32px,10.7vw,42px);line-height:1;margin:0;color:var(--sable)}
+  #tc-hub .sous{font-size:16px;font-weight:600;margin:9px 0 0;color:var(--sable)}
+  #tc-hub .menu{display:flex;flex-direction:column;gap:12px}
   #tc-hub .hero{display:flex;align-items:center;gap:14px;width:100%;min-height:88px;padding:16px 16px 16px 14px;text-align:left;cursor:pointer;
-    background:var(--bord);color:var(--creme);border:0;border-radius:16px;transition:transform .15s ease,background-color .15s ease}
-  #tc-hub .hero:active{transform:scale(.985);background:#5a1823}
-  #tc-hub .hero .rond{width:52px;height:52px;border-radius:50%;background:rgba(243,237,229,.14);display:flex;align-items:center;justify-content:center;flex:none}
+    background:var(--c);color:var(--sable);border:0;transition:transform .15s ease,background-color .15s ease}
+  #tc-hub .hero:active{transform:scale(.985);background:var(--c-f)}
+  #tc-hub .hero .rond{width:52px;height:52px;border-radius:50%;background:rgba(245,238,226,.16);display:flex;align-items:center;justify-content:center;flex:none}
   #tc-hub .hero .rond svg.pi{width:30px;height:30px}
-  #tc-hub .hero b{display:block;font-family:var(--titre);font-weight:400;font-size:22px;line-height:1.15}
-  #tc-hub .hero small{display:block;font-size:14.5px;line-height:1.3;margin-top:3px;color:rgba(243,237,229,.88)}
-  #tc-hub .chev{margin-left:auto;opacity:.7}
-  #tc-hub .lien-acc{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;padding:12px 14px;text-align:left;cursor:pointer;
-    background:var(--papier);border:1px solid var(--ligne);border-radius:14px;text-decoration:none;color:var(--prune);transition:background-color .15s ease}
+  #tc-hub .hero b{display:block;font-family:var(--titre);font-weight:400;font-size:clamp(19px,5.7vw,24px);line-height:1.15}
+  #tc-hub .hero small{display:block;font-size:16px;line-height:1.3;margin-top:4px;color:#F5EEE2}
+  #tc-hub .chev{margin-left:auto;flex:none;display:flex}
+  #tc-hub .lien-acc{display:flex;align-items:center;gap:14px;width:100%;min-height:76px;padding:12px 14px;text-align:left;cursor:pointer;
+    background:var(--sable);border:2px solid var(--c);text-decoration:none;color:var(--c);transition:background-color .15s ease}
   #tc-hub .lien-acc:active{background:var(--creme)}
-  #tc-hub .lien-acc .rond{width:44px;height:44px;border-radius:50%;background:var(--creme);display:flex;align-items:center;justify-content:center;flex:none}
-  #tc-hub .lien-acc b{display:block;font-weight:700;font-size:17px;line-height:1.2;color:var(--prune-f)}
-  #tc-hub .lien-acc small{display:block;font-size:14px;line-height:1.3;color:var(--doux);margin-top:2px}
-  #tc-hub .arcade{position:relative;display:block;margin-top:10px;padding:15px 18px 13px;text-decoration:none;border-radius:14px;
-    background:var(--encre);color:var(--creme);border:1px solid var(--encre)}
+  #tc-hub .lien-acc .rond{width:44px;height:44px;border-radius:50%;background:var(--c);color:var(--sable);display:flex;align-items:center;justify-content:center;flex:none}
+  #tc-hub .lien-acc b{display:block;font-family:var(--titre);font-weight:400;font-size:20px;line-height:1.2;color:var(--c)}
+  #tc-hub .lien-acc small{display:block;font-size:15.5px;line-height:1.3;color:var(--encre);margin-top:2px}
+  #tc-hub .arcade{position:relative;display:block;margin-top:10px;padding:15px 18px 13px;text-decoration:none;
+    background:var(--nuit);color:var(--sable);border:1px solid var(--nuit)}
   #tc-hub .arcade b{display:block;font-family:"VT323",monospace;font-weight:400;font-size:26px;line-height:1;letter-spacing:.5px;color:#F2C14E}
   #tc-hub .arcade small{display:block;font-size:14.5px;color:#e9dcc6;margin-top:4px}
-  #tc-hub .press{position:absolute;right:14px;top:-11px;padding:0 8px;line-height:20px;border:1px solid #F2C14E;border-radius:6px;background:var(--encre);font-family:"VT323",monospace;font-size:17px;letter-spacing:1px;color:#F2C14E}
+  #tc-hub .press{position:absolute;right:14px;top:-11px;padding:0 8px;line-height:20px;border:1px solid #F2C14E;border-radius:6px;background:var(--nuit);font-family:"VT323",monospace;font-size:17px;letter-spacing:1px;color:#F2C14E}
   #tc-hub .press .curseur{display:inline-block;width:8px;height:14px;margin-left:3px;background:#F2C14E;vertical-align:-1px;animation:tch-cli 1.1s steps(2) infinite}
   @keyframes tch-cli{50%{opacity:0}}
   #tc-hub .lettre-btn{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;min-height:56px;padding:9px 14px;text-align:left;cursor:pointer;
-    background:transparent;border:1px dashed rgba(113,75,75,.4);border-radius:14px;color:var(--prune);transition:background-color .15s ease}
+    background:transparent;border:1.5px dashed var(--c);color:var(--c);transition:background-color .15s ease}
   #tc-hub .lettre-btn:active{background:var(--papier)}
   #tc-hub .lettre-btn svg.pi{width:22px;height:22px}
-  #tc-hub .lettre-btn b{display:block;font-weight:600;font-size:15.5px;line-height:1.2;color:var(--prune-f)}
-  #tc-hub .lettre-btn small{display:block;font-size:13px;line-height:1.3;color:var(--doux);margin-top:1px}
+  #tc-hub .lettre-btn b{display:block;font-weight:700;font-size:16px;line-height:1.2;color:var(--c)}
+  #tc-hub .lettre-btn small{display:block;font-size:15px;line-height:1.3;color:var(--encre);margin-top:1px}
   /* Nos producteurs */
-  #tc-hub #tch-prod h2{font-family:var(--titre);font-weight:400;font-size:26px;line-height:1.15;color:var(--prune);margin:6px 0 0;padding-right:40px}
+  #tc-hub #tch-prod h2{font-family:var(--titre);font-weight:400;font-size:26px;line-height:1.15;color:var(--c);margin:6px 0 0;padding-right:40px}
   #tc-hub #tch-prod .intro{font-size:15px;line-height:1.45;color:var(--doux);margin:6px 0 10px}
   #tc-hub .prod{display:flex;gap:13px;padding:15px 0;border-top:1px dotted var(--ligne)}
-  #tc-hub .prod.cible{background:var(--creme);border-radius:16px;padding:15px 13px;border-top-color:transparent;margin:4px 0 6px}
+  #tc-hub .prod.cible{background:var(--creme);padding:15px 13px;border-top-color:transparent;margin:4px 0 6px}
   #tc-hub .prod .pm{flex:none;width:50px;height:50px;border-radius:50%;background:var(--sable);display:flex;align-items:center;justify-content:center;overflow:hidden;
-    font-family:var(--titre);font-size:22px;color:var(--prune)}
+    font-family:var(--titre);font-size:22px;color:var(--c)}
   #tc-hub .prod .pm img{width:100%;height:100%;object-fit:cover}
-  #tc-hub .prod b{display:block;font-size:17px;line-height:1.2;color:var(--prune-f)}
-  #tc-hub .prod .lieu{display:block;font-size:13.5px;color:var(--doux);margin-top:2px}
-  #tc-hub .prod p{font-size:15px;line-height:1.45;color:var(--prune-f);margin:7px 0 0}
+  #tc-hub .prod b{display:block;font-size:17px;line-height:1.2;color:var(--encre)}
+  #tc-hub .prod .lieu{display:block;font-size:15px;color:var(--doux);margin-top:2px}
+  #tc-hub .prod p{font-size:15px;line-height:1.45;color:var(--encre);margin:7px 0 0}
   #tc-hub .prod .mot{font-style:italic}
-  #tc-hub .prod .chez{font-size:13.5px;color:var(--doux)}
-  #tc-hub .prod .chez em{font-style:normal;font-weight:600;color:var(--prune)}
-  #tc-hub .vers-prod{border:0;background:none;padding:0;margin:0;font:inherit;text-align:left;color:var(--bord);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:24px}
-  #tc-hub .lien-prod{display:block;margin:6px auto 0;min-height:44px;padding:0 14px;border:0;background:none;font-size:14.5px;color:var(--prune);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  #tc-hub .prod .chez{font-size:15px;color:var(--doux)}
+  #tc-hub .prod .chez em{font-style:normal;font-weight:600;color:var(--c)}
+  #tc-hub .vers-prod{border:0;background:none;padding:0;margin:0;font:inherit;text-align:left;color:var(--c);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:24px}
+  #tc-hub .lien-prod{display:block;margin:6px auto 0;min-height:44px;padding:0 14px;border:0;background:none;font-size:16px;color:var(--c);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
   #tc-hub #tch-lettre .in{text-align:center}
   #tc-hub #tch-lettre h2{padding:0 34px}
   #tc-hub .champ{display:block;text-align:left;margin:10px 0 0}
-  #tc-hub .champ span{display:block;font-size:14px;font-weight:600;color:var(--prune-f);margin:0 0 4px 2px}
-  #tc-hub .champ input{width:100%;font:inherit;font-size:16px;color:var(--prune-f);background:#fff;border:1px solid var(--ligne);border-radius:12px;padding:12px 14px;outline:none}
-  #tc-hub .champ input:focus{border-color:var(--prune);box-shadow:0 0 0 3px rgba(113,75,75,.15)}
+  #tc-hub .champ span{display:block;font-size:14px;font-weight:600;color:var(--encre);margin:0 0 4px 2px}
+  #tc-hub .champ input{width:100%;font:inherit;font-size:16px;color:var(--encre);background:#fff;border:1px solid var(--ligne);padding:12px 14px;outline:none}
+  #tc-hub .champ input:focus{border-color:var(--c);box-shadow:0 0 0 3px rgba(58,42,36,.14)}
   #tc-hub .piege{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
-  #tc-hub .mention{font-size:13px;line-height:1.4;color:var(--doux);margin:12px 0 0}
+  #tc-hub .mention{font-size:14.5px;line-height:1.4;color:var(--doux);margin:12px 0 0}
   #tc-hub .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 30px);transform:translate(-50%,16px);opacity:0;pointer-events:none;
-    background:var(--prune);color:var(--creme);font-size:15px;font-weight:600;padding:9px 18px;border-radius:999px;transition:all .2s ease;z-index:20}
+    background:var(--c);color:var(--sable);font-size:15px;font-weight:600;padding:9px 18px;border-radius:999px;transition:all .2s ease;z-index:20}
   #tc-hub .toast.vu{opacity:1;transform:translate(-50%,0)}
 
   /* ---------- Voile + tiroirs (avis, fiche produit) ---------- */
-  #tc-hub .voile{position:fixed;inset:0;background:rgba(60,35,35,.45);opacity:0;pointer-events:none;transition:opacity .2s ease;z-index:12}
+  #tc-hub .voile{position:fixed;inset:0;background:rgba(58,42,36,.55);opacity:0;pointer-events:none;transition:opacity .2s ease;z-index:12}
   #tc-hub .voile.vu{opacity:1;pointer-events:auto;transition-duration:.28s}
   #tc-hub .tiroir{position:fixed;left:0;right:0;bottom:0;z-index:13;max-height:92%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
-    background:var(--papier);border-radius:22px 22px 0 0;box-shadow:0 -1px 0 var(--ligne);
+    background:var(--papier);box-shadow:0 -1px 0 var(--ligne);
     padding:14px 24px calc(env(safe-area-inset-bottom) + 26px);transform:translateY(105%);transition:transform .2s cubic-bezier(.4,0,1,1)}
+  #tc-hub .tiroir::before{content:"";display:block;height:12px;margin:-14px -24px 12px;background:var(--bande)}
+  #tc-hub .tiroir[data-th=vert]::before{height:24px}
+  #tc-hub .tiroir[data-th=brun]::before,#tc-hub .tiroir[data-th=rouge]::before{height:26px}
+  #tc-hub #tch-fiche::before{margin:0}
   #tc-hub .tiroir.vu{transform:none;transition:transform .28s cubic-bezier(.2,.8,.2,1)}
   #tc-hub .tiroir .in{max-width:440px;margin:0 auto}
-  #tc-hub .poignee{width:42px;height:4px;border-radius:4px;background:rgba(113,75,75,.3);margin:0 auto 6px}
-  #tc-hub .fermer{position:absolute;right:10px;top:8px;width:44px;height:44px;border:0;background:rgba(250,246,240,.9);border-radius:50%;cursor:pointer;z-index:2;display:flex;align-items:center;justify-content:center;color:var(--prune)}
+  #tc-hub .poignee{width:42px;height:4px;border-radius:4px;background:rgba(58,42,36,.3);margin:0 auto 6px}
+  #tc-hub [data-th=vert]>.fermer,#tc-hub [data-th=brun]>.fermer,#tc-hub [data-th=rouge]>.fermer{top:36px}
+  #tc-hub .fermer{position:absolute;right:10px;top:22px;width:44px;height:44px;border:2px solid var(--c);background:var(--sable);border-radius:50%;cursor:pointer;z-index:2;display:flex;align-items:center;justify-content:center;color:var(--c)}
 
   /* Avis */
   #tc-hub #tch-tiroir .in{text-align:center}
@@ -99,76 +121,80 @@
   #tc-hub .etape{display:none}
   #tc-hub .etape.vu{display:block;animation:tch-in .22s ease}
   @keyframes tch-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-  #tc-hub h2{font-family:var(--titre);font-weight:400;font-size:24px;line-height:1.2;margin:14px 0 8px;color:var(--prune)}
+  #tc-hub h2{font-family:var(--titre);font-weight:400;font-size:26px;line-height:1.2;margin:14px 0 8px;color:var(--c)}
   #tc-hub .txt{font-size:16px;line-height:1.45;color:var(--doux);margin:0 0 14px}
   #tc-hub .etoiles{display:flex;justify-content:center;gap:4px;margin:8px 0 4px}
-  #tc-hub .etoiles button{width:56px;height:56px;border:0;background:none;padding:4px;cursor:pointer;color:var(--prune);transition:transform .12s ease}
+  #tc-hub .etoiles button{width:56px;height:56px;border:0;background:none;padding:4px;cursor:pointer;color:var(--c);transition:transform .12s ease}
   #tc-hub .etoiles svg{width:44px;height:44px;fill:transparent;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;transition:fill .12s ease}
   #tc-hub .etoiles button.on svg{fill:var(--jaune)}
   #tc-hub .etoiles button:active{transform:scale(.9)}
-  #tc-hub .legende{height:22px;font-size:15px;font-weight:600;color:var(--prune)}
+  #tc-hub .legende{height:22px;font-size:15px;font-weight:600;color:var(--c)}
   #tc-hub .ou{display:flex;align-items:center;gap:12px;margin:22px 0 12px;color:var(--doux);font-size:14px;font-weight:500}
   #tc-hub .ou::before,#tc-hub .ou::after{content:"";flex:1;height:1px;background:var(--ligne)}
-  #tc-hub .choix-chef{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:12px 14px;text-align:left;background:transparent;border:1px dashed var(--prune);border-radius:14px;cursor:pointer}
+  #tc-hub .choix-chef{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:12px 14px;text-align:left;background:transparent;border:1px dashed var(--c);cursor:pointer}
   #tc-hub .choix-chef:active{background:var(--creme)}
   #tc-hub .choix-chef .rond{width:44px;height:44px;border-radius:50%;background:var(--creme);display:flex;align-items:center;justify-content:center;flex:none}
-  #tc-hub .choix-chef b{display:block;font-weight:700;font-size:17px;color:var(--prune-f)}
+  #tc-hub .choix-chef b{display:block;font-weight:700;font-size:17px;color:var(--encre)}
   #tc-hub .choix-chef small{display:block;font-size:14px;color:var(--doux)}
-  #tc-hub textarea,#tc-hub input[type=text]{width:100%;font:inherit;font-size:16px;color:var(--prune-f);background:#fff;border:1px solid var(--ligne);border-radius:12px;padding:12px 14px;outline:none;text-align:left}
+  #tc-hub textarea,#tc-hub input[type=text]{width:100%;font:inherit;font-size:16px;color:var(--encre);background:#fff;border:1px solid var(--ligne);padding:12px 14px;outline:none;text-align:left}
   #tc-hub textarea{min-height:120px;resize:vertical}
-  #tc-hub textarea:focus,#tc-hub input[type=text]:focus{border-color:var(--prune);box-shadow:0 0 0 3px rgba(113,75,75,.15)}
+  #tc-hub textarea:focus,#tc-hub input[type=text]:focus{border-color:var(--c);box-shadow:0 0 0 3px rgba(58,42,36,.14)}
   #tc-hub .case{display:flex;align-items:center;gap:10px;min-height:44px;margin:10px 0 6px;font-size:15.5px;text-align:left;cursor:pointer}
-  #tc-hub .case input{width:22px;height:22px;accent-color:var(--bord);flex:none}
-  #tc-hub .action{display:block;width:100%;margin-top:14px;min-height:52px;padding:14px 18px;font-weight:700;font-size:17px;text-align:center;text-decoration:none;color:var(--creme);background:var(--bord);border:0;border-radius:14px;cursor:pointer}
+  #tc-hub .case input{width:22px;height:22px;accent-color:var(--c);flex:none}
+  #tc-hub .action{display:block;width:100%;margin-top:14px;min-height:52px;padding:14px 18px;font-weight:700;font-size:17px;text-align:center;text-decoration:none;color:var(--sable);background:var(--c);border:0;cursor:pointer}
   #tc-hub .action:disabled{opacity:.55}
-  #tc-hub .lien{display:inline-block;margin-top:8px;min-height:44px;padding:0 12px;border:0;background:none;font-size:15px;color:var(--doux);text-decoration:underline;cursor:pointer}
+  #tc-hub .lien{display:inline-block;margin-top:8px;min-height:44px;padding:0 12px;border:0;background:none;font-size:16px;color:var(--doux);text-decoration:underline;cursor:pointer}
   #tc-hub .erreur{min-height:20px;font-size:14.5px;color:#9b2c2c;margin:8px 0 0}
   #tc-hub .q-pas{font-size:14px;font-weight:600;color:var(--doux);margin:10px 0 0}
-  #tc-hub .q-sous{font-size:16px;font-weight:700;color:var(--prune-f);margin:16px 0 8px}
+  #tc-hub .q-sous{font-size:16px;font-weight:700;color:var(--encre);margin:16px 0 8px}
   #tc-hub .puces{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:6px 0 4px}
-  #tc-hub .puce{min-height:48px;padding:10px 16px;font:inherit;font-size:16px;font-weight:600;color:var(--prune-f);background:#fff;border:1px solid var(--ligne);border-radius:24px;cursor:pointer}
-  #tc-hub .puce[aria-pressed=true]{background:var(--prune);border-color:var(--prune);color:var(--creme)}
-  #tc-hub .action.second{background:transparent;color:var(--bord);border:1.5px solid var(--bord)}
+  #tc-hub .puce{min-height:48px;padding:10px 16px;font:inherit;font-size:16px;font-weight:600;color:var(--encre);background:#fff;border:1px solid var(--ligne);border-radius:24px;cursor:pointer}
+  #tc-hub .puce[aria-pressed=true]{background:var(--c);border-color:var(--c);color:var(--sable)}
+  #tc-hub .action.second{background:transparent;color:var(--c);border:1.5px solid var(--c)}
   #tc-hub .duo{display:flex;flex-direction:column}
   #tc-hub .duo.chef-dabord #tch-dire-chef{order:-1}
   #tc-hub .q-liens{display:flex;justify-content:center;flex-wrap:wrap;gap:4px}
   #tc-hub #tch-brouillon{min-height:150px}
-  #tc-hub .conseil{font-size:15px;line-height:1.4;color:var(--prune-f);background:var(--creme);border-radius:12px;padding:10px 14px;margin:10px 0 0}
-  #tc-hub .gros-picto{display:flex;justify-content:center;margin-top:12px;color:var(--bord)}
+  #tc-hub .conseil{font-size:15px;line-height:1.4;color:var(--encre);background:var(--creme);padding:10px 14px;margin:10px 0 0}
+  #tc-hub .gros-picto{display:flex;justify-content:center;margin-top:12px;color:var(--c)}
   #tc-hub .gros-picto svg.pi{width:44px;height:44px;stroke-width:1.4}
 
   /* ---------- Cartes (plein écran) ---------- */
   #tc-hub .carte{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;background:var(--sable);transform:translateX(100%);transition:transform .2s cubic-bezier(.4,0,1,1);visibility:hidden}
   #tc-hub .carte.vu{transform:none;visibility:visible;transition:transform .28s cubic-bezier(.2,.8,.2,1)}
-  #tc-hub .c-haut{flex:none;padding:calc(env(safe-area-inset-top) + 8px) 12px 0;background:rgba(229,220,206,.96);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--ligne)}
-  #tc-hub .c-barre{display:flex;align-items:center;gap:4px;max-width:900px;margin:0 auto}
-  #tc-hub .c-retour{flex:none;width:44px;height:44px;border:0;background:none;cursor:pointer;color:var(--prune);display:flex;align-items:center;justify-content:center}
-  #tc-hub .c-titre{font-family:var(--titre);font-weight:400;font-size:23px;margin:0;flex:1;color:var(--prune)}
-  #tc-hub .onglets{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:8px 2px 10px;max-width:900px;margin:0 auto;scroll-snap-type:x proximity}
+  #tc-hub .c-haut{flex:none;padding-top:env(safe-area-inset-top);background:var(--c);transition:background-color .2s ease}
+  #tc-hub .c-barre{display:flex;align-items:center;gap:4px;max-width:900px;margin:0 auto;padding:8px 12px 10px}
+  #tc-hub .c-retour{flex:none;width:44px;height:44px;border:0;background:none;cursor:pointer;color:var(--sable);display:flex;align-items:center;justify-content:center}
+  #tc-hub .c-titre{font-family:var(--titre);font-weight:400;font-size:28px;line-height:1.1;margin:0;flex:1;color:var(--sable)}
+  #tc-hub .onglets{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:12px 16px;scroll-padding:0 16px;scroll-snap-type:x proximity;background:var(--sable);border-bottom:1.5px solid var(--c)}
   #tc-hub .onglets::-webkit-scrollbar{display:none}
-  #tc-hub .onglet{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;scroll-snap-align:start;border:1px solid var(--ligne);background:var(--papier);border-radius:999px;padding:0 14px 0 11px;font-size:15px;font-weight:600;cursor:pointer;white-space:nowrap;color:var(--prune);transition:background-color .15s,color .15s,border-color .15s}
+  #tc-hub .onglet{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:46px;scroll-snap-align:start;border:2px solid var(--c);background:var(--sable);padding:0 14px 0 11px;font-size:16px;font-weight:700;cursor:pointer;white-space:nowrap;color:var(--c);transition:background-color .15s,color .15s}
   #tc-hub .onglet svg.pi{width:19px;height:19px}
-  #tc-hub .onglet[aria-selected=true]{background:var(--prune);color:var(--creme);border-color:var(--prune)}
+  #tc-hub .onglet[aria-selected=true]{background:var(--c);color:var(--sable);border-color:var(--c)}
   #tc-hub .c-corps{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 16px calc(env(safe-area-inset-bottom) + 30px)}
   #tc-hub .c-zone{max-width:760px;margin:0 auto}
-  #tc-hub .section-titre{font-family:var(--titre);font-weight:400;font-size:21px;margin:22px 0 4px;color:var(--prune)}
-  #tc-hub .s-note{font-size:14.5px;color:var(--doux);margin:0 0 8px}
+  #tc-hub .section-titre{display:flex;align-items:center;gap:10px;font-family:var(--titre);font-weight:400;font-size:25px;line-height:1.15;margin:28px 0 6px;padding-bottom:7px;border-bottom:1.5px solid var(--c);color:var(--c)}
+  #tc-hub .section-titre i{flex:none;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--c)}
+  #tc-hub .cdc{display:flex;align-items:center;gap:7px;font-size:15.5px;margin:12px 0 0}
+  #tc-hub svg.co{flex:none;width:16px;height:15px;fill:var(--rouge)}
+  #tc-hub .nom svg.co,#tc-hub .n svg.co{display:inline-block;margin-left:7px;vertical-align:-1px}
+  #tc-hub .s-note{font-size:16px;line-height:1.4;color:var(--encre);margin:8px 0}
 
   /* Grille (burgers, avec photos) */
   #tc-hub .grille{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}
   @media (min-width:600px){#tc-hub .grille{grid-template-columns:repeat(3,minmax(0,1fr))}}
-  #tc-hub .carte-p{display:flex;flex-direction:column;text-align:left;padding:0;border:1px solid var(--ligne);background:var(--papier);border-radius:14px;overflow:hidden;cursor:pointer;transition:transform .12s ease}
+  #tc-hub .carte-p{display:flex;flex-direction:column;text-align:left;padding:0;border:2px solid var(--c);background:var(--sable);overflow:hidden;cursor:pointer;transition:transform .12s ease}
   #tc-hub .carte-p:active{transform:scale(.98)}
   #tc-hub .vignette{position:relative;aspect-ratio:1/1;background:var(--creme);overflow:hidden;display:flex;align-items:center;justify-content:center}
   #tc-hub .vignette img{width:100%;height:100%;object-fit:cover;display:block}
   #tc-hub .detoure{background:var(--creme)}
   #tc-hub .detoure img{object-fit:contain !important;padding:7% 0}
-  #tc-hub .mono{font-family:var(--titre);color:var(--prune);opacity:.55;font-size:44px;line-height:1}
+  #tc-hub .mono{font-family:var(--titre);color:var(--c);font-size:44px;line-height:1}
   #tc-hub .vignette .pastille{position:absolute;left:8px;top:8px}
   #tc-hub .infos{padding:10px 12px 12px;display:flex;flex-direction:column;gap:3px;flex:1}
-  #tc-hub .nom{font-family:var(--titre);font-weight:400;font-size:18px;line-height:1.15;color:var(--prune)}
-  #tc-hub .acc{font-size:13.5px;line-height:1.3;color:var(--doux);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  #tc-hub .prix{margin-top:auto;padding-top:6px;font-weight:700;font-size:16px;color:var(--prune-f)}
+  #tc-hub .nom{font-family:var(--titre);font-weight:400;font-size:20px;line-height:1.15;color:var(--encre)}
+  #tc-hub .acc{font-size:15px;line-height:1.35;color:var(--encre);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  #tc-hub .prix{margin-top:auto;padding-top:6px;font-weight:700;font-size:18px;color:var(--c)}
   #tc-hub .prix small,#tc-hub .p small{font-weight:500;color:var(--doux);font-size:13px}
 
   /* Ardoise (boissons, desserts) : nom ..... prix */
@@ -176,73 +202,78 @@
   #tc-hub .art{display:flex;gap:12px;align-items:center;width:100%;min-height:64px;padding:10px 2px;border:0;border-bottom:1px solid var(--ligne);background:none;text-align:left;cursor:pointer}
   #tc-hub .art:last-child{border-bottom:0}
   #tc-hub .art:active{background:rgba(243,237,229,.7)}
-  #tc-hub .th{width:52px;height:52px;flex:none;border-radius:10px;background:var(--creme);overflow:hidden;display:flex;align-items:center;justify-content:center}
+  #tc-hub .th{width:52px;height:52px;flex:none;background:var(--creme);overflow:hidden;display:flex;align-items:center;justify-content:center}
   #tc-hub .th img{width:100%;height:100%;object-fit:cover;display:block}
   #tc-hub .th .mono{font-size:22px}
   #tc-hub .art .tx{flex:1;min-width:0}
-  #tc-hub .l1{display:flex;align-items:baseline;gap:6px}
-  #tc-hub .art .n{font-weight:600;font-size:16.5px;line-height:1.25;color:var(--prune-f)}
-  #tc-hub .pt{flex:1;min-width:14px;border-bottom:2px dotted rgba(113,75,75,.35);transform:translateY(-4px)}
-  #tc-hub .art .p{font-weight:700;font-size:16px;white-space:nowrap;color:var(--prune-f)}
-  #tc-hub .l2{display:flex;align-items:center;gap:6px;margin-top:3px;min-width:0}
-  #tc-hub .art .a{font-size:14px;line-height:1.3;color:var(--doux);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #tc-hub .l1{display:flex;align-items:baseline;gap:12px}
+  #tc-hub .art .n{flex:1;min-width:0;font-weight:600;font-size:17.5px;line-height:1.25;color:var(--encre)}
+  #tc-hub .art .p{font-weight:700;font-size:17.5px;white-space:nowrap;color:var(--encre)}
+  #tc-hub .l2{display:flex;align-items:flex-start;flex-wrap:wrap;gap:5px 7px;margin-top:3px}
+  #tc-hub .art .a{flex:1 1 130px;min-width:0;font-size:15.5px;line-height:1.35;color:var(--doux);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+  /* Tous les formats visibles dans la liste (25 / 33 / 50 cl), comme sur la carte papier */
+  #tc-hub .fmts{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:5px;font-size:15.5px;line-height:1.35;color:var(--doux)}
+  #tc-hub .fmts span{white-space:nowrap}
+  #tc-hub .fmts b{font-size:17px;font-weight:700;color:var(--encre);margin-left:3px}
 
   /* Listes non cliquables (accompagnements, extras, sauces, glaces) */
   #tc-hub .lignes{margin-top:4px}
   #tc-hub .ligne{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 2px;border-bottom:1px solid var(--ligne)}
   #tc-hub .ligne:last-child{border-bottom:0}
-  #tc-hub .ligne .th{width:40px;height:40px;border-radius:8px}
+  #tc-hub .ligne .th{width:40px;height:40px;}
   #tc-hub .ligne .th .mono{font-size:18px}
   #tc-hub .l-txt{flex:1;min-width:0}
-  #tc-hub .l-txt b{display:block;font-weight:600;font-size:15.5px;line-height:1.25;color:var(--prune-f)}
-  #tc-hub .l-txt small{display:block;font-size:13.5px;color:var(--doux);line-height:1.3}
-  #tc-hub .l-prix{flex:none;font-weight:700;font-size:15px;white-space:nowrap;color:var(--prune-f)}
-  #tc-hub .parfums{font-size:14.5px;color:var(--doux);margin:10px 0 0;line-height:1.45}
-  #tc-hub .parfums b{color:var(--prune-f)}
+  #tc-hub .l-txt b{display:block;font-weight:600;font-size:17px;line-height:1.25;color:var(--encre)}
+  #tc-hub .l-txt small{display:block;font-size:15px;color:var(--doux);line-height:1.3}
+  #tc-hub .l-prix{flex:none;font-weight:700;font-size:17px;white-space:nowrap;color:var(--encre)}
+  #tc-hub .parfums{font-size:16px;color:var(--encre);margin:12px 0 0;line-height:1.45}
+  #tc-hub .parfums b{color:var(--encre)}
 
   /* Pastilles : une couleur = un sens */
-  #tc-hub .pastille{display:inline-block;flex:none;font-size:12px;font-weight:600;line-height:1.5;padding:1px 8px;border-radius:999px;background:var(--creme);color:var(--prune-f);white-space:nowrap}
-  #tc-hub .pastille.vert{background:#D8E3D3;color:var(--vert)}
-  #tc-hub .pastille.jaune{background:#FBEFB8;color:#5A3A3A}
-  #tc-hub .pastille.bord{background:#EBD9D6;color:var(--bord)}
-  #tc-hub .l-prix.inclus{background:#D8E3D3;color:var(--vert);font-size:12.5px;padding:2px 9px;border-radius:999px}
+  #tc-hub .pastille{display:inline-block;flex:none;font-size:13px;font-weight:700;line-height:1.5;padding:1px 9px;border-radius:999px;background:var(--creme);color:var(--encre);white-space:nowrap}
+  #tc-hub .pastille.local{background:var(--c);color:var(--sable)}
+  #tc-hub .pastille.vert{background:var(--feuille);color:#fff}
+  #tc-hub .pastille.jaune{background:var(--ambre);color:var(--encre)}
+  #tc-hub .pastille.bord{background:var(--sable);color:var(--c);box-shadow:inset 0 0 0 1.5px var(--c)}
+  #tc-hub .l-prix.inclus{background:var(--feuille);color:#fff;font-size:14px;padding:2px 10px;border-radius:999px}
 
   #tc-hub .c-etat{text-align:center;color:var(--doux);padding:40px 10px;font-size:16px}
-  #tc-hub .squelette{height:64px;border-radius:12px;margin-top:10px;background:linear-gradient(90deg,#ddd2c2 0%,#ebe3d6 50%,#ddd2c2 100%);background-size:200% 100%;animation:tch-sq 1.2s linear infinite}
+  #tc-hub .squelette{height:64px;margin-top:10px;background:linear-gradient(90deg,#e6dac6 0%,#f0e7d8 50%,#e6dac6 100%);background-size:200% 100%;animation:tch-sq 1.2s linear infinite}
   @keyframes tch-sq{to{background-position:-200% 0}}
-  #tc-hub .c-pied{font-size:13px;color:var(--doux);text-align:center;margin:28px 0 0}
+  #tc-hub .c-pied{font-size:14.5px;line-height:1.4;color:var(--doux);text-align:center;margin:28px 0 0}
 
   /* Fiche produit (demi-page) */
   #tc-hub #tch-fiche{padding:0 0 calc(env(safe-area-inset-bottom) + 24px)}
-  #tc-hub .f-photo{position:relative;aspect-ratio:16/11;background:var(--creme);border-radius:22px 22px 0 0;overflow:hidden;display:flex;align-items:center;justify-content:center}
+  #tc-hub .f-photo{position:relative;aspect-ratio:16/11;background:var(--creme);overflow:hidden;display:flex;align-items:center;justify-content:center}
   #tc-hub .f-photo img{width:100%;height:100%;object-fit:cover;display:block}
   #tc-hub .f-photo .mono{font-size:96px}
   #tc-hub .f-photo .poignee{position:absolute;left:50%;top:8px;transform:translateX(-50%);background:rgba(255,255,255,.75);margin:0;z-index:1}
   #tc-hub .f-corps{padding:16px 22px 0}
-  #tc-hub .f-nom{font-family:var(--titre);font-weight:400;font-size:27px;line-height:1.15;margin:0;color:var(--prune)}
-  #tc-hub .f-acc{font-size:16px;color:var(--doux);margin:6px 0 0}
-  #tc-hub .f-prix{font-weight:700;font-size:21px;margin:8px 0 0;color:var(--prune-f)}
+  #tc-hub .f-nom{font-family:var(--titre);font-weight:400;font-size:30px;line-height:1.15;margin:0;color:var(--c)}
+  #tc-hub .f-acc{font-size:17px;line-height:1.4;color:var(--encre);margin:6px 0 0}
+  #tc-hub .f-prix{font-weight:700;font-size:24px;margin:8px 0 0;color:var(--encre)}
   #tc-hub .f-tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
   #tc-hub .formats{margin:14px 0 0;border-top:1px solid var(--ligne)}
   #tc-hub .format{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:8px 0;font-size:16px;border-bottom:1px solid var(--ligne)}
-  #tc-hub .format b{font-size:17px;white-space:nowrap;color:var(--prune-f)}
-  #tc-hub .format .hh{display:block;font-size:12.5px;font-weight:700;color:#5A3A3A;background:#FBEFB8;border-radius:999px;padding:0 7px;margin-top:2px}
-  #tc-hub .f-desc{font-size:16px;line-height:1.5;margin:16px 0 0;color:var(--prune-f)}
-  #tc-hub .f-titre{font-family:var(--titre);font-weight:400;font-size:17px;color:var(--prune);margin:20px 0 8px}
+  #tc-hub .format b{font-size:17px;white-space:nowrap;color:var(--encre)}
+  #tc-hub .format .hh{display:block;font-size:12.5px;font-weight:700;color:var(--encre);background:var(--ambre);border-radius:999px;padding:0 7px;margin-top:2px}
+  #tc-hub .f-desc{font-size:17px;line-height:1.5;margin:16px 0 0;color:var(--encre)}
+  #tc-hub .f-titre{font-family:var(--titre);font-weight:400;font-size:20px;color:var(--c);margin:22px 0 8px}
   #tc-hub .compo{display:flex;flex-wrap:wrap;gap:6px}
-  #tc-hub .compo span{font-size:14.5px;padding:5px 11px;border-radius:999px;background:var(--creme);color:var(--prune-f)}
-  #tc-hub .a-savoir{margin:14px 0 0;padding:10px 12px;border-radius:12px;background:#FBEFB8;color:#5A3A3A;font-size:14.5px;line-height:1.4}
-  #tc-hub .f-details{margin:14px 0 0;padding:0;list-style:none;font-size:15px;line-height:1.45}
+  #tc-hub .compo span{font-size:16px;padding:5px 11px;background:var(--creme);color:var(--encre)}
+  #tc-hub .a-savoir{margin:14px 0 0;padding:10px 12px;background:var(--ambre);color:var(--encre);font-size:14.5px;line-height:1.4}
+  #tc-hub .f-details{margin:14px 0 0;padding:0;list-style:none;font-size:16px;line-height:1.45}
   #tc-hub .f-details li{display:flex;gap:8px;padding:7px 0;border-top:1px dotted var(--ligne)}
   #tc-hub .f-details li span{flex:none;width:96px;color:var(--doux);font-weight:600}
-  #tc-hub .vers-extras{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:12px;padding:10px 14px;border:1px dashed var(--prune);border-radius:14px;background:transparent;font-weight:700;font-size:15.5px;cursor:pointer;color:var(--prune)}
+  #tc-hub .vers-extras{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:12px;padding:10px 14px;border:1px dashed var(--c);background:transparent;font-weight:700;font-size:16px;cursor:pointer;color:var(--c)}
   #tc-hub .vers-extras:active{background:var(--creme)}
-  #tc-hub .f-note{font-size:12.5px;color:var(--doux);margin:16px 0 0}
+  #tc-hub .f-note{font-size:14.5px;line-height:1.4;color:var(--doux);margin:18px 0 0}
 
   @media (prefers-reduced-motion:reduce){#tc-hub *{animation:none !important;transition:none !important}}
   @media (min-width:700px){
-    #tc-hub .page{padding-top:60px} #tc-hub .logo{width:150px}
-    #tc-hub .tiroir{left:50%;right:auto;width:520px;bottom:auto;top:50%;border-radius:22px;max-height:88%;box-shadow:0 20px 60px rgba(60,35,35,.25);
+    #tc-hub .logo{width:128px;height:128px} #tc-hub .bonjour{font-size:52px}
+    #tc-hub .tiroir{left:50%;right:auto;width:520px;bottom:auto;top:50%;max-height:88%;box-shadow:0 20px 60px rgba(58,42,36,.3);
       transform:translate(-50%,-46%);opacity:0;pointer-events:none;transition:transform .2s ease,opacity .2s ease}
     #tc-hub .tiroir.vu{transform:translate(-50%,-50%);opacity:1;pointer-events:auto;transition:transform .28s ease,opacity .28s ease}
     #tc-hub #tch-tiroir .poignee{display:none}
@@ -251,23 +282,27 @@
 
 <div id="tc-hub">
   <!-- Accueil -->
-  <div class="page">
+  <div class="page" data-th="rouge">
+    <div class="tete">
+      <div class="bande"></div>
+      <div class="col">
+        <div><h1 class="bonjour">Bonjour&nbsp;!</h1><p class="sous">Restaurant · café · Caden</p></div>
+        <img class="logo" src="https://ctrlaltresto-prog.github.io/tycaden-hub/logo-clair.png" width="104" height="104" alt="Ty Caden, restaurant et café">
+      </div>
+    </div>
     <div class="col">
-      <img class="logo" src="https://images.squarespace-cdn.com/content/v1/6a1439d6aeac1645f972719e/2eea207d-b604-4a52-a027-da005aabadb7/Logo+2_Badge_Noir_FondBeige.png?format=500w" alt="Ty Caden, restaurant et café">
-      <h1 class="bonjour">Bonjour !</h1>
-      <p class="sous">Restaurant · café · Caden</p>
       <nav class="menu" aria-label="Menu digital">
         <button class="hero" type="button" data-va="#burgers">
           <span class="rond" data-picto="burger"></span>
           <span><b>La carte des burgers</b><small>faits maison, classiques et burger du moment</small></span>
           <span class="chev" data-picto="chevron"></span>
         </button>
-        <button class="lien-acc" type="button" data-va="#boissons">
+        <button class="lien-acc" type="button" data-va="#boissons" data-th="prune">
           <span class="rond" data-picto="biere"></span>
           <span><b>La carte des boissons</b><small>chaud, froid, avec ou sans bulles</small></span>
           <span class="chev" data-picto="chevron"></span>
         </button>
-        <button class="lien-acc" type="button" data-va="#avis">
+        <button class="lien-acc" type="button" data-va="#avis" data-th="brun">
           <span class="rond" data-picto="etoile"></span>
           <span><b>Laisser un avis</b><small>un mot sur votre passage, ça nous aide</small></span>
           <span class="chev" data-picto="chevron"></span>
@@ -277,17 +312,19 @@
           <b>La borne d'arcade</b>
           <small>un petit jeu en attendant votre plat ?</small>
         </a>
-        <button class="lettre-btn" type="button" data-va="#lettre" id="tch-lettre-btn">
+        <button class="lettre-btn" type="button" data-th="brun" data-va="#lettre" id="tch-lettre-btn">
           <span data-picto="lettre"></span>
           <span><b>La petite lettre de Ty&nbsp;Caden</b><small>1 mail par semaine, pas plus</small></span>
         </button>
       </nav>
     </div>
+    <div class="bande"></div>
   </div>
 
   <!-- Cartes (burgers, boissons) -->
   <section class="carte" id="tch-carte" aria-label="La carte" aria-hidden="true">
     <div class="c-haut">
+      <div class="bande"></div>
       <div class="c-barre">
         <button class="c-retour" type="button" data-retour="" aria-label="Retour au menu" data-picto="retour"></button>
         <h2 class="c-titre" id="tch-c-titre">La carte</h2>
@@ -302,7 +339,7 @@
   <div class="voile" id="tch-voile"></div>
 
   <!-- Avis / mot au chef -->
-  <div class="tiroir" id="tch-tiroir" role="dialog" aria-modal="true" aria-labelledby="tch-titre-panneau">
+  <div class="tiroir" id="tch-tiroir" data-th="brun" role="dialog" aria-modal="true" aria-labelledby="tch-titre-panneau">
     <button class="fermer" type="button" data-retour="" aria-label="Fermer" data-picto="fermer"></button>
     <div class="in">
       <div class="poignee"></div>
@@ -359,7 +396,7 @@
   </div>
 
   <!-- Petite lettre (newsletter) -->
-  <div class="tiroir" id="tch-lettre" role="dialog" aria-modal="true" aria-labelledby="tch-lettre-titre">
+  <div class="tiroir" id="tch-lettre" data-th="brun" role="dialog" aria-modal="true" aria-labelledby="tch-lettre-titre">
     <button class="fermer" type="button" data-retour="" aria-label="Fermer" data-picto="fermer"></button>
     <div class="in">
       <div class="poignee"></div>
@@ -384,7 +421,7 @@
   </div>
 
   <!-- Nos producteurs -->
-  <div class="tiroir" id="tch-prod" role="dialog" aria-modal="true" aria-labelledby="tch-prod-titre">
+  <div class="tiroir" id="tch-prod" data-th="brun" role="dialog" aria-modal="true" aria-labelledby="tch-prod-titre">
     <button class="fermer" type="button" data-retour="" aria-label="Fermer" data-picto="fermer"></button>
     <div class="in">
       <div class="poignee"></div>
@@ -412,7 +449,7 @@
   var AVIS_GOOGLE = "https://search.google.com/local/writereview?placeid=ChIJoeDIN0yTD0gRx85tYvLB4Fk";
   var AVIS_TRIPADVISOR = "https://www.tripadvisor.fr/UserReviewEdit-g2477803-d34446064-Ty_caden-Caden_Morbihan_Brittany.html";
   var SEUIL_CHEF = 3; // jusqu'à cette note, « Le dire au chef » passe en premier. Les deux boutons sont TOUJOURS proposés à tout le monde (règles Google).
-  // Cartes : [titre de l'onglet, picto, [[famille Shopcaisse, sous-titre, options], ...]]
+  // Cartes : [titre de l'onglet, picto, [[famille Shopcaisse, sous-titre, options], ...], couleur (rouge, prune, vert), titre en haut de la carte]
   // options : grille = cartes avec photo (sinon liste ardoise) · garde = clés gardées · liste = lignes non cliquables · plus = prix en « + » · note · parfums
   var VUES = {
     burgers: {titre: "La carte des burgers", onglets: [
@@ -424,17 +461,18 @@
                              ["GLACES", "Glaces", {garde:/^glace-(1|deux|trois)-boule/, liste:true, parfums:/-la-boule$/}]]]
     ]},
     boissons: {titre: "La carte des boissons", sansSupplements: true, onglets: [
-      ["Signatures", "etoile", [["BOISSONS SIGNATURES", ""]]],
-      ["Cafés & thés", "tasse", [["BOISSONS CHAUDES", ""]]],
-      ["Softs", "soft", [["SODAS", "Sodas"], ["JUS DE FRUITS", "Jus de fruits"], ["EAUX", "Eaux"], ["SIROPS & DIABOLOS", "Sirops & diabolos"]]],
-      ["Bières", "biere", [["BIERES PRESSION", "À la pression"], ["BIERES BOUTEILLES", "En bouteille"]]],
-      ["Cidres", "pomme", [["CIDRES", ""]]],
-      ["Cocktails", "cocktail", [["COCKTAILS", "Cocktails"], ["MOCKTAILS", "Sans alcool"]]],
-      ["Vins", "vin", [["VINS BLANCS", "Blancs"], ["VINS ROSES", "Rosés"], ["VINS ROUGES", "Rouges"]]],
-      ["Apéritifs", "flute", [["APERITIFS", ""]]],
-      ["Digestifs", "digestif", [["DIGESTIFS", "Digestifs"], ["RHUMS & WHISKEYS", "Rhums & whiskies"]]]
+      ["Signatures", "etoile", [["BOISSONS SIGNATURES", ""]], "vert", "Cafés et softs"],
+      ["Cafés & thés", "tasse", [["BOISSONS CHAUDES", ""]], "vert", "Cafés et softs"],
+      ["Softs", "soft", [["SODAS", "Sodas"], ["JUS DE FRUITS", "Jus de fruits"], ["EAUX", "Eaux"], ["SIROPS & DIABOLOS", "Sirops & diabolos"]], "vert", "Cafés et softs"],
+      ["Bières", "biere", [["BIERES PRESSION", "À la pression"], ["BIERES BOUTEILLES", "En bouteille"]], "prune", "Les alcools"],
+      ["Cidres", "pomme", [["CIDRES", ""]], "prune", "Les alcools"],
+      ["Cocktails", "cocktail", [["COCKTAILS", "Cocktails"], ["MOCKTAILS", "Sans alcool"]], "prune", "Les cocktails"],
+      ["Vins", "vin", [["VINS BLANCS", "Blancs", {rond:"#D9B45A"}], ["VINS ROSES", "Rosés", {rond:"#E0A08E"}], ["VINS ROUGES", "Rouges", {rond:"#8E3B34"}]], "prune", "Les vins"],
+      ["Apéritifs", "flute", [["APERITIFS", ""]], "prune", "Les alcools"],
+      ["Digestifs", "digestif", [["DIGESTIFS", "Digestifs"], ["RHUMS & WHISKEYS", "Rhums & whiskies"]], "prune", "Les alcools"]
     ]}
   };
+  var COUPS_DE_COEUR = /^(le-paysan|latte-a-la-rose|latte-pistache|cafe-creme|ginger-beer|kombucha|breizh-ile-cocktail-moment|madeleine|moscow-mule|london-mule|skumenn-rye-ipa|rhum-don-papa|laphroaig|chapeau-melon-rouge|chardonnay|chapeau-melon-chardo|cotes-de-provence(-rose)?)$/; // les cœurs de la carte papier
   var CUISSONS = "Bleu, saignant, à point ou bien cuit";
   var SANS_GLUTEN_EXCLUS = /paysan|breizh/; // burgers sans option sans gluten : poulet pané (Paysan), andouille avec traces de gluten (Breizh)
   var AFFICHER_ALLERGENES = false; // en attente : allergènes à valider par le chef (recettes des sauces, étiquettes) avant affichage
@@ -474,6 +512,7 @@
     retour: '<path d="M14.5 6l-6 6 6 6"/>',
     fermer: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>'
   };
+  var COEUR = '<svg class="co" viewBox="0 0 24 22" role="img" aria-label="Coup de cœur"><path d="M12 21C4 14.500 1 11 1 6.800 1 3.500 3.500 1 6.600 1 8.900 1 10.900 2.300 12 4.300 13.100 2.300 15.100 1 17.400 1 20.500 1 23 3.500 23 6.800 23 11 20 14.500 12 21Z"/></svg>';
   function picto(nom){ return '<svg class="pi" viewBox="0 0 24 24" aria-hidden="true">' + (PICTOS[nom] || "") + '</svg>'; }
 
   var hub = document.getElementById("tc-hub");
@@ -727,9 +766,15 @@
   function initiale(nom){ var m = sansAccent(String(nom).replace(/^(les|le|la|l')\s*/i, "")).match(/[a-z0-9]/i); return m ? m[0].toUpperCase() : "·"; }
   function lireCache(){ try { var c = JSON.parse(localStorage.getItem("tycaden_carte") || "null"); return c && c.d ? c : null; } catch(_){ return null; } }
   function ecrireCache(d){ try { localStorage.setItem("tycaden_carte", JSON.stringify({t:Date.now(), d:d})); } catch(_){} }
+  function theme(){ // couleur et titre de la carte selon l'onglet, comme les cartes papier
+    var o = VUES[vue].onglets[ongletActif[vue]], th = o[3] || "rouge";
+    $("tch-carte").setAttribute("data-th", th); $("tch-fiche").setAttribute("data-th", th); $("tch-c-titre").textContent = o[4] || VUES[vue].titre;
+  }
+  function themeDe(famille){ var r = "rouge"; Object.keys(VUES).forEach(function(v){ VUES[v].onglets.forEach(function(o){ if (o[3] && o[2].some(function(s){ return s[0] === famille; })) r = o[3]; }); }); return r; }
+  function nomCoeur(cls, g){ var n = el("span", cls, g.nom); if (COUPS_DE_COEUR.test(g.cle)) n.insertAdjacentHTML("beforeend", COEUR); return n; }
   function ouvrirVue(v){
     if (v === vue) return;
-    vue = v; $("tch-c-titre").textContent = VUES[v].titre; $("tch-carte").setAttribute("aria-label", VUES[v].titre);
+    vue = v; theme(); $("tch-carte").setAttribute("aria-label", VUES[v].titre);
     if (donnees){ dessinerOnglets(); dessinerOnglet(ongletActif[v]); } else if (!chargement) squelette();
     $("tch-corps").scrollTop = 0;
   }
@@ -798,7 +843,7 @@
       var n = def[2].reduce(function(t, s){ return t + groupesDe(s).length; }, 0);
       if (!n) return;
       var b = el("button", "onglet"); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("data-i", i);
-      b.innerHTML = picto(def[1]); b.appendChild(document.createTextNode(def[0]));
+      b.setAttribute("data-th", def[3] || "rouge"); b.innerHTML = picto(def[1]); b.appendChild(document.createTextNode(def[0]));
       b.setAttribute("aria-selected", i === ongletActif[vue] ? "true" : "false");
       b.onclick = function(){ choisirOnglet(i); };
       o.appendChild(b);
@@ -806,10 +851,11 @@
     o.scrollLeft = 0; var act = o.querySelector("[aria-selected=true]"); if (act && act.offsetLeft + act.offsetWidth > o.clientWidth) o.scrollLeft = act.offsetLeft - 16;
   }
   function aBoeuf(g){ return /vbf/i.test(g.descCaisse); }
-  // Une couleur = un sens : vert = local / origine, bordeaux = maison, jaune = happy hour, neutre = sans alcool
+  // Comme sur le papier : Local = couleur de la carte, Bio et bœuf français = vert, maison = contour, jaune = happy hour, neutre = sans alcool
   function pastillesDe(g){
     var t = String(g.fiche.tags || "").toLowerCase(), r = [];
-    if (/local/.test(t)) r.push(["Local", "vert"]);
+    if (/local/.test(t)) r.push(["Local", "local"]);
+    if (/\bbio\b/.test(t)) r.push(["Bio", "vert"]);
     if (aBoeuf(g)) r.push(["Bœuf français", "vert"]);
     if (/sans alcool/.test(t) || /sans-alcool/.test(g.cle) || g.famille === "MOCKTAILS") r.push(["Sans alcool", ""]);
     if (/maison/.test(t) || (g.famille === "BURGERS" && /maison/i.test(g.descCaisse))) r.push(["Maison", "bord"]);
@@ -834,10 +880,11 @@
   }
   function ouvrir(g){ va("#" + vue + "/" + encodeURIComponent(g.id)); }
   function dessinerOnglet(i){
-    var def = VUES[vue].onglets[i], z = $("tch-zone"); z.innerHTML = "";
+    var def = VUES[vue].onglets[i], z = $("tch-zone"); z.innerHTML = ""; theme();
+    if (def[2].some(function(s){ return !opts(s).liste && groupesDe(s).some(function(g){ return COUPS_DE_COEUR.test(g.cle); }); })){ var cdc = el("p", "cdc"); cdc.innerHTML = COEUR.replace('role="img" aria-label="Coup de cœur"', 'aria-hidden="true"'); cdc.appendChild(document.createTextNode("Nos coups de cœur")); z.appendChild(cdc); }
     def[2].forEach(function(s){
       var o = opts(s), liste = groupesDe(s); if (!liste.length) return;
-      if (s[1] || def[2].length > 1) z.appendChild(el("h3", "section-titre", s[1] || def[0]));
+      if (s[1] || def[2].length > 1){ var st = z.appendChild(el("h3", "section-titre")); if (o.rond) st.appendChild(el("i")).style.background = o.rond; st.appendChild(document.createTextNode(s[1] || def[0])); }
       else z.appendChild(el("div")).style.height = "12px";
       if (o.note) z.appendChild(el("p", "s-note", o.note));
       if (o.liste){ // lignes d'information (pas de fiche)
@@ -864,7 +911,7 @@
           var v = el("div", "vignette"); visuel(v, g);
           var ps = pastillesDe(g); if (ps.length) v.appendChild(pastille(ps[0]));
           c.appendChild(v);
-          var inf = el("div", "infos"); inf.appendChild(el("span", "nom", g.nom));
+          var inf = el("div", "infos"); inf.appendChild(nomCoeur("nom", g));
           var acc = g.fiche.acc || g.descCaisse; if (acc) inf.appendChild(el("span", "acc", acc));
           var pr = el("span", "prix"); pr.appendChild(prixDe(g)); inf.appendChild(pr); c.appendChild(inf);
           c.onclick = function(){ ouvrir(g); };
@@ -879,10 +926,12 @@
         var r = el("button", "art"); r.type = "button";
         var th = el("div", "th"); visuel(th, g); r.appendChild(th);
         var tx = el("div", "tx"), l1 = el("div", "l1");
-        l1.appendChild(el("span", "n", g.nom)); l1.appendChild(el("span", "pt"));
-        var p = el("span", "p"); p.appendChild(prixDe(g)); l1.appendChild(p); tx.appendChild(l1);
+        var multi = g.formats.length > 1 && g.formats.every(function(f){ return f.f; });
+        l1.appendChild(nomCoeur("n", g));
+        if (!multi){ var p = el("span", "p"); p.appendChild(prixDe(g)); l1.appendChild(p); } tx.appendChild(l1);
         var ps = pastillesDe(g), acc = g.fiche.acc || g.descCaisse;
         if (ps.length || acc){ var l2 = el("div", "l2"); if (ps.length) l2.appendChild(pastille(ps[0])); if (acc) l2.appendChild(el("span", "a", acc)); tx.appendChild(l2); }
+        if (multi){ var fs = el("div", "fmts"); g.formats.forEach(function(f){ var x = el("span", null, f.f + " "); x.appendChild(el("b", null, euros(f.p))); fs.appendChild(x); }); tx.appendChild(fs); }
         r.appendChild(tx);
         r.onclick = function(){ ouvrir(g); };
         ard.appendChild(r);
@@ -927,7 +976,7 @@
   function montrerFiche(id){
     var g = groupes[id], box = $("tch-fiche-in");
     if (!g){ if (donnees) box.innerHTML = "<p class='c-etat'>Ce produit n'est plus à la carte.</p>"; return; }
-    var fi = g.fiche, burger = g.famille === "BURGERS";
+    var fi = g.fiche, burger = g.famille === "BURGERS"; $("tch-fiche").setAttribute("data-th", themeDe(g.famille));
     box.innerHTML = "";
     var ph = el("div", "f-photo"); ph.appendChild(el("div", "poignee"));
     visuel(ph, g);
@@ -978,7 +1027,7 @@
         c.appendChild(ob);
       }
       var sgTxt = sgOk ? (opt.some(function(x){ return /gluten/i.test(x.nom); }) ? "Sans gluten : seul le pain est remplacé. Une allergie ? Prévenez-nous avant de commander." : "") : "Pas d'option sans gluten sur ce burger (" + (/paysan/.test(g.cle) ? "poulet pané" : "andouille avec traces de gluten") + ").";
-      if (sgTxt){ var sgP = el("p", "f-desc", sgTxt); sgP.style.fontSize = "0.88em"; sgP.style.color = "#6E504D"; c.appendChild(sgP); }
+      if (sgTxt){ var sgP = el("p", "f-desc", sgTxt); sgP.style.fontSize = "16px"; c.appendChild(sgP); }
       var iEx = -1; VUES.burgers.onglets.forEach(function(o, i){ if (o[0] === "Extras") iEx = i; });
       if (iEx >= 0 && VUES.burgers.onglets[iEx][2].some(function(s){ return groupesDe(s).length; })){
         var bx = el("button", "vers-extras"); bx.type = "button"; bx.innerHTML = picto("plus"); bx.appendChild(document.createTextNode("Voir les extras (bacon, œuf, fromage…)"));

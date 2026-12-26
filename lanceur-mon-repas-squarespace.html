@@ -1,0 +1,20 @@
+<!-- Ty Caden · LANCEUR de la page /mon-repas : à coller UNE SEULE FOIS dans le bloc de code de la page /mon-repas, à la place de tout l'ancien code.
+     La vraie page est sur GitHub (fichier mon-repas.html) : les mises à jour se font là-bas, plus jamais ici. -->
+<div id="tc-repas-boot" style="position:fixed;inset:0;z-index:2147483000;background:#F5EEE2;display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;color:#9A1B22;font-size:18px;text-align:center;padding:24px">Chargement de votre menu…</div>
+<script>
+(function(){
+  var URL_PAGE = "https://ctrlaltresto-prog.github.io/tycaden-hub/mon-repas.html";
+  var boot = document.getElementById("tc-repas-boot");
+  fetch(URL_PAGE + "?v=" + Math.floor(Date.now() / 600000), {cache: "no-cache"})
+    .then(function(r){ if (!r.ok) throw 0; return r.text(); })
+    .then(function(html){
+      boot.removeAttribute("style"); boot.innerHTML = html;
+      Array.prototype.forEach.call(boot.querySelectorAll("script"), function(o){
+        var s = document.createElement("script"); s.text = o.text; o.parentNode.replaceChild(s, o);
+      });
+    })
+    .catch(function(){
+      boot.innerHTML = "La page ne s'affiche pas pour le moment.<br>Réessayez dans un instant ou appelez-nous au 02 30 85 56 73.";
+    });
+})();
+</script>

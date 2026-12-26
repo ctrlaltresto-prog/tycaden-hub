@@ -1,0 +1,359 @@
+<!-- ============================================================
+     TY CADEN - « Mon repas de groupe » (plein écran, style Hub)
+     Page /mon-repas, chargée par lanceur-mon-repas-squarespace.html (ne plus coller ce fichier dans Squarespace)
+     Les convives arrivent par : https://www.tycaden.fr/mon-repas?g=CODE
+     ============================================================ -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;family=Young+Serif&amp;display=swap" rel="stylesheet">
+
+<div id="tc-repas" role="main">
+  <div class="page"><div class="col" id="tcr-zone">
+    <p class="charge">Chargement de votre menu…</p>
+    <noscript><p class="charge">Cette page a besoin de JavaScript. Pour choisir votre menu, appelez-nous au <a href="tel:0230855673">02 30 85 56 73</a>.</p></noscript>
+  </div></div>
+</div>
+
+<style>
+  /* Pleine page : on masque l'en-tête et le pied de page du site (comme le Hub) */
+  html.tcr-on, html.tcr-on body{overflow:hidden !important;height:100% !important}
+  html.tcr-on header, html.tcr-on footer, html.tcr-on #header, html.tcr-on #footer-sections,
+  html.tcr-on .header-announcement-bar-wrapper{display:none !important}
+
+    /* DA des cartes papier (déc. 2026) : 1 couleur par univers. rouge = à manger · prune = alcools, vins, cocktails · vert = cafés, softs, petite lettre
+     --c = la couleur de l'univers, --bande = la frise en haut des cartes */
+  #tc-repas,#tc-repas[data-th=rouge],#tc-repas [data-th=rouge]{--c:#9A1B22;--c-f:#7E141A;--bande:repeating-linear-gradient(180deg,#9A1B22 0 5px,#F5EEE2 5px 7px)}
+  #tc-repas[data-th=brun],#tc-repas [data-th=brun]{--c:#3A2A24;--c-f:#2A1E19;--bande:repeating-linear-gradient(180deg,#3A2A24 0 5px,#F5EEE2 5px 7px)}
+  #tc-repas[data-th=prune],#tc-repas [data-th=prune]{--c:#5E2A4C;--c-f:#48203A;--bande:repeating-linear-gradient(90deg,#5E2A4C 0 5px,#F5EEE2 5px 8px)}
+  #tc-repas[data-th=vert],#tc-repas [data-th=vert]{--c:#2F4F3F;--c-f:#223A2E;--bande:radial-gradient(circle,#F5EEE2 2.2px,transparent 2.7px) 0 0/12px 12px #2F4F3F}
+  #tc-repas{--sable:#F5EEE2;--creme:#EBE1D0;--papier:#F5EEE2;--encre:#3A2A24;--doux:#5C4A40;--ligne:rgba(58,42,36,.24);
+    --rouge:#9A1B22;--feuille:#4E7A3A;--jaune:#F5C518;--ambre:#E8B774;--nuit:#1d1c19;
+    --titre:"Young Serif",Georgia,serif;--texte:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+    position:fixed;inset:0;z-index:2147483000;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+    background:var(--sable);color:var(--encre);font-family:var(--texte);-webkit-tap-highlight-color:transparent}
+  #tc-repas *{box-sizing:border-box}
+  #tc-repas button,#tc-repas input,#tc-repas textarea{font:inherit;color:inherit}
+  #tc-repas svg.pi{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  #tc-repas :focus-visible{outline:3px solid var(--c);outline-offset:2px}
+  #tc-repas a{color:var(--c)}
+
+  #tc-repas .page{position:relative;min-height:100%;padding-bottom:calc(env(safe-area-inset-bottom) + 30px)}
+  #tc-repas .page::before{content:"";display:block;height:10px;background:var(--c)}
+  #tc-repas .tete::after{content:"";display:block;height:26px;margin:14px calc(50% - 50vw) 0;background:var(--bande)}
+  #tc-repas .col{width:100%;max-width:460px;margin:0 auto;padding:18px 20px 0;animation:tcr-in .28s ease}
+  #tc-repas .tete{background:var(--c);color:var(--sable);margin:-18px calc(50% - 50vw) 22px;padding:14px calc(50vw - 50%) 0}
+  #tc-repas .tete>div{display:flex;align-items:center;justify-content:space-between;gap:16px}
+  @keyframes tcr-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  #tc-repas .charge{text-align:center;font-size:16px;color:var(--doux)}
+  #tc-repas .logo{display:block;width:100px;height:100px;flex:none}
+  #tc-repas h1{font-family:var(--titre);font-weight:400;font-size:clamp(31px,10.2vw,40px);line-height:1;margin:0;color:var(--sable)}
+  #tc-repas h2{font-family:var(--titre);font-weight:400;font-size:28px;line-height:1.15;margin:4px 0 4px;color:var(--c)}
+  #tc-repas .sous{font-size:16px;font-weight:600;margin:9px 0 0;color:var(--sable)}
+  #tc-repas .intro{font-size:17px;line-height:1.45;color:var(--doux);margin:0 0 16px}
+
+  /* carte du repas */
+  #tc-repas .repas{border:2px solid var(--c);padding:16px 18px;text-align:center;margin-bottom:14px}
+  #tc-repas .repas b{display:block;font-family:var(--titre);font-weight:400;font-size:23px;line-height:1.15;color:var(--c)}
+  #tc-repas .repas span{display:block;font-size:17px;color:var(--encre);margin-top:6px}
+  #tc-repas .repas small{display:block;font-size:16px;color:var(--doux);margin-top:4px}
+  #tc-repas .limite{display:inline-block;margin-top:10px;padding:3px 10px;border-radius:99px;background:var(--creme);font-size:15px;font-weight:600;color:var(--encre)}
+
+  /* boutons façon Hub */
+  #tc-repas .hero{display:flex;align-items:center;gap:14px;width:100%;min-height:80px;padding:14px 16px 14px 14px;text-align:left;cursor:pointer;
+    background:var(--c);color:var(--sable);border:0;transition:transform .15s ease,background-color .15s ease}
+  #tc-repas .hero:active{transform:scale(.985);background:var(--c-f)}
+  #tc-repas .hero[disabled]{opacity:.65;cursor:wait}
+  #tc-repas .hero .rond{width:50px;height:50px;border-radius:50%;background:rgba(245,238,226,.16);display:flex;align-items:center;justify-content:center;flex:none}
+  #tc-repas .hero .rond svg.pi{width:28px;height:28px}
+  #tc-repas .hero b{display:block;font-family:var(--titre);font-weight:400;font-size:21px;line-height:1.15}
+  #tc-repas .hero small{display:block;font-size:15.5px;line-height:1.3;margin-top:3px;color:#F5EEE2}
+  #tc-repas .chev{margin-left:auto;opacity:.7}
+  #tc-repas .lien-acc{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;padding:12px 14px;text-align:left;cursor:pointer;margin-top:12px;
+    background:var(--sable);border:2px solid var(--c);text-decoration:none;color:var(--c);transition:background-color .15s ease}
+  #tc-repas .lien-acc:active{background:var(--creme)}
+  #tc-repas .lien-acc .rond{width:42px;height:42px;border-radius:50%;background:var(--c);color:var(--sable);display:flex;align-items:center;justify-content:center;flex:none}
+  #tc-repas .lien-acc b{display:block;font-weight:700;font-size:16.5px;line-height:1.2;color:var(--encre)}
+  #tc-repas .lien-acc small{display:block;font-size:15.5px;line-height:1.3;color:var(--doux);margin-top:2px}
+
+  /* étapes */
+  #tc-repas .haut{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  #tc-repas .retour{width:42px;height:42px;border-radius:50%;border:1px solid var(--ligne);background:var(--papier);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+  #tc-repas .points{display:flex;gap:6px;margin-left:auto}
+  #tc-repas .points i{width:26px;height:6px;border-radius:9px;background:rgba(58,42,36,.22)}
+  #tc-repas .points i.on{background:var(--c)}
+  #tc-repas .etape{font-size:16px;font-weight:600;color:var(--doux)}
+  #tc-repas .choix{display:flex;align-items:center;gap:14px;width:100%;min-height:92px;padding:16px;margin-top:12px;text-align:left;cursor:pointer;
+    background:var(--papier);border:2px solid var(--c);transition:transform .12s ease,border-color .12s ease,background-color .12s ease}
+  #tc-repas .choix:active{transform:scale(.985)}
+  #tc-repas .choix .num{width:46px;height:46px;flex:none;display:flex;align-items:center;justify-content:center;font:700 16px var(--texte);
+    border:2px solid var(--c);color:var(--c);border-radius:50%}
+  #tc-repas .choix.p2 .num{}
+  #tc-repas .choix b{font-family:var(--titre);font-size:20px;line-height:1.3;font-weight:400;color:var(--encre)}
+  #tc-repas .choix.on{border-color:var(--c);background:var(--creme)}
+  #tc-repas .choix.on .num{background:var(--c);border-color:var(--c);color:var(--sable)}
+  #tc-repas .dessert{margin-top:16px;text-align:center;font-size:16.5px;color:var(--encre)}
+  #tc-repas .dessert em{font-style:italic;color:var(--encre)}
+
+  /* formulaire */
+  #tc-repas .recap-mini{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+  #tc-repas .recap-mini button{border:1px solid var(--ligne);background:var(--papier);border-radius:99px;padding:8px 12px;font-size:15.5px;cursor:pointer;text-align:left}
+  #tc-repas .recap-mini button b{color:var(--c)}
+  #tc-repas label.f{display:block;font-size:16px;font-weight:600;color:var(--encre);margin:12px 0 5px}
+  #tc-repas input[type=text],#tc-repas input[type=tel],#tc-repas input[type=email],#tc-repas textarea{width:100%;font-size:17px;padding:13px 14px;
+    border:1px solid var(--ligne);background:#fff;color:var(--encre)}
+  #tc-repas textarea{min-height:62px;resize:vertical}
+  #tc-repas input:focus,#tc-repas textarea:focus{outline:none;border-color:var(--c);box-shadow:0 0 0 3px rgba(154,27,34,.15)}
+  #tc-repas .coche{display:flex;gap:10px;align-items:flex-start;font-size:16px;line-height:1.4;margin:16px 0 4px;cursor:pointer;color:var(--encre)}
+  #tc-repas .coche input{margin-top:2px;width:20px;height:20px;accent-color:var(--c);flex:none}
+  #tc-repas .envoyer{margin-top:18px}
+  #tc-repas .err{min-height:1em;margin-top:12px;font-size:14.5px;line-height:1.45;color:var(--rouge);text-align:center}
+  #tc-repas .legal{font-size:14.5px;line-height:1.45;color:var(--doux);margin-top:16px}
+  #tc-repas .hp{position:absolute;left:-5000px;width:1px;height:1px;overflow:hidden}
+
+  /* messages et confirmation */
+  #tc-repas .note{background:var(--papier);border:1px solid var(--ligne);border-left:4px solid var(--c);padding:12px 14px;font-size:16px;line-height:1.45;margin:0 0 14px;color:var(--encre);text-align:left}
+  #tc-repas .ok-rond{width:78px;height:78px;margin:0 auto 10px;border-radius:50%;background:var(--vert);color:var(--sable);display:flex;align-items:center;justify-content:center}
+  #tc-repas .ok-rond svg.pi{width:40px;height:40px;stroke-width:2.2}
+  #tc-repas .recap{background:var(--papier);border:1px solid var(--ligne);padding:6px 16px 12px;margin:16px 0 6px;text-align:left}
+  #tc-repas .recap div{padding:10px 0;border-bottom:1px dotted var(--ligne)}
+  #tc-repas .recap div:last-child{border-bottom:0}
+  #tc-repas .recap span{display:block;font-size:15px;font-weight:600;color:var(--doux)}
+  #tc-repas .recap b{display:block;font-size:17px;font-weight:600;line-height:1.3;color:var(--encre);margin-top:2px}
+  #tc-repas .recap .al b{color:var(--rouge)}
+  #tc-repas .petit{text-align:center;font-size:15px;color:var(--doux);margin:8px 0 16px}
+  #tc-repas .pied{text-align:center;font-size:15px;color:var(--doux);margin-top:18px}
+  @media (prefers-reduced-motion:reduce){#tc-repas .col{animation:none}#tc-repas .hero,#tc-repas .choix{transition:none}}
+</style>
+
+<script>
+(function(){
+  "use strict";
+  var HOOK = "https://hook.eu1.make.com/9vl8lm3dvbo2rgyp6cvuv8w8ckpyriix";
+  var LOGO = "https://ctrlaltresto-prog.github.io/tycaden-hub/logo-clair.png";
+  var TEL = '<a href="tel:0230855673">02 30 85 56 73</a>';
+  var root = document.getElementById("tc-repas");
+  if (!root) return;
+  /* plein écran : le bloc passe directement dans la page, comme le Hub */
+  try { document.body.appendChild(root); document.documentElement.classList.add("tcr-on"); } catch (e) {}
+  var zone = document.getElementById("tcr-zone");
+  var code = "";
+  try { code = (new URLSearchParams(location.search).get("g") || "").trim().toUpperCase().slice(0, 40); } catch (e) {}
+  var menu = null, sending = false;
+  var sel = {e: "", p: ""}, form = {nom: "", tel: "", email: "", all: "", news: false};
+
+  var PI = {
+    fourchette: '<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-2 6 0 8v10"/>',
+    chev: '<path d="M9 6l6 6-6 6"/>',
+    retour: '<path d="M15 6l-6 6 6 6"/>',
+    ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    perso: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>',
+    partage: '<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/>',
+    tel: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+    stylo: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'
+  };
+  function pi(n){ return '<svg class="pi" viewBox="0 0 24 24" aria-hidden="true">' + (PI[n] || "") + '</svg>'; }
+  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
+  function frDate(iso,long){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(iso||"")) return "";
+    var p=iso.split("-"), d=new Date(+p[0],+p[1]-1,+p[2]);
+    try { return d.toLocaleDateString("fr-FR", long?{weekday:"long",day:"numeric",month:"long"}:{day:"numeric",month:"long"}); } catch(e){ return p[2]+"/"+p[1]; }
+  }
+  function pad(n){return (n<10?"0":"")+n;}
+  function today(){var d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+  function parse(t){ var o={}; String(t||"").trim().split("&").forEach(function(kv){ if(!kv) return; var i=kv.indexOf("="); var k=i<0?kv:kv.slice(0,i), v=i<0?"":kv.slice(i+1); try{ o[decodeURIComponent(k)]=decodeURIComponent(v.replace(/\+/g," ")); }catch(e){ o[k]=v; } }); return o; }
+  function store(k,v){ try { if(v===null) localStorage.removeItem("tcg_"+k); else localStorage.setItem("tcg_"+k, JSON.stringify(v)); } catch(e){} }
+  function load(k){ try { return JSON.parse(localStorage.getItem("tcg_"+k)||"null"); } catch(e){ return null; } }
+  function show(html){ zone.innerHTML = html; zone.style.animation="none"; void zone.offsetWidth; zone.style.animation=""; try { root.scrollTop = 0; } catch(e){} }
+  function on(id, fn){ var el=document.getElementById(id); if(el) el.onclick=fn; }
+  function plat(n){ return n==="2" ? menu.p2 : menu.p1; }
+  function entree(n){ return n==="2" ? menu.e2 : menu.e1; }
+
+  /* Appel Make : 15 s maxi, 1 nouvel essai si le réseau lâche.
+     Réponse : {ok:"1",...}, {ok:"0",erreur:"..."}, {file:true} (mis en attente par Make) ou erreur réseau. */
+  function call(params, tries){
+    tries = tries == null ? 1 : tries;
+    var body = Object.keys(params).map(function(k){return encodeURIComponent(k)+"="+encodeURIComponent(params[k]==null?"":params[k]);}).join("&");
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function(){ if(ctrl) ctrl.abort(); }, 15000);
+    return fetch(HOOK,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:body,signal:ctrl?ctrl.signal:undefined})
+      .then(function(r){ return r.text().then(function(t){ return {status:r.status, text:t}; }); })
+      .then(function(r){
+        clearTimeout(timer);
+        var t=(r.text||"").trim();
+        if (/^accepted$/i.test(t)) return {file:true};
+        if (r.status>=500 || t.indexOf("ok=")!==0) return {ok:"0", erreur:"panne"};
+        return parse(t);
+      })
+      .catch(function(err){
+        clearTimeout(timer);
+        if (tries>0) return new Promise(function(res){ setTimeout(res, 2000); }).then(function(){ return call(params, tries-1); });
+        throw err;
+      });
+  }
+
+  /* ---------- écrans ---------- */
+  function entete(sous){
+    return '<div class="tete"><div><div><h1>Bonjour&nbsp;!</h1><p class="sous">'+(sous||"Repas de groupe · Ty Caden")+'</p></div>'+
+      '<img class="logo" src="'+LOGO+'" alt="Ty Caden" width="100" height="100"></div></div>';
+  }
+  function carteRepas(){
+    return '<div class="repas"><b>'+esc(menu.nom)+'</b>'+
+      '<span>'+esc(frDate(menu.date,true))+(menu.heure?' · '+esc(menu.heure):'')+'</span>'+
+      (menu.menu?'<small>'+esc(menu.menu)+'</small>':'')+
+      (menu.limite?'<span class="limite">Choix possibles jusqu\'au '+esc(frDate(menu.limite))+'</span>':'')+'</div>';
+  }
+  function askCode(msg){
+    show(entete()+
+      '<p class="intro" style="text-align:center">'+(msg||'Entrez le code reçu de votre organisateur.')+'</p>'+
+      '<label class="f" for="tcr-code">Code du groupe</label>'+
+      '<input type="text" id="tcr-code" autocapitalize="characters" autocomplete="off" placeholder="ex. DUPONT-1912-K7" value="'+esc(code)+'">'+
+      '<button class="hero envoyer" id="tcr-go"><span class="rond">'+pi("fourchette")+'</span><span><b>Voir le menu</b></span><span class="chev">'+pi("chev")+'</span></button>'+
+      '<p class="pied">Un souci ? '+TEL+'</p>');
+    on("tcr-go", function(){
+      var v=document.getElementById("tcr-code").value.trim().toUpperCase().replace(/\s+/g,"");
+      if(v){ code=v.slice(0,40); try{ history.replaceState(null,"","?g="+encodeURIComponent(code)); }catch(e){} start(); }
+    });
+  }
+  function down(msg){
+    show(entete()+'<div class="note">'+msg+'</div>'+
+      '<button class="hero" id="tcr-retry"><span class="rond">'+pi("retour")+'</span><span><b>Réessayer</b></span></button>'+
+      '<a class="lien-acc" href="tel:0230855673"><span class="rond">'+pi("tel")+'</span><span><b>Appeler Ty Caden</b><small>02 30 85 56 73</small></span></a>');
+    on("tcr-retry", start);
+  }
+  function start(){
+    if(!code){ askCode(); return; }
+    if(navigator.onLine===false){ down("Pas de connexion internet sur ce téléphone. Reconnectez-vous puis réessayez."); return; }
+    show('<p class="charge">Chargement de votre menu…</p>');
+    call({a:"info",g:code}).then(function(r){
+      if(r.file){ down("Notre service de réservation est momentanément indisponible. Réessayez dans quelques minutes, ou appelez-nous."); return; }
+      if(r.ok!=="1"){
+        if(r.erreur==="introuvable") askCode("Ce code n'est pas reconnu. Vérifiez le lien reçu (il doit finir par ?g=…), ou appelez-nous au "+TEL+".");
+        else down("Petit souci technique de notre côté. Réessayez dans quelques minutes, ou appelez-nous.");
+        return;
+      }
+      if(!r.e1||!r.p1){ down("Le menu de ce repas n'est pas encore prêt. Réessayez plus tard ou appelez-nous."); return; }
+      menu=r;
+      var me = load("moi"); if(me){ form.nom=me.nom||""; form.tel=me.tel||""; form.email=me.email||""; }
+      var ferme = r.statut!=="ouvert" || (r.limite && today()>r.limite);
+      if(ferme) showClosed(); else accueil();
+    }).catch(function(){
+      down("Impossible de joindre Ty Caden pour l'instant (connexion lente ou coupée). Réessayez dans un instant, ou appelez-nous.");
+    });
+  }
+  function accueil(){
+    var mine = load("fait_"+code);
+    show(entete()+carteRepas()+
+      (mine?'<div class="note">Depuis ce téléphone, <b>'+esc(mine.nom)+'</b> a déjà choisi : '+esc(entree(mine.e))+' et '+esc(plat(mine.p))+'.</div>':'')+
+      '<button class="hero" id="tcr-go"><span class="rond">'+pi(mine?"stylo":"fourchette")+'</span><span><b>'+(mine?'Changer mon choix':'Choisir mon menu')+'</b><small>'+(mine?'Même téléphone : votre choix sera remplacé':'Entrée et plat, en 1 minute')+'</small></span><span class="chev">'+pi("chev")+'</span></button>'+
+      (mine?'<button class="lien-acc" id="tcr-autre"><span class="rond">'+pi("perso")+'</span><span><b>Inscrire une autre personne</b><small>Un proche sans smartphone, par exemple</small></span></button>':'')+
+      '<p class="pied">Une question ? '+TEL+'</p>');
+    on("tcr-go", function(){ sel={e:mine?mine.e:"",p:mine?mine.p:""}; etapeEntree(); });
+    on("tcr-autre", function(){ sel={e:"",p:""}; form={nom:"",tel:"",email:"",all:"",news:false}; etapeEntree(); });
+  }
+  function haut(n, retour){
+    return '<div class="haut"><button class="retour" id="tcr-back" aria-label="Retour">'+pi("retour")+'</button>'+
+      '<span class="etape">Étape '+n+' sur 3</span><span class="points">'+[1,2,3].map(function(i){return '<i class="'+(i<=n?"on":"")+'"></i>';}).join("")+'</span></div>';
+  }
+  function choix(cls, val, label, actif){
+    return '<button class="choix '+cls+(actif?' on':'')+'" data-v="'+val+'"><span class="num">'+val+'</span><b>'+esc(label)+'</b></button>';
+  }
+  function etapeEntree(){
+    show(haut(1)+'<h2>Votre entrée</h2><p class="intro">Touchez votre choix.</p>'+
+      choix("p1","1",menu.e1,sel.e==="1")+(menu.e2?choix("p1","2",menu.e2,sel.e==="2"):""));
+    on("tcr-back", accueil);
+    Array.prototype.forEach.call(zone.querySelectorAll(".choix"), function(b){
+      b.onclick=function(){ sel.e=b.getAttribute("data-v"); b.classList.add("on"); setTimeout(etapePlat, 220); };
+    });
+  }
+  function etapePlat(){
+    show(haut(2)+'<h2>Votre plat</h2><p class="intro">Touchez votre choix.</p>'+
+      choix("p2","1",menu.p1,sel.p==="1")+(menu.p2?choix("p2","2",menu.p2,sel.p==="2"):"")+
+      (menu.dessert?'<p class="dessert">En dessert pour tout le monde : <em>'+esc(menu.dessert)+'</em></p>':''));
+    on("tcr-back", etapeEntree);
+    Array.prototype.forEach.call(zone.querySelectorAll(".choix"), function(b){
+      b.onclick=function(){ sel.p=b.getAttribute("data-v"); b.classList.add("on"); setTimeout(etapeVous, 220); };
+    });
+  }
+  function etapeVous(msg){
+    show(haut(3)+'<h2>Vos coordonnées</h2>'+
+      '<div class="recap-mini"><button id="tcr-me">Entrée <b>'+sel.e+'</b> · '+esc(entree(sel.e))+'</button><button id="tcr-mp">Plat <b>'+sel.p+'</b> · '+esc(plat(sel.p))+'</button></div>'+
+      '<form id="tcr-form" novalidate>'+
+      '<label class="f" for="tcr-nom">Prénom et nom *</label><input type="text" id="tcr-nom" maxlength="80" autocomplete="name" value="'+esc(form.nom)+'">'+
+      '<label class="f" for="tcr-tel">Téléphone *</label><input type="tel" id="tcr-tel" maxlength="25" autocomplete="tel" inputmode="tel" value="'+esc(form.tel)+'">'+
+      '<label class="f" for="tcr-mail">E-mail *</label><input type="email" id="tcr-mail" maxlength="120" autocomplete="email" value="'+esc(form.email)+'">'+
+      '<label class="f" for="tcr-all">Allergies ou régime particulier</label><textarea id="tcr-all" maxlength="300" placeholder="ex. sans gluten, allergie aux fruits à coque…">'+esc(form.all)+'</textarea>'+
+      '<div class="hp" aria-hidden="true"><input type="text" id="tcr-site" tabindex="-1" autocomplete="off"></div>'+
+      '<label class="coche"><input type="checkbox" id="tcr-news"'+(form.news?' checked':'')+'><span>J\'accepte de recevoir les nouvelles de Ty Caden (menus, soirées). Désinscription en un clic.</span></label>'+
+      '<button class="hero envoyer" type="submit" id="tcr-send"><span class="rond">'+pi("ok")+'</span><span><b>Valider mon choix</b><small>Il vous attendra à votre place</small></span></button>'+
+      '<div class="err" id="tcr-err" role="alert">'+(msg||"")+'</div>'+
+      '<p class="legal">Vos coordonnées servent à organiser ce repas (vous joindre en cas de besoin) et ne sont jamais transmises à des tiers. Vous ne recevrez nos nouvelles que si vous cochez la case. Erreur dans votre choix ? Recommencez avec le même téléphone : votre choix sera remplacé.</p>'+
+      '</form>');
+    on("tcr-back", function(){ garder(); etapePlat(); });
+    on("tcr-me", function(e){ e.preventDefault(); garder(); etapeEntree(); });
+    on("tcr-mp", function(e){ e.preventDefault(); garder(); etapePlat(); });
+    document.getElementById("tcr-form").addEventListener("submit", send);
+  }
+  function val(id){var el=document.getElementById(id); return el?el.value.trim():"";}
+  function garder(){
+    if(!document.getElementById("tcr-nom")) return;
+    form={nom:val("tcr-nom"), tel:val("tcr-tel"), email:val("tcr-mail"), all:val("tcr-all"), news:document.getElementById("tcr-news").checked};
+  }
+  function send(ev){
+    ev.preventDefault();
+    if(sending) return;
+    garder();
+    var err=document.getElementById("tcr-err"); err.textContent="";
+    var dg=form.tel.replace(/\D/g,"");
+    if(sel.e!=="1"&&sel.e!=="2"){ etapeEntree(); return; }
+    if(sel.p!=="1"&&sel.p!=="2"){ etapePlat(); return; }
+    if(form.nom.length<2){err.textContent="Indiquez votre prénom et votre nom.";return;}
+    if(dg.length<9||dg.length>15){err.textContent="Indiquez un numéro de téléphone valide.";return;}
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email)){err.textContent="Indiquez une adresse e-mail valide.";return;}
+    if(navigator.onLine===false){err.textContent="Pas de connexion internet. Reconnectez-vous puis validez à nouveau : vos réponses sont gardées.";return;}
+    var btn=document.getElementById("tcr-send"); btn.disabled=true; btn.querySelector("b").textContent="Envoi…"; sending=true;
+    var data={a:"choix",g:code,nom:form.nom,tel:form.tel,tk:dg.slice(-9),email:form.email,e:sel.e,p:sel.p,all:form.all,news:form.news?"1":"0"};
+    if(val("tcr-site")) data.site=val("tcr-site");
+    store("moi",{nom:form.nom,tel:form.tel,email:form.email});
+    function fail(msg){ sending=false; btn.disabled=false; btn.querySelector("b").textContent="Valider mon choix"; err.innerHTML=msg; }
+    call(data, 0).then(function(r){
+      sending=false;
+      if(r.file){ store("fait_"+code,{nom:form.nom,e:sel.e,p:sel.p}); merci(false,true); return; }
+      if(r.ok==="1"){ store("fait_"+code,{nom:form.nom,e:sel.e,p:sel.p}); merci(r.nouveau==="0"); return; }
+      if(r.erreur==="clos") return showClosed();
+      if(r.erreur==="complet") return fail("Ce groupe a déjà toutes ses réponses. Si vous êtes bien invité(e), appelez-nous au "+TEL+".");
+      if(r.erreur==="invalide") return fail("Un champ n'est pas valide (nom, téléphone ou e-mail). Vérifiez puis validez à nouveau.");
+      if(r.erreur==="introuvable") return fail("Ce groupe n'existe plus. Appelez-nous au "+TEL+".");
+      if(r.erreur==="panne") return fail("Notre système de réservation ne répond pas correctement : votre choix n'est <b>pas</b> enregistré. Réessayez dans quelques minutes, ou appelez-nous au "+TEL+".");
+      fail("Petit souci technique de notre côté. <b>Votre choix nous a été transmis par mail</b>, inutile de recommencer. Sans confirmation de notre part d'ici 48 h, appelez-nous au "+TEL+".");
+    }).catch(function(){
+      fail("La connexion a coupé avant la confirmation. Vos réponses sont gardées : validez à nouveau (si le premier envoi était passé, il sera simplement remplacé). Si ça bloque, appelez-nous au "+TEL+".");
+    });
+  }
+  function merci(modif, file){
+    show('<div class="ok-rond">'+pi("ok")+'</div><h1>'+(modif?'Choix modifié':'C\'est noté !')+'</h1>'+
+      '<p class="sous">Merci '+esc(form.nom.split(" ")[0])+', votre menu vous attendra à votre place.</p>'+
+      (file?'<div class="note">Votre choix est bien parti. Notre système le traite dans quelques minutes : inutile de recommencer.</div>':'')+
+      '<div class="recap"><div><span>'+esc(menu.nom)+'</span><b>'+esc(frDate(menu.date,true))+(menu.heure?' · '+esc(menu.heure):'')+'</b></div>'+
+      '<div><span>Entrée</span><b>'+esc(entree(sel.e))+'</b></div><div><span>Plat</span><b>'+esc(plat(sel.p))+'</b></div>'+
+      (menu.dessert?'<div><span>Dessert</span><b>'+esc(menu.dessert)+'</b></div>':'')+
+      (form.all?'<div class="al"><span>À signaler en cuisine</span><b>'+esc(form.all)+'</b></div>':'')+'</div>'+
+      '<p class="petit">Une capture d\'écran vous servira de pense-bête.</p>'+
+      '<button class="hero" id="tcr-autre"><span class="rond">'+pi("perso")+'</span><span><b>Inscrire une autre personne</b><small>Un proche, un enfant, un collègue…</small></span><span class="chev">'+pi("chev")+'</span></button>'+
+      '<button class="lien-acc" id="tcr-share"><span class="rond">'+pi("partage")+'</span><span><b>Partager le lien</b><small>Pour ceux qui n\'ont pas encore choisi</small></span></button>');
+    on("tcr-autre", function(){ sel={e:"",p:""}; form={nom:"",tel:"",email:"",all:"",news:false}; etapeEntree(); });
+    on("tcr-share", function(){
+      var url=location.origin+location.pathname+"?g="+encodeURIComponent(code);
+      var txt="Choisis ton menu pour « "+menu.nom+" » chez Ty Caden : "+url;
+      if(navigator.share){ navigator.share({title:"Ty Caden",text:txt,url:url}).catch(function(){}); }
+      else { location.href="https://wa.me/?text="+encodeURIComponent(txt); }
+    });
+  }
+  function showClosed(){
+    var mine = load("fait_"+code);
+    show(entete()+carteRepas()+'<div class="note">Les choix de menu sont fermés pour ce repas.'+
+      (mine?'<br>Votre choix enregistré : <b>'+esc(mine.nom)+'</b> · '+esc(entree(mine.e))+' / '+esc(plat(mine.p))+'.':'')+'</div>'+
+      '<a class="lien-acc" href="tel:0230855673"><span class="rond">'+pi("tel")+'</span><span><b>Un changement ? Appelez-nous</b><small>02 30 85 56 73</small></span></a>');
+  }
+
+  try { start(); } catch (e) { zone.innerHTML='<p class="charge">Cette page n\'a pas pu s\'afficher. Pour choisir votre menu, appelez-nous au '+TEL+'.</p>'; }
+})();
+</script>

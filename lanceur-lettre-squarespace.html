@@ -1,0 +1,20 @@
+<!-- Ty Caden · LANCEUR de la page /lettre : à coller UNE SEULE FOIS dans le bloc de code de la page /lettre, à la place de tout l'ancien code.
+     La vraie page est sur GitHub (fichier lettre.html) : les mises à jour se font là-bas, plus jamais ici. -->
+<div id="tyc-lettre-boot" style="position:fixed;inset:0;z-index:2147483000;background:#F5EEE2;display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;color:#2F4F3F;font-size:18px;text-align:center;padding:24px">La petite lettre</div>
+<script>
+(function(){
+  var URL_PAGE = "https://ctrlaltresto-prog.github.io/tycaden-hub/lettre.html";
+  var boot = document.getElementById("tyc-lettre-boot");
+  fetch(URL_PAGE + "?v=" + Math.floor(Date.now() / 600000), {cache: "no-cache"})
+    .then(function(r){ if (!r.ok) throw 0; return r.text(); })
+    .then(function(html){
+      boot.removeAttribute("style"); boot.innerHTML = html;
+      Array.prototype.forEach.call(boot.querySelectorAll("script"), function(o){
+        var s = document.createElement("script"); s.text = o.text; o.parentNode.replaceChild(s, o);
+      });
+    })
+    .catch(function(){
+      boot.innerHTML = "La page ne s'affiche pas pour le moment.<br>Réessayez dans un instant.";
+    });
+})();
+</script>
